@@ -289,6 +289,26 @@
   .rchip { flex: none; padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--bd); background: var(--el2); font-size: 0.82rem; font-weight: 600; color: var(--dim); }
   .rchip.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--el2)); }
   .fcard { margin-bottom: 10px; }
+  .sgrp { margin: 22px 4px 7px; font-size: 0.74rem; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }
+  .slist { background: var(--el); border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; }
+  .slist button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 0 14px; background: none; border: 0; border-top: 1px solid var(--bd); text-align: left; font-size: 1rem; font-weight: 600; color: var(--tx); }
+  .slist button:first-child { border-top: 0; }
+  .slist button:active { background: var(--el2); }
+  .slist .sv { margin-left: auto; color: var(--faint); font-size: 0.82rem; font-weight: 500; max-width: 52%; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slist i { flex: none; color: var(--faint); font-style: normal; font-size: 1.4rem; line-height: 1; }
+  .sheetHead button.back { background: none; border: 0; color: var(--accent); padding: 0 6px 0 0; font-size: 1rem; height: 38px; }
+  .rli { display: flex; gap: 8px; margin-bottom: 8px; }
+  .rli .rlMain { flex: 1; min-width: 0; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--bd); background: var(--el); }
+  .rlMain .rn { display: block; font-weight: 700; font-size: 1rem; }
+  .rlMain .rm { display: block; font-size: 0.8rem; color: var(--dim); margin-top: 3px; }
+  .rlMain .rt { display: block; font-size: 0.74rem; color: var(--accent); margin-top: 3px; }
+  .rli .rbtn { height: auto; width: 42px; }
+  #routineEditor .rcard { background: none; border: 0; padding: 0; margin: 0; }
+  #routineEditor .rstep { background: var(--el); border: 1px solid var(--bd); border-radius: 13px; padding: 10px; margin: 0 0 10px; }
+  #routineEditor .rnum { flex: none; width: 26px; height: 26px; border-radius: 13px; background: color-mix(in srgb, var(--accent) 18%, var(--el2)); color: var(--accent); font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
+  #routineEditor .runit { flex: none; font-size: 0.78rem; color: var(--faint); margin-right: 4px; }
+  #routineEditor .rrow .rmin { flex: 0 0 56px; }
+  .btn.danger { margin-top: 18px; color: #e08a8a; }
   .gchips { flex-wrap: wrap; gap: 6px; } .gl { flex: 0 0 100%; font-size: 0.72rem; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: 0.07em; }
   .rcard .gchips { margin: 2px 0 4px; }
   #ccNudge { flex: none; margin: 6px 2px 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 8%, var(--el2)); border: 1px solid var(--bd); font-size: 0.88rem; color: var(--dim); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -527,76 +547,121 @@
   </div>
 </div>
 
-<!-- settings -->
+<!-- settings: an index of pages -->
 <div class="sheet" id="sheetSet">
   <div class="sheetHead"><h2>Settings</h2><button id="setClose" type="button">Close</button></div>
   <div class="sheetBody">
-    <h3>App</h3>
-    <div class="srow"><span id="verTxt">Version …</span></div>
-    <button class="btn full" id="reloadBtn" type="button">Reload app (get the latest)</button>
-    <p class="hint">An installed app has no browser reload button, so this does it: it checks for a new version, then reloads. Your timer, note and history stay as they are. The app also checks by itself and shows a bar at the top when an update is ready.</p>
+    <div class="sgrp" style="margin-top:2px;">Your rhythm</div>
+    <div class="slist">
+      <button type="button" data-pg="pgDay"><span>Your day</span><span class="sv" id="sv_day"></span><i>›</i></button>
+      <button type="button" data-pg="pgCal"><span>Calendar</span><span class="sv" id="sv_cal"></span><i>›</i></button>
+      <button type="button" data-pg="pgEnergy"><span>Energy zones</span><span class="sv" id="sv_energy"></span><i>›</i></button>
+    </div>
+    <div class="sgrp">What you reach for</div>
+    <div class="slist">
+      <button type="button" data-pg="pgRout"><span>Routines</span><span class="sv" id="sv_rout"></span><i>›</i></button>
+      <button type="button" data-pg="pgFocus"><span>Focus areas</span><span class="sv" id="sv_focus"></span><i>›</i></button>
+      <button type="button" data-pg="pgWords"><span>Abiding lines</span><span class="sv" id="sv_words"></span><i>›</i></button>
+    </div>
+    <div class="sgrp">Sound and look</div>
+    <div class="slist">
+      <button type="button" data-pg="pgMusic"><span>Focus music</span><span class="sv" id="sv_music"></span><i>›</i></button>
+      <button type="button" data-pg="pgAlarm"><span>Alarm</span><span class="sv" id="sv_alarm"></span><i>›</i></button>
+      <button type="button" data-pg="pgLook"><span>Quiet levels</span><span class="sv" id="sv_look"></span><i>›</i></button>
+    </div>
+    <div class="sgrp">This app</div>
+    <div class="slist">
+      <button type="button" data-pg="pgApp"><span>App and your data</span><span class="sv" id="sv_app"></span><i>›</i></button>
+    </div>
+  </div>
+</div>
 
-    <h3>Calendar (ICS)</h3>
-    <p class="hint">Same setup as AbidingSteps: paste your published .ics feed link(s), one per line, plus the CORS proxy URL (ends with ?url=). On an iPhone each Home Screen app keeps its own storage, so paste them here once even if AbidingSteps already has them.</p>
-    <textarea class="sInput" id="icsUrls" placeholder="One .ics feed URL per line" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-    <input class="sInput" id="icsProxy" type="text" placeholder="CORS proxy URL (ends with ?url=)" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <button class="btn full" id="icsPull" type="button">Pull calendar now</button>
-    <div class="status" id="icsStatus"></div>
-
-    <h3>Your day</h3>
+<div class="sheet" id="pgDay">
+  <div class="sheetHead"><button type="button" class="back" data-back="1">‹ Settings</button><h2>Your day</h2></div>
+  <div class="sheetBody">
+    <h3>Hours</h3>
     <div class="srow"><span>Day starts</span><select class="sSel" id="setStart"></select></div>
     <div class="srow"><span>Day ends</span><select class="sSel" id="setEnd"></select></div>
     <div class="srow"><span>Day goal (last stage)</span><select class="sSel" id="setBar"></select></div>
     <p class="hint">The bar fills toward the next of ten stages that climb to this goal, and each stage is celebrated. Rest and breaks count.</p>
     <div class="srow"><span>Rest after about</span><select class="sSel" id="setRestAfter"><option value="0">Don't prompt</option><option value="45">45 min of work</option><option value="60">60 min of work</option><option value="75">75 min of work</option><option value="90">90 min of work</option></select></div>
+    <h3>Your week</h3>
     <div class="srow"><span>Work days</span></div><div class="chips2" id="workDays"></div>
     <div class="srow"><span>Gentle week: set weekly targets aside</span><input type="checkbox" id="setGentle"></div>
     <div class="srow"><span>Week starts on</span><select class="sSel" id="setWeek"><option value="1">Monday</option><option value="0">Sunday</option><option value="6">Saturday</option></select></div>
+  </div>
+</div>
 
+<div class="sheet" id="pgCal">
+  <div class="sheetHead"><button type="button" class="back" data-back="1">‹ Settings</button><h2>Calendar</h2></div>
+  <div class="sheetBody">
+    <p class="hint">Same setup as AbidingSteps: paste your published .ics feed link(s), one per line, plus the CORS proxy URL (ends with ?url=). On an iPhone each Home Screen app keeps its own storage, so paste them here once even if AbidingSteps already has them.</p>
+    <textarea class="sInput" id="icsUrls" placeholder="One .ics feed URL per line" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <input class="sInput" id="icsProxy" type="text" placeholder="CORS proxy URL (ends with ?url=)" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button class="btn full" id="icsPull" type="button">Pull calendar now</button>
+    <div class="status" id="icsStatus"></div>
+  </div>
+</div>
+
+<div class="sheet" id="pgEnergy">
+  <div class="sheetHead"><button type="button" class="back" data-back="1">‹ Settings</button><h2>Energy zones</h2></div>
+  <div class="sheetBody">
     <h3>Energy zones</h3>
     <p class="hint">When your energy is high, steady and low, with times. It shapes the suggestions (lighter steps and earlier rests in low hours, more ambition in peak hours) and goes into the prompt you copy from the Destinations sheet.</p>
     <textarea class="sInput" id="setEnergy" style="min-height:84px;" placeholder="e.g. peak 8–11 am, steady 11–2, slump 2–4, second wind 4–7" autocapitalize="sentences" spellcheck="true"></textarea>
     <div class="status" id="energyPreview"></div>
     <div class="srow"><span>Let energy zones shape suggestions</span><input type="checkbox" id="setUseEnergy"></div>
-
     <h3>Working out where to go</h3>
     <p class="hint">The prompt you copy from the Destinations sheet can include today's calendar events as your fixed times.</p>
     <div class="srow"><span>Include today's calendar events</span><input type="checkbox" id="setPromptCal"></div>
+  </div>
+</div>
 
-    <h3>Quiet levels</h3>
-    <p class="hint">How strong things look. Lower is quieter. The samples change as you drag.</p>
-    <div class="lookSample">
-      <button type="button" class="tbtn" style="--c:#5fd0c0">3<small>min</small></button>
-      <button type="button" class="tbtn" style="--c:#f08a6b">15<small>min</small></button>
-      <button type="button" class="tbtn big" style="--c:#8fa9f5">25<small>min</small></button>
-    </div>
-    <div class="srow"><span>Timer buttons <b id="btnIv"></b></span><input type="range" id="setBtnI" min="15" max="100" step="5" style="flex:1; max-width:190px; accent-color:var(--accent);"></div>
-    <div class="dimSample">Wednesday · 11h 20m left to 10 pm</div>
-    <div class="srow"><span>Header &amp; notes while timing <b id="dimIv"></b></span><input type="range" id="setDimI" min="15" max="100" step="5" style="flex:1; max-width:150px; accent-color:var(--accent);"></div>
+<div class="sheet" id="pgRout">
+  <div class="sheetHead"><button type="button" class="back" data-back="1">‹ Settings</button><h2>Routines</h2></div>
+  <div class="sheetBody">
+    <p class="hint">Steps to work through when it's too much. Each one is its own page, so nothing blurs together. The minutes are a target, not a limit.</p>
+    <div id="rtManage"></div>
+    <button class="btn full" id="routineAddR" type="button" style="margin-bottom:6px;">Add a routine</button>
+    <h3>Offered by the hero</h3>
+    <div class="srow"><span>When it's time for a rest</span><select class="sSel" id="setRestRoutine"></select></div>
+    <div class="srow"><span>When it's time for a break</span><select class="sSel" id="setBreakRoutine"></select></div>
+    <button class="btn full" id="routineReset" type="button" style="margin-top:14px;">Reset to the starters</button>
+  </div>
+</div>
 
-    <h3>Routines</h3>
-    <p class="hint">Steps to work through when it's too much. The minutes are a target, not a limit: finishing early is good, and you can stay as long as you need. Turn on <b>Breathing cue</b> for the slow bloom and verses, or <b>Writing box</b> for a place to write (it isn't saved).</p>
+<div class="sheet" id="pgRoutEd">
+  <div class="sheetHead"><button type="button" class="back" data-back="rt">‹ Routines</button><h2>Routine</h2></div>
+  <div class="sheetBody">
     <div id="routineEditor"></div>
-    <button class="btn full" id="routineAddR" type="button" style="margin-bottom:8px;">Add a routine</button>
-    <div class="status" id="routinePreview"></div>
-    <div class="srow"><span>Offer in rests</span><select class="sSel" id="setRestRoutine"></select></div>
-    <div class="srow"><span>Offer in breaks</span><select class="sSel" id="setBreakRoutine"></select></div>
-    <button class="btn full" id="routineReset" type="button">Reset to the starters</button>
+    <button class="btn full danger" id="routineDel" type="button">Delete this routine</button>
+  </div>
+</div>
 
-    <h3>Focus areas</h3>
+<div class="sheet" id="pgFocus">
+  <div class="sheetHead"><button type="button" class="back" data-back="1">‹ Settings</button><h2>Focus areas</h2></div>
+  <div class="sheetBody">
     <p class="hint">Short names you tap: they tag a destination, and they are what you choose when you're not heading toward one. The note is optional.</p>
     <div id="focusEditor"></div>
     <button class="btn full" id="focusAdd" type="button">Add a focus</button>
     <button class="btn full" id="focusReset" type="button" style="margin-top:8px;">Reset to the defaults</button>
+  </div>
+</div>
 
-    <h3>Abiding lines</h3>
+<div class="sheet" id="pgWords">
+  <div class="sheetHead"><button type="button" class="back" data-back="1">‹ Settings</button><h2>Abiding lines</h2></div>
+  <div class="sheetBody">
     <div class="srow"><span>Show short encouraging lines</span><input type="checkbox" id="setWords"></div>
     <div class="srow"><span>How often</span><select class="sSel" id="setWordsFreq"><option value="always">Every timer</option><option value="most">Most timers</option><option value="some">Some timers</option><option value="stages">Only at stages</option></select></div>
     <p class="hint" id="wordsCount"></p>
     <textarea class="sInput" id="setWordsMine" style="min-height:96px;" placeholder="Your own lines, one per line. They join the mix." autocapitalize="sentences" spellcheck="true"></textarea>
     <div class="srow"><span>Use only my lines</span><input type="checkbox" id="setWordsOnlyMine"></div>
+  </div>
+</div>
 
-    <h3>Focus music</h3>
+<div class="sheet" id="pgMusic">
+  <div class="sheetHead"><button type="button" class="back" data-back="1">‹ Settings</button><h2>Focus music</h2></div>
+  <div class="sheetBody">
     <div class="srow"><span>Play during</span><select class="sSel" id="setMusicWhen"><option value="off">Off</option><option value="work">Work timers</option><option value="all">All timers</option></select></div>
     <div id="musicList" style="margin-top:6px;"></div>
     <div class="srow"><span>Variation</span><select class="sSel" id="setMusicVary"><option value="standard">Same every time</option><option value="seed">New melody each timer</option><option value="surprise">New sound each timer</option></select></div>
@@ -606,14 +671,41 @@
     <button class="btn full" id="musicStop" type="button">Stop music</button>
     <a class="btn full" href="music-lab.html" style="display:flex; align-items:center; justify-content:center; text-decoration:none; color:inherit; margin-top:8px;">Open the music lab</a>
     <p class="hint">Made on the phone, so it works offline and needs no files. It starts when a timer starts and fades out when it ends. Dawn is the standard. Tap a sound to choose it and hear it. Randomize picks a new sound and melody and keeps it until you change it, or set Variation to get a new one every timer. The ringer switch must be on.</p>
+  </div>
+</div>
 
-    <h3>Alarm</h3>
+<div class="sheet" id="pgAlarm">
+  <div class="sheetHead"><button type="button" class="back" data-back="1">‹ Settings</button><h2>Alarm</h2></div>
+  <div class="sheetBody">
     <div class="srow"><span>Sound when a timer ends</span><input type="checkbox" id="setChime"></div>
     <div class="srow"><span>Keep repeating until I dismiss</span><input type="checkbox" id="setRepeat"></div>
     <div id="alarmList" style="margin-top:6px;"></div>
     <button class="btn full" id="alarmStop" type="button">Stop sound</button>
     <p class="hint">Tap a sound to choose it and hear it. The alarm only plays while the app is open on screen, and the iPhone ringer switch must be on. A locked phone can't ring a web app, so the screen is kept awake while a timer runs. If you leave and come back, the timer is still right: it counts to a clock time, not ticks.</p>
+  </div>
+</div>
 
+<div class="sheet" id="pgLook">
+  <div class="sheetHead"><button type="button" class="back" data-back="1">‹ Settings</button><h2>Quiet levels</h2></div>
+  <div class="sheetBody">
+    <p class="hint">How strong things look. Lower is quieter. The samples change as you drag.</p>
+    <div class="lookSample">
+      <button type="button" class="tbtn" style="--c:#5fd0c0">3<small>min</small></button>
+      <button type="button" class="tbtn" style="--c:#f08a6b">15<small>min</small></button>
+      <button type="button" class="tbtn big" style="--c:#8fa9f5">25<small>min</small></button>
+    </div>
+    <div class="srow"><span>Timer buttons <b id="btnIv"></b></span><input type="range" id="setBtnI" min="15" max="100" step="5" style="flex:1; max-width:190px; accent-color:var(--accent);"></div>
+    <div class="dimSample">Wednesday · 11h 20m left to 10 pm</div>
+    <div class="srow"><span>Header &amp; notes while timing <b id="dimIv"></b></span><input type="range" id="setDimI" min="15" max="100" step="5" style="flex:1; max-width:150px; accent-color:var(--accent);"></div>
+  </div>
+</div>
+
+<div class="sheet" id="pgApp">
+  <div class="sheetHead"><button type="button" class="back" data-back="1">‹ Settings</button><h2>App and your data</h2></div>
+  <div class="sheetBody">
+    <div class="srow"><span id="verTxt">Version …</span></div>
+    <button class="btn full" id="reloadBtn" type="button">Reload app (get the latest)</button>
+    <p class="hint">An installed app has no browser reload button, so this does it: it checks for a new version, then reloads. Your timer, note and history stay as they are. The app also checks by itself and shows a bar at the top when an update is ready.</p>
     <h3>Your data</h3>
     <p class="hint">Your note and your timer history are saved only on this device, in this app. They survive refreshes and restarts. Export a backup now and then.</p>
     <button class="btn full" id="expBtn" type="button" style="margin-bottom:8px;">Export backup (.json)</button>
@@ -1809,7 +1901,7 @@ Immanuel
   $('btnRoutines').addEventListener('click', openRoutinePicker);
   $('routineList').addEventListener('click', e => { const b = e.target.closest('.fo'); if (b) startRoutine(b.dataset.r); });
   $('routineOv').addEventListener('click', e => { if (e.target.id === 'routineOv') $('routineOv').classList.remove('show'); });
-  $('routineEdit').addEventListener('click', () => { $('routineOv').classList.remove('show'); openSettings(); setTimeout(() => { const b = $('sheetSet').querySelector('.sheetBody'), h = [...b.querySelectorAll('h3')].find(x => x.textContent === 'Routines'); if (h) b.scrollTop = h.offsetTop - 70; }, 300); });
+  $('routineEdit').addEventListener('click', () => { $('routineOv').classList.remove('show'); openSettings(); openSheet('pgRout'); });
   $('runPause').addEventListener('click', pauseResume);
   $('runAdd').addEventListener('click', addMinute);
   $('runStop').addEventListener('click', stopTimer);
@@ -2410,7 +2502,7 @@ Immanuel
     sel.value = String(val);
   }
   async function showVersion() {
-    try { const t = await (await fetch('sw.js', { cache: 'no-cache' })).text(); const m = t.match(/CACHE\s*=\s*'[a-z-]+-(v\d+)'/); $('verTxt').textContent = 'Abiding Step ' + (m ? m[1] : ''); }
+    try { const t = await (await fetch('sw.js', { cache: 'no-cache' })).text(); const m = t.match(/CACHE\s*=\s*'[a-z-]+-(v\d+)'/); $('verTxt').textContent = 'Abiding Step ' + (m ? m[1] : ''); $('sv_app').textContent = m ? m[1] : ''; }
     catch (e) { $('verTxt').textContent = 'Abiding Step (offline — version unknown)'; }
   }
   async function reloadApp() {
@@ -2425,7 +2517,7 @@ Immanuel
     $('icsUrls').value = settings.icsUrls; $('icsProxy').value = settings.icsProxy;
     hoursOptions($('setStart'), settings.dayStart); hoursOptions($('setEnd'), settings.dayEnd);
     $('setBar').innerHTML = [2, 3, 4, 5, 6, 8, 10, 12].map(h => '<option value="' + h + '">' + h + ' hours</option>').join(''); $('setBar').value = String(settings.barHours);
-    renderRoutineEditor(); renderRoutinePrefs();
+    loadRts(); renderRoutineList(); renderRoutinePrefs();
     $('setEnergy').value = settings.energy; $('setPromptCal').checked = settings.promptCal; $('setUseEnergy').checked = settings.useEnergy; renderEnergyPreview();
     $('setRestAfter').value = String(settings.restAfter); $('setWeek').value = String(settings.weekStart); $('setChime').checked = settings.chime; $('setRepeat').checked = settings.repeat;
     $('setBtnI').value = String(settings.btnI); $('setDimI').value = String(settings.dimI); $('btnIv').textContent = settings.btnI + '%'; $('dimIv').textContent = settings.dimI + '%';
@@ -2433,7 +2525,7 @@ Immanuel
     $('setMusicWhen').value = settings.musicWhen; $('setMusicVol').value = String(settings.musicVol); renderMusicList();
     renderAlarmList();
     $('icsStatus').textContent = cal.pulledAt ? 'Last pulled ' + new Date(cal.pulledAt).toLocaleString() : '';
-    refreshDataStatus(); openSheet('sheetSet');
+    refreshDataStatus(); renderSetIndex(); openSheet('sheetSet');
   }
   async function refreshDataStatus() {
     let p = '';
@@ -2446,66 +2538,92 @@ Immanuel
   bind('setStart', () => { settings.dayStart = +$('setStart').value; saveSettings(); renderHeader(); });
   bind('setEnd', () => { settings.dayEnd = +$('setEnd').value; saveSettings(); renderHeader(); });
   bind('setBar', () => { settings.barHours = +$('setBar').value; settings.barChosen = true; saveSettings(); renderCounts(); });
-  function renderRoutinePrefs() {
-    const list = routines();
-    $('routinePreview').textContent = list.length ? list.map(r => r.name + ' (' + r.steps.length + ' step' + (r.steps.length === 1 ? '' : 's') + ', ~' + routineMins(r) + ' min)').join(' · ') : 'No routines understood yet. A name on its own line, then steps like: 3 Settle — Breathe slowly.';
-    const opts = '<option value="">Nothing, just a plain timer</option>' + list.map(r => '<option value="' + esc(r.name) + '">' + esc(r.name) + '</option>').join('');
+  function renderRoutinePrefs() {   // the rest / break pickers
+    const list = rtList.filter(r => cleanName(r.name) && r.steps.some(st => cleanTtl(st.title)));
+    const opts = '<option value="">Nothing, just a plain timer</option>' + list.map(r => '<option value="' + esc(cleanName(r.name)) + '">' + esc(cleanName(r.name)) + '</option>').join('');
     $('setRestRoutine').innerHTML = opts; $('setBreakRoutine').innerHTML = opts;
-    $('setRestRoutine').value = list.some(r => r.name === settings.restRoutine) ? settings.restRoutine : '';
-    $('setBreakRoutine').value = list.some(r => r.name === settings.breakRoutine) ? settings.breakRoutine : '';
+    $('setRestRoutine').value = list.some(r => cleanName(r.name) === settings.restRoutine) ? settings.restRoutine : '';
+    $('setBreakRoutine').value = list.some(r => cleanName(r.name) === settings.breakRoutine) ? settings.breakRoutine : '';
   }
-  // ----- the routines editor: fields and toggles (no dash or flag letters to type). The saved text format is unchanged underneath. -----
+  // ----- routines: a list, and one routine open at a time (no dash or flag letters to type; the saved text format is unchanged underneath) -----
   const cleanTtl = v => v.replace(/\s*[—–]\s*/g, ', ').replace(/\s-\s/g, ' ').replace(/\s+/g, ' ').replace(/,\s*$/, '').trim();
   const cleanName = v => v.replace(/[—–]/g, ' ').replace(/^\d+\s*/, '').replace(/\s+/g, ' ').trim();
-  function stepHtml(st) {
-    return '<div class="rstep"><div class="rrow"><input class="sInput rmin" type="number" inputmode="numeric" min="1" max="120" value="' + st.min + '" aria-label="Minutes"><input class="sInput rttl" type="text" maxlength="40" value="' + esc(st.title) + '" placeholder="Step title" aria-label="Step title" autocapitalize="sentences"></div>'
+  let rtList = [], rtIdx = -1, rtDelT = 0, rtResetT = 0;
+  const newStep = () => ({ min: 3, title: '', prompt: '', b: false, w: false });
+  function loadRts() { const g = settings.routineGoals || {}; rtList = parseRoutines(settings.routinesText || DEFAULT_ROUTINES).map(r => ({ ...r, g: g[r.name] || 0 })); }
+  const rgLabel = g => (RGOALS.find(x => x[0] === g) || [0, ''])[1];
+  function renderRoutineList() {
+    $('rtManage').innerHTML = rtList.length ? rtList.map((r, i) => {
+      const n = r.steps.length, mins = routineMins(r), nm = cleanName(r.name), tags = [];
+      if (nm && nm === settings.restRoutine) tags.push('offered in rests'); if (nm && nm === settings.breakRoutine) tags.push('offered in breaks');
+      return '<div class="rli"><button type="button" class="rlMain" data-i="' + i + '"><span class="rn">' + (nm ? esc(nm) : 'Unnamed routine') + '</span><span class="rm">' + n + ' step' + (n === 1 ? '' : 's') + ' · about ' + mins + ' min' + (r.g ? ' · ' + (r.g === 7 ? 'daily' : r.g + '× a week') : '') + '</span>'
+        + (tags.length ? '<span class="rt">' + tags.join(' · ') + '</span>' : '') + '</button>' + (i ? '<button type="button" class="rbtn" data-up="' + i + '" aria-label="Move up">↑</button>' : '') + '</div>';
+    }).join('') : '<div class="none">No routines yet. Add one below.</div>';
+  }
+  function stepHtml(st, i) {
+    return '<div class="rstep"><div class="rrow"><span class="rnum">' + (i + 1) + '</span><input class="sInput rmin" type="number" inputmode="numeric" min="1" max="120" value="' + st.min + '" aria-label="Minutes"><span class="runit">min</span><input class="sInput rttl" type="text" maxlength="40" value="' + esc(st.title) + '" placeholder="Step title" aria-label="Step title" autocapitalize="sentences"></div>'
       + '<div class="rrow"><textarea class="sInput rprm" rows="2" maxlength="240" placeholder="What to do or pray (optional)" aria-label="Prompt" autocapitalize="sentences" style="width:100%; min-height:56px; resize:none;">' + esc(st.prompt) + '</textarea></div>'
       + '<div class="rrow"><button type="button" class="rchip' + (st.b ? ' on' : '') + '" data-t="b">Breathing cue</button><button type="button" class="rchip' + (st.w ? ' on' : '') + '" data-t="w">Writing box</button><span class="rsp"></span>'
       + '<button type="button" class="rbtn" data-a="up" aria-label="Move step up">↑</button><button type="button" class="rbtn" data-a="down" aria-label="Move step down">↓</button><button type="button" class="rbtn" data-a="del" aria-label="Remove step">×</button></div></div>';
   }
   function routineHtml(r) {
-    return '<div class="rcard" data-g="' + (r.g || 0) + '"><div class="rrow"><input class="sInput rnm" type="text" maxlength="40" value="' + esc(r.name) + '" placeholder="Routine name" aria-label="Routine name" autocapitalize="words"><button type="button" class="rbtn" data-a="rup" aria-label="Move routine up">↑</button><button type="button" class="rbtn" data-a="rdel" aria-label="Remove routine">×</button></div><div class="rrow gchips"><span class="gl">Times a week</span>' + goalChips(RGOALS, r.g || 0) + '</div>'
-      + r.steps.map(stepHtml).join('') + '<button type="button" class="stepLink" data-a="addstep">+ Add a step</button></div>';
+    return '<div class="rcard" data-g="' + (r.g || 0) + '"><div class="fldLbl" style="margin-top:2px;">Name</div><input class="sInput rnm" type="text" maxlength="40" value="' + esc(r.name) + '" placeholder="Routine name" aria-label="Routine name" autocapitalize="words">'
+      + '<div class="rrow gchips"><span class="gl">Times a week</span>' + goalChips(RGOALS, r.g || 0) + '</div>'
+      + '<div class="fldLbl">Steps · about ' + routineMins(r) + ' min</div>' + r.steps.map(stepHtml).join('') + '<button type="button" class="stepLink" data-a="addstep">+ Add a step</button></div>';
   }
-  function renderRoutineEditor(list) { $('routineEditor').innerHTML = (list || parseRoutines(settings.routinesText || DEFAULT_ROUTINES).map(r => ({ ...r, g: (settings.routineGoals || {})[r.name] || 0 }))).map(routineHtml).join(''); }
-  function readRoutineEditor() {   // everything in the fields, including half-finished items (so a re-draw never loses what you are typing)
-    return [...$('routineEditor').querySelectorAll('.rcard')].map(c => ({
-      name: c.querySelector('.rnm').value, g: +c.dataset.g || 0,
-      steps: [...c.querySelectorAll('.rstep')].map(r => ({ min: Math.max(1, Math.min(120, parseInt(r.querySelector('.rmin').value, 10) || 3)), title: r.querySelector('.rttl').value, prompt: r.querySelector('.rprm').value, b: r.querySelector('[data-t="b"]').classList.contains('on'), w: r.querySelector('[data-t="w"]').classList.contains('on') })),
-    }));
+  function renderRoutineEditor() { const r = rtList[rtIdx]; $('routineEditor').innerHTML = r ? routineHtml(r) : ''; }
+  function readRoutineEditor() {   // the open routine, including half-finished steps (so a re-draw never loses what you are typing)
+    const c = $('routineEditor').querySelector('.rcard'); if (!c) return null;
+    return { name: c.querySelector('.rnm').value, g: +c.dataset.g || 0,
+      steps: [...c.querySelectorAll('.rstep')].map(r => ({ min: Math.max(1, Math.min(120, parseInt(r.querySelector('.rmin').value, 10) || 3)), title: r.querySelector('.rttl').value, prompt: r.querySelector('.rprm').value, b: r.querySelector('[data-t="b"]').classList.contains('on'), w: r.querySelector('[data-t="w"]').classList.contains('on') })) };
   }
   function serializeRoutines(list) {   // only complete routines and steps are saved
     return list.map(r => ({ name: cleanName(r.name), steps: r.steps.map(st => ({ ...st, title: cleanTtl(st.title), prompt: st.prompt.replace(/\s+/g, ' ').trim() })).filter(st => st.title) })).filter(r => r.name && r.steps.length)
       .map(r => r.name + '\n' + r.steps.map(st => st.min + (st.b ? 'b' : '') + (st.w ? 'w' : '') + ' ' + st.title + (st.prompt ? ' — ' + st.prompt : '')).join('\n')).join('\n\n');
   }
-  function saveRoutineEditor() {
-    const list = readRoutineEditor(), txt = serializeRoutines(list), goals = {};
-    list.forEach(r => { const n = cleanName(r.name); if (n && r.g && r.steps.some(st => cleanTtl(st.title))) goals[n] = r.g; });
+  function saveRts() {
+    const txt = serializeRoutines(rtList), goals = {};
+    rtList.forEach(r => { const n = cleanName(r.name); if (n && r.g && r.steps.some(st => cleanTtl(st.title))) goals[n] = r.g; });
     settings.routineGoals = goals; settings.routinesText = txt.trim() === DEFAULT_ROUTINES.trim() ? '' : txt; saveSettings(); renderRoutinePrefs(); if (!run) renderNext();
   }
-  $('routineEditor').addEventListener('input', saveRoutineEditor);
-  $('routineEditor').addEventListener('click', e => {
+  function openRt(i) { rtIdx = i; renderRoutineEditor(); $('routineDel').textContent = 'Delete this routine'; openSheet('pgRoutEd'); $('pgRoutEd').querySelector('.sheetBody').scrollTop = 0; }
+  function closeRt() {   // back to the list; a routine left without a name or a step is not kept
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    const r = rtList[rtIdx]; if (r && !(cleanName(r.name) && r.steps.some(st => cleanTtl(st.title)))) rtList.splice(rtIdx, 1);
+    rtIdx = -1; clearTimeout(rtDelT); saveRts(); renderRoutineList(); renderSetIndex(); closeSheet('pgRoutEd');
+  }
+  $('rtManage').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.gv !== undefined) { const c = b.closest('.rcard'); c.dataset.g = b.dataset.gv; c.querySelectorAll('.gchips .rchip').forEach(x => x.classList.toggle('on', x === b)); saveRoutineEditor(); return; }
-    if (b.dataset.t) { b.classList.toggle('on'); saveRoutineEditor(); return; }
-    const list = readRoutineEditor(), cards = [...$('routineEditor').querySelectorAll('.rcard')], ci = cards.indexOf(b.closest('.rcard'));
-    const stepEl = b.closest('.rstep'), si = stepEl ? [...cards[ci].querySelectorAll('.rstep')].indexOf(stepEl) : -1, a = b.dataset.a;
-    if (a === 'addstep') list[ci].steps.push({ min: 3, title: '', prompt: '', b: false, w: false });
-    else if (a === 'del') list[ci].steps.splice(si, 1);
-    else if (a === 'up' && si > 0) [list[ci].steps[si - 1], list[ci].steps[si]] = [list[ci].steps[si], list[ci].steps[si - 1]];
-    else if (a === 'down' && si < list[ci].steps.length - 1) [list[ci].steps[si + 1], list[ci].steps[si]] = [list[ci].steps[si], list[ci].steps[si + 1]];
-    else if (a === 'rdel') list.splice(ci, 1);
-    else if (a === 'rup' && ci > 0) [list[ci - 1], list[ci]] = [list[ci], list[ci - 1]];
+    if (b.dataset.up !== undefined) { const i = +b.dataset.up; [rtList[i - 1], rtList[i]] = [rtList[i], rtList[i - 1]]; saveRts(); renderRoutineList(); }
+    else if (b.dataset.i !== undefined) openRt(+b.dataset.i);
+  });
+  $('routineEditor').addEventListener('input', () => { const r = readRoutineEditor(); if (r && rtList[rtIdx]) { rtList[rtIdx] = r; saveRts(); } });
+  $('routineEditor').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !rtList[rtIdx]) return;
+    if (b.dataset.gv !== undefined) { const c = b.closest('.rcard'); c.dataset.g = b.dataset.gv; c.querySelectorAll('.gchips .rchip').forEach(x => x.classList.toggle('on', x === b)); rtList[rtIdx] = readRoutineEditor(); saveRts(); return; }
+    if (b.dataset.t) { b.classList.toggle('on'); rtList[rtIdx] = readRoutineEditor(); saveRts(); return; }
+    const r = readRoutineEditor(), stepEl = b.closest('.rstep'), si = stepEl ? [...$('routineEditor').querySelectorAll('.rstep')].indexOf(stepEl) : -1, a = b.dataset.a;
+    if (a === 'addstep') r.steps.push(newStep());
+    else if (a === 'del') r.steps.splice(si, 1);
+    else if (a === 'up' && si > 0) [r.steps[si - 1], r.steps[si]] = [r.steps[si], r.steps[si - 1]];
+    else if (a === 'down' && si < r.steps.length - 1) [r.steps[si + 1], r.steps[si]] = [r.steps[si], r.steps[si + 1]];
     else return;
-    renderRoutineEditor(list); saveRoutineEditor();
+    rtList[rtIdx] = r; renderRoutineEditor(); saveRts();
   });
-  $('routineAddR').addEventListener('click', () => {
-    const list = readRoutineEditor(); list.push({ name: '', g: 0, steps: [{ min: 3, title: '', prompt: '', b: false, w: false }] });
-    renderRoutineEditor(list); const cards = $('routineEditor').querySelectorAll('.rcard'); cards[cards.length - 1].querySelector('.rnm').focus();
+  $('routineAddR').addEventListener('click', () => { rtList.push({ name: '', g: 0, steps: [newStep()] }); openRt(rtList.length - 1); $('routineEditor').querySelector('.rnm').focus(); });
+  $('routineDel').addEventListener('click', () => {   // two taps, so a slip never loses a routine
+    const b = $('routineDel');
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; rtDelT = setTimeout(() => { delete b.dataset.armed; b.textContent = 'Delete this routine'; }, 3000); return; }
+    delete b.dataset.armed; clearTimeout(rtDelT); rtList.splice(rtIdx, 1); rtIdx = -1; saveRts(); renderRoutineList(); renderSetIndex(); closeSheet('pgRoutEd');
   });
-  bind('setRestRoutine', () => { settings.restRoutine = $('setRestRoutine').value; saveSettings(); if (!run) renderNext(); });
-  bind('setBreakRoutine', () => { settings.breakRoutine = $('setBreakRoutine').value; saveSettings(); if (!run) renderNext(); });
-  $('routineReset').addEventListener('click', () => { settings.routinesText = ''; saveSettings(); renderRoutineEditor(); renderRoutinePrefs(); if (!run) renderNext(); });
+  bind('setRestRoutine', () => { settings.restRoutine = $('setRestRoutine').value; saveSettings(); renderRoutineList(); if (!run) renderNext(); });
+  bind('setBreakRoutine', () => { settings.breakRoutine = $('setBreakRoutine').value; saveSettings(); renderRoutineList(); if (!run) renderNext(); });
+  $('routineReset').addEventListener('click', () => {
+    const b = $('routineReset');
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to replace all of mine with the starters'; rtResetT = setTimeout(() => { delete b.dataset.armed; b.textContent = 'Reset to the starters'; }, 3500); return; }
+    delete b.dataset.armed; clearTimeout(rtResetT); b.textContent = 'Reset to the starters';
+    settings.routinesText = ''; saveSettings(); loadRts(); renderRoutineList(); renderRoutinePrefs(); renderSetIndex(); if (!run) renderNext();
+  });
   function renderEnergyPreview() {
     const txt = (settings.energy || '').trim(), z = parseZones(settings.energy), L = { peak: 'peak', steady: 'steady', low: 'low' };
     $('energyPreview').textContent = !txt ? '' : z.length ? 'Understood: ' + z.map(x => fmtHM(x.from).replace(':00', '') + '–' + fmtHM(x.to).replace(':00', '') + ' ' + L[x.level]).join(' · ')
@@ -2592,8 +2710,27 @@ Immanuel
     clearTimeout(previewT); previewT = setTimeout(() => { if (!(run && !run.paused && musicWanted(run.cat))) StepMusic.fadeOut(1.5); }, 12000);
   });
   $('musicStop').addEventListener('click', () => { clearTimeout(previewT); if (window.StepMusic) StepMusic.fadeOut(0.8); });
+  const ordWords = { always: 'every timer', most: 'most timers', some: 'some timers', stages: 'at stages' };
+  function renderSetIndex() {
+    const T = (id, t) => { $(id).textContent = t; }, fam = window.StepMusic && StepMusic.FAMILIES.find(x => x.id === settings.music), snd = SOUNDS.find(x => x.id === settings.alarm), en = (settings.energy || '').trim();
+    T('sv_day', fmtHour(settings.dayStart) + ' to ' + fmtHour(settings.dayEnd) + ' · ' + settings.barHours + ' h goal');
+    T('sv_cal', (settings.icsUrls || '').trim() ? (cal.pulledAt ? 'Connected' : 'Not pulled yet') : 'Not set up');
+    T('sv_energy', en ? (settings.useEnergy ? 'On' : 'Off') : 'Not set');
+    T('sv_rout', rtList.filter(r => r.steps.length).length + ' routines');
+    T('sv_focus', settings.focuses.length + ' areas');
+    T('sv_words', settings.words ? ordWords[settings.wordsFreq] || 'On' : 'Off');
+    T('sv_music', settings.musicWhen === 'off' ? 'Off' : (fam ? fam.name : 'On') + (settings.musicWhen === 'all' ? ' · all timers' : ''));
+    T('sv_alarm', settings.chime ? (snd ? snd.name : 'On') : 'Off');
+    T('sv_look', '');
+  }
+  $('sheetSet').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) { openSheet(b.dataset.pg); const sb = $(b.dataset.pg).querySelector('.sheetBody'); if (sb) sb.scrollTop = 0; } });
+  document.querySelectorAll('.sheetHead .back').forEach(b => b.addEventListener('click', () => {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (b.dataset.back === 'rt') { closeRt(); return; }
+    closeSheet(b.closest('.sheet').id); renderSetIndex();
+  }));
   $('btnSet').addEventListener('click', openSettings);
-  $('setClose').addEventListener('click', () => closeSheet('sheetSet'));
+  $('setClose').addEventListener('click', () => { closeSheet('sheetSet'); });
 
   $('expBtn').addEventListener('click', () => {
     const data = { app: 'abidingstep', version: 1, exportedAt: new Date().toISOString(), sessions, note, focus, settings };
