@@ -320,13 +320,13 @@
         return [cx(a[0]) + (b[0] - a[0]) * f * cs, cy(a[1]) + (b[1] - a[1]) * f * cs];
       }
       var gateP = gpos(-0.5), keepP = gpos(path.length - 1), FL = Math.max(3, Math.hypot(keepP[0] - gateP[0], keepP[1] - gateP[1]) / cs), plast = path.length - 1;
-      var gold, lives, wave, towers, enemies, bullets, rays, arcs, booms, parts, floats, queue, wclock, breakT, phase, pick, selT, fast, flash, clock, msg, msgT, goldT, endless = false, hudBtns = [];
+      var gold, lives, wave, towers, enemies, bullets, rays, arcs, booms, parts, floats, queue, wclock, breakT, phase, pick, selT, fast, flash, clock, msg, msgT, goldT, endless = false, endLeft = null, extN = 0, lastSt = 3, hudBtns = [];
       function fresh() {
         gold = P.gold + (def.L - 1) * 20; lives = P.lives; wave = 0; towers = {}; enemies = []; bullets = []; rays = []; arcs = []; booms = []; parts = []; floats = []; queue = []; wclock = 0; breakT = 9; phase = 'break';
-        pick = 'bolt'; selT = null; fast = 1; flash = 0; clock = 0; msg = def.name; msgT = 3; goldT = 0; endless = false; closeCard();
+        pick = 'bolt'; selT = null; fast = 1; flash = 0; clock = 0; msg = def.name; msgT = 3; goldT = 0; endless = false; endLeft = null; extN = 0; closeCard();
       }
       var maxLives = P.lives;
-      if (snap) { var s0 = snap; gold = s0.gold; lives = s0.lives; wave = s0.wave; towers = s0.towers; enemies = s0.enemies; bullets = []; rays = []; arcs = []; booms = []; parts = []; floats = []; queue = s0.queue; wclock = s0.wclock; breakT = s0.breakT; phase = s0.phase; pick = s0.pick; selT = null; fast = s0.fast; flash = 0; clock = s0.clock; msg = ''; msgT = 0; goldT = 0; endless = !!s0.endless; enemies.forEach(locate); }
+      if (snap) { var s0 = snap; gold = s0.gold; lives = s0.lives; wave = s0.wave; towers = s0.towers; enemies = s0.enemies; bullets = []; rays = []; arcs = []; booms = []; parts = []; floats = []; queue = s0.queue; wclock = s0.wclock; breakT = s0.breakT; phase = s0.phase; pick = s0.pick; selT = null; fast = s0.fast; flash = 0; clock = s0.clock; msg = ''; msgT = 0; goldT = 0; endless = !!s0.endless; endLeft = typeof s0.endLeft === 'number' ? s0.endLeft : null; extN = s0.extN || 0; enemies.forEach(locate); }
       else fresh();
 
       // ---- the ground, painted once ----
@@ -535,19 +535,45 @@
 
       // ---- the win / lose card ----
       function closeCard() { if (card && card.parentNode) card.parentNode.removeChild(card); card = null; }
+      // Endless is a stay you choose: pick the time first. When it runs out you may ask for more, each extension shorter than the last, down to a minute.
+      var EXT = [5, 3, 2, 1];
+      function fmtT(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
       function goEndless(again) {
-        if (again) fresh(); closeCard(); endless = true; phase = 'break'; breakT = again ? 9 : 10; if (!again) gold += 60; selT = null;
-        msg = 'Endless — until your lives run out'; msgT = 3; paintBar();
+        closeCard(); card = K.el('div', 'ps-card');
+        card.innerHTML = '<h3>∞  Endless</h3><p>How long will you stay? Choose it on purpose. When it is up you can ask for a little more, each time a little less, down to a minute.</p>';
+        [5, 10, 15].forEach(function (m) { card.appendChild(K.btn(m === 10 ? 'pri' : '', m + ' minutes', function () { beginEndless(again, m); })); });
+        card.appendChild(K.btn('', 'Not now', function () { if (again) showCard(false); else showCard(true, lastSt, true); }));
+        host.appendChild(card);
       }
-      function showCard(won, st) {
-        closeCard(); var next = LEVELS[def.id] && def.id !== 'r' ? LEVELS[def.id] : null, bt = [];
+      function beginEndless(again, mins) {
+        if (again) fresh(); closeCard(); endless = true; endLeft = mins * 60; extN = 0; phase = 'break'; breakT = again ? 9 : 10; if (!again) gold += 60; selT = null;
+        msg = 'Endless — ' + mins + ' minutes, or until your lives run out'; msgT = 3; paintBar();
+      }
+      function timeUp() {
+        endLeft = 0; closeCard(); var add = EXT[Math.min(extN, EXT.length - 1)], held = Math.max(0, wave - (phase === 'break' ? 0 : 1));
+        card = K.el('div', 'ps-card');
+        card.innerHTML = '<h3>Your time is up</h3><p>You have held ' + (held === 1 ? 'one wave' : held + ' waves') + '. Stay a little longer, or stop here.</p>';
+        card.appendChild(K.btn('', '+' + add + ' more minute' + (add === 1 ? '' : 's'), function () { extN++; endLeft = add * 60; closeCard(); msg = add + ' more minute' + (add === 1 ? '' : 's'); msgT = 2; }));
+        card.appendChild(K.btn('pri', 'Stop here', function () { stopHere(held); }));
+        host.appendChild(card);
+      }
+      function stopHere(held) {
+        closeCard(); phase = 'lost'; endless = false; endLeft = null; var eb = endBest(diff, def.id);
+        card = K.el('div', 'ps-card');
+        card.innerHTML = '<h3>Well held</h3><p>You held through ' + (held === 1 ? 'one wave' : held + ' waves') + (eb && eb >= held ? (eb === held ? ' — your furthest yet.' : ' (your furthest: ' + eb + ').') : '.') + '</p>';
+        card.appendChild(K.btn('', '∞  Endless again', function () { goEndless(true); }));
+        card.appendChild(K.btn('', 'Play it again', function () { fresh(); paintBar(); }));
+        card.appendChild(K.btn('pri', 'All places', showSelect)); host.appendChild(card);
+      }
+      function showCard(won, st, quiet) {
+        closeCard(); lastSt = st; var next = LEVELS[def.id] && def.id !== 'r' ? LEVELS[def.id] : null, bt = [];
         if (won) {
           if (next) bt.push({ label: 'Next: ' + next.name, pri: true, fn: function () { start(next); } });
           if (def.id === 'r') bt.push({ label: 'Another random place', pri: true, fn: function () { start(randomPlace()); } });
-          bt.push({ label: '∞  Endless — until your lives run out', pri: !next && def.id !== 'r', fn: function () { goEndless(false); } });
+          bt.push({ label: '∞  Endless — you choose how long', pri: !next && def.id !== 'r', fn: function () { goEndless(false); } });
           bt.push({ label: 'Play it again', fn: function () { fresh(); paintBar(); } });
           bt.push({ label: 'All places', fn: showSelect });
-          card = api.win({ title: 'The pass holds', stars: st, sub: def.name + ' — all ' + def.N + ' waves, ' + lives + ' of ' + maxLives + ' lives left.', buttons: bt, noAgain: true, noLevel: true, cheer: 'pass', arg: { x: keepP[0], y: keepP[1] }, delay: 1.4 });
+          card = api.win({ title: 'The pass holds', stars: st, sub: def.name + ' — all ' + def.N + ' waves, ' + lives + ' of ' + maxLives + ' lives left.', buttons: bt, noAgain: true, noLevel: true, cheer: quiet ? null : 'pass', delay: quiet ? 0.2 : 1.4 });
           return;
         }
         var held = Math.max(0, wave - 1), eb = endBest(diff, def.id);
@@ -625,7 +651,8 @@
         pill(8, hud1, 78, 22); ctx.fillStyle = '#f2c879'; ctx.beginPath(); ctx.arc(24, hud1 + 11, 6, 0, 7); ctx.fill(); ctx.fillStyle = '#b8903f'; ctx.beginPath(); ctx.arc(24, hud1 + 11, 3, 0, 7); ctx.fill();
         ctx.fillStyle = '#ece8dc'; ctx.textAlign = 'left'; ctx.fillText(Math.floor(gold), 37, hud1 + 15.5);
         var left = enemies.length + queue.length, wl = phase === 'break' ? (wave ? 'Next wave in ' + Math.ceil(breakT) + 's' : 'First wave in ' + Math.ceil(breakT) + 's') : (endless ? '∞ Wave ' + wave : 'Wave ' + wave + '/' + def.N) + (left ? ' · ' + left + ' left' : ''), ww = Math.max(120, wl.length * 7 + 22);
-        if (phase === 'won' || phase === 'lost') wl = def.name;
+        if (phase === 'won' || phase === 'lost') wl = def.name; else if (endless && endLeft !== null) wl += ' · ' + fmtT(endLeft);
+        ww = Math.max(120, wl.length * 7 + 22);
         pill(W / 2 - ww / 2, hud1, ww, 22); ctx.fillStyle = '#c5cad8'; ctx.textAlign = 'center'; ctx.fillText(wl, W / 2, hud1 + 15.5);
         pill(W - 78, hud1, 70, 22); heartAt(W - 62, hud1 + 10, 5.2, lives <= 3 ? '#ff6b6b' : '#e5383b'); ctx.fillStyle = '#ece8dc'; ctx.textAlign = 'left'; ctx.fillText(lives, W - 50, hud1 + 15.5);
         function btn(x, w, label, on, fn) { pill(x, hud2, w, 22, on); ctx.fillStyle = on ? '#f2c879' : '#c5cad8'; ctx.textAlign = 'center'; ctx.fillText(label, x + w / 2, hud2 + 15.5); hudBtns.push({ x: x, y: hud2, w: w, h: 22, fn: fn }); }
@@ -635,16 +662,16 @@
         if (msgT > 0) { ctx.textAlign = 'center'; ctx.font = '20px Georgia,serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,16,' + Math.min(0.8, msgT) + ')'; ctx.strokeText(msg, W / 2, oy + ROWS * cs * 0.47); ctx.fillStyle = 'rgba(245,238,220,' + Math.min(1, msgT) + ')'; ctx.fillText(msg, W / 2, oy + ROWS * cs * 0.47); }
       }
 
-      var stopLoop = K.loop(function (dt) { if (!card) { for (var s = 0; s < fast; s++) tick(dt); } else fx(dt); updAfford(); draw(); });
+      var stopLoop = K.loop(function (dt) { if (!card) { for (var s = 0; s < fast; s++) tick(dt); if (endless && endLeft !== null && phase !== 'won' && phase !== 'lost') { endLeft -= dt; if (endLeft <= 0) timeUp(); } } else fx(dt); updAfford(); draw(); });
       paintBar(); if (phase === 'won' || phase === 'lost') showCard(phase === 'won', 3);
       api.status(def.name);
       return {
         stop: function () {
           stopLoop();
-          if (phase !== 'won' && phase !== 'lost') KEEP = { t: Date.now(), diff: diff, def: def, st: { gold: gold, lives: lives, wave: wave, towers: towers, enemies: enemies, queue: queue, wclock: wclock, breakT: breakT, phase: phase, pick: pick, fast: fast, clock: clock, endless: endless } }; else KEEP = null;
+          if (phase !== 'won' && phase !== 'lost') KEEP = { t: Date.now(), diff: diff, def: def, st: { gold: gold, lives: lives, wave: wave, towers: towers, enemies: enemies, queue: queue, wclock: wclock, breakT: breakT, phase: phase, pick: pick, fast: fast, clock: clock, endless: endless, endLeft: endLeft, extN: extN } }; else KEEP = null;
         },
         restart: function () { fresh(); paintBar(); },
-        peek: function () { return { def: def.name, id: def.id, wave: wave, N: def.N, gold: gold, lives: lives, phase: phase, towers: Object.keys(towers).length, enemies: enemies.length, queue: queue.length, cs: cs, path: path,
+        peek: function () { return { endLeft: endLeft, extN: extN, setTime: function (s) { endLeft = s; }, def: def.name, id: def.id, wave: wave, N: def.N, gold: gold, lives: lives, phase: phase, towers: Object.keys(towers).length, enemies: enemies.length, queue: queue.length, cs: cs, path: path,
           place: function (k, col, row) { return place(k, col, row); }, plots: function () { var o = []; for (var r = 0; r < ROWS; r++) for (var q = 0; q < COLS; q++) if (!onPath[q + ',' + r] && !towers[q + ',' + r]) o.push([q, r]); return o; },
           upgrade: function (col, row) { var t = towers[col + ',' + row]; if (t && t.lvl < 3 && gold >= upCost(t)) { gold -= upCost(t); t.spent += upCost(t); t.lvl++; rebuff(); return true; } return false; },
           call: function () { callNext(); }, step: function (n, dt) { for (var q = 0; q < n && phase !== 'won' && phase !== 'lost'; q++) tick(dt || 0.05); return phase; }, speed: function (n) { fast = n; }, addGold: function (n) { gold += n; }, towerList: function () { return Object.keys(towers).map(function (k) { return towers[k].kind + '@' + k + ' L' + towers[k].lvl + ' x' + towers[k].buff.toFixed(2); }); } }; }

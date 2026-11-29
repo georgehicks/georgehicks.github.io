@@ -188,24 +188,8 @@
     } });
   };
 
-  // ---- Hold the Pass: the keep's banner goes up. Rays of morning pour from the keep, bunting runs across the top, gold sparks climb, and bells ring ----
-  C.pass = function (host, at) {
-    chime([523.25, 659.25, 783.99, 1046.5, 783.99, 1318.5, 1568], 0.22);
-    overlay(host, 5.4, { init: function (W, H) { return { x: at ? at.x : W * 0.5, y: at ? at.y : H * 0.8, sp: [], ac: 0 }; }, draw: function (g, W, H, t, dt, S) {
-      var i, m = Math.max(W, H);
-      g.save(); g.globalCompositeOperation = 'lighter'; g.translate(S.x, S.y); g.rotate(t * 0.18);
-      for (i = 0; i < 14; i++) { g.rotate(TAU / 14); g.fillStyle = 'rgba(255,214,130,' + 0.1 * clamp(t / 0.9) + ')'; g.beginPath(); g.moveTo(0, 0); g.lineTo(m * 1.3, -m * 0.07); g.lineTo(m * 1.3, m * 0.07); g.fill(); }
-      g.restore(); g.globalCompositeOperation = 'lighter'; glow(g, S.x, S.y, m * 0.35, '255,210,120', 0.4 * clamp(t / 0.8)); g.globalCompositeOperation = 'source-over';
-      var N = 11, cols = ['#e5383b', '#F2C879', '#5dd0ff', '#9be8b5', '#d9a0ff'], sag = 16;
-      g.strokeStyle = 'rgba(230,220,200,.8)'; g.lineWidth = 1.4; g.beginPath(); for (i = 0; i <= 40; i++) { var u = i / 40; var px = W * u, py = 12 + sag * Math.sin(u * Math.PI); if (i) g.lineTo(px, py); else g.moveTo(px, py); } g.stroke();
-      for (i = 0; i < N; i++) {
-        var u2 = (i + 0.5) / N, px2 = W * u2, py2 = 12 + sag * Math.sin(u2 * Math.PI), p = clamp((t - i * 0.07) / 0.5), sw = Math.sin(t * 3 + i * 0.9) * 0.18, w = W / N * 0.78;
-        g.save(); g.translate(px2, py2); g.rotate(sw); g.scale(1, eob(p)); g.fillStyle = cols[i % 5]; g.beginPath(); g.moveTo(-w / 2, 0); g.lineTo(w / 2, 0); g.lineTo(0, w * 1.15); g.closePath(); g.fill(); g.restore();
-      }
-      S.ac += dt; if (t < 3.2 && S.ac > 0.05) { S.ac = 0; S.sp.push({ x: S.x + R(-14, 14), y: S.y + R(-10, 6), vx: R(-35, 35), vy: -R(60, 150), l: R(1.2, 2) }); }
-      g.globalCompositeOperation = 'lighter'; S.sp = S.sp.filter(function (s) { s.l -= dt; if (s.l <= 0) return false; s.x += s.vx * dt; s.y += s.vy * dt; s.vx += Math.sin(t * 4 + s.y) * 20 * dt; glow(g, s.x, s.y, 6, '255,220,130', clamp(s.l)); return true; }); g.globalCompositeOperation = 'source-over';
-    } });
-  };
+  // ---- Hold the Pass: the same fireworks as a great putt, a full volley (the bunting banner was dropped) ----
+  C.pass = function (host) { C.putt(host, 6); };
 
   root.MannaCheer = C;
 })(typeof window !== 'undefined' ? window : globalThis);
