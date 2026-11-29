@@ -300,6 +300,18 @@
   .feRow button { flex: none; width: 42px; border-radius: 10px; border: 1px solid var(--bd); background: var(--el2); font-size: 1.15rem; color: var(--dim); }
   .ccStep { margin: 4px 10px 8px; font-size: 0.82rem; color: var(--dim); line-height: 1.4; }
   .drow { display: flex; align-items: stretch; gap: 8px; margin-bottom: 8px; }
+  .dwrap { position: relative; margin-bottom: 8px; border-radius: 12px; overflow: hidden; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+  .dwrap .drow { margin-bottom: 0; background: var(--bg); position: relative; z-index: 1; transition: transform 0.2s ease; }
+  .dwrap.drag .drow { transition: none; }
+  .dbgL, .dbgR { position: absolute; top: 0; bottom: 0; display: none; }
+  .dwrap[data-dir="r"] .dbgL, .dwrap[data-dir="l"] .dbgR { display: flex; }
+  .dbgL { left: 0; right: 0; align-items: center; padding-left: 18px; font-weight: 700; font-size: 0.92rem; color: #ffd36b; background: color-mix(in srgb, #ffd36b 14%, var(--bg)); }
+  .dwrap.armed .dbgL { background: color-mix(in srgb, #ffd36b 30%, var(--bg)); }
+  .dbgR { right: 0; width: 228px; }
+  .dbgR button { flex: 1; border: 0; border-left: 1px solid var(--bg); background: var(--el2); color: var(--dim); font-weight: 700; font-size: 0.8rem; padding: 0 4px; }
+  .dbgR button[data-sw="reached"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--el2)); }
+  .dbgR button[data-sw="drop"] { color: #e08a8a; }
+  .undoBtn { margin-left: 6px; padding: 4px 12px; border-radius: 9px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-weight: 700; font-size: 0.8rem; }
   .drow .dmain { flex: 1; min-width: 0; text-align: left; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--bd); background: var(--el); }
   .drow.now .dmain { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--el)); }
   .dmain .dn { display: block; font-weight: 700; font-size: 1rem; }
@@ -2055,7 +2067,7 @@ Immanuel
     else a.sort((x, y) => idx(y) - idx(x));
     return a;
   }
-  let laterOpen = false;
+  let laterOpen = false, swOpen = null, swipeSeen = !!store.get('swipeSeen', false);
   function radarRow(d) {
     const dorm = isDormant(d), plate = d.star && !dorm, cur = curDest(), isCur = plate && cur && cur.id === d.id, t = destToday(d.id), meta = [];
     if (d.focus) meta.push(d.focus);
@@ -2064,18 +2076,23 @@ Immanuel
     if (dorm) meta.push('starts ' + fmtDay(d.start));
     if (d.target) { const n = daysTo(d.target); meta.push(n < 0 ? 'target was ' + fmtDay(d.target) : 'target ' + fmtDay(d.target) + ' · ' + relDays(n)); }
     if (plate) { if (t.n) meta.push('today ' + fmtDur(t.ms) + ' · ' + t.n + ' step' + (t.n === 1 ? '' : 's')); const sh = shareText(d); if (sh) meta.push(sh); }
-    return '<div class="drow' + (isCur ? ' now' : '') + '" data-id="' + d.id + '"><button type="button" class="dstar' + (plate ? ' on' : '') + '" data-act="star"' + (dorm ? ' disabled' : '') + ' aria-label="' + (plate ? 'Take off my plate' : 'Put on my plate') + '">' + (plate ? '★' : '☆') + '</button>'
+    const lbl = dorm ? 'Starts ' + fmtDay(d.start) : plate ? '☆ Take off my plate' : '★ Put on my plate';
+    return '<div class="dwrap" data-id="' + d.id + '"><div class="dbgL">' + lbl + '</div><div class="dbgR">' + swBtns() + '</div>'
+      + '<div class="drow' + (isCur ? ' now' : '') + '" data-id="' + d.id + '"><button type="button" class="dstar' + (plate ? ' on' : '') + '" data-act="star"' + (dorm ? ' disabled' : '') + ' aria-label="' + (plate ? 'Take off my plate' : 'Put on my plate') + '">' + (plate ? '★' : '☆') + '</button>'
       + '<button type="button" class="dmain" data-act="open"><span class="dn">' + esc(d.text) + '</span>'
       + (d.note ? '<span class="dd">' + esc(shortText(d.note.split('\n')[0], 90)) + '</span>' : '')
       + (plate && stepsOf(d).length ? '<span class="dd">Next: ' + esc(nextStepText(d)) + '</span>' : '')
-      + (meta.length ? '<span class="dt">' + esc(meta.join(' · ')) + '</span>' : '') + '</button></div>';
+      + (meta.length ? '<span class="dt">' + esc(meta.join(' · ')) + '</span>' : '') + '</button></div></div>';
   }
+  const swBtns = () => '<button type="button" data-sw="later">Later</button><button type="button" data-sw="reached">Reached</button><button type="button" data-sw="drop">Drop</button>';
   function renderDestList() {
+    swOpen = null;
     const open = dests.filter(d => d.state === 'open'), awake = open.filter(d => !isDormant(d)), plate = sortDests(awake.filter(d => d.star), radarSort), rad = sortDests(awake.filter(d => !d.star), radarSort);
     const later = sortDests(open.filter(d => isDormant(d)), radarSort === 'target' ? 'start' : radarSort), done = dests.filter(d => d.state === 'reached');
     let h = '';
     if (!dests.length) h = '<div class="none">Nothing on the radar yet. Add whatever is on your mind, as many as you like.</div>';
     else {
+      if (!swipeSeen && dests.some(d => d.state === 'open')) h += '<p class="hint">Swipe a row right to put it on your plate, or left for Later, Reached and Drop.</p>';
       h += '<h3 class="rh">On my plate <span>' + plate.length + ' of ' + settings.todayMax + '</span></h3>' + (plate.length ? plate.map(radarRow).join('') : '<div class="none">Nothing on your plate. Tap a star to bring something here.</div>');
       if (rad.length) h += '<h3 class="rh">On the radar <span>' + rad.length + '</span></h3>' + rad.map(radarRow).join('');
       if (later.length) h += '<details class="rlater"' + (laterOpen ? ' open' : '') + '><summary>Later <span>' + later.length + '</span></summary>' + later.map(radarRow).join('') + '</details>';
@@ -2180,12 +2197,83 @@ Immanuel
   $('destList').addEventListener('click', e => {
     const row = e.target.closest('.drow'); if (!row || !row.dataset.id) return;
     const b = e.target.closest('[data-act]'), act = b ? b.dataset.act : '', d = dests.find(x => x.id === row.dataset.id); if (!d) return;
-    if (act === 'star') {
-      if (d.star) d.star = false;
-      else if (openDests().length >= settings.todayMax) { $('radarMsg').textContent = 'Your plate holds ' + settings.todayMax + '. Take one off first, or raise the plate below.'; return; }
-      else d.star = true;
-      $('radarMsg').textContent = ''; saveDests(); renderDestList();
-    } else if (act === 'open') openItem(d.id);
+    if (act === 'star') toggleStar(d);
+    else if (act === 'open') openItem(d.id);
+  });
+  function toggleStar(d) {
+    if (d.star) d.star = false;
+    else if (openDests().length >= settings.todayMax) { $('radarMsg').textContent = 'Your plate holds ' + settings.todayMax + '. Take one off first, or raise the plate below.'; return false; }
+    else d.star = true;
+    $('radarMsg').textContent = ''; saveDests(); renderDestList(); return true;
+  }
+
+  // ----- swipe a row: right = plate, left = Later / Reached / Drop -----
+  const REVEAL = 228, COMMIT = 84, DL = $('destList');
+  let sw = null, swSuppress = false;
+  const swPut = (w, x, anim) => { const r = w.querySelector('.drow'); w.classList.toggle('drag', !anim); r.style.transform = x ? 'translateX(' + x + 'px)' : ''; w.dataset.dir = x > 0 ? 'r' : x < 0 ? 'l' : w.dataset.dir || ''; w.classList.toggle('armed', x > COMMIT); };
+  function swShut(w) {
+    if (!w) return; swPut(w, 0, true); if (swOpen === w) swOpen = null;
+    setTimeout(() => { if (!w.querySelector('.drow').style.transform) { w.dataset.dir = ''; w.querySelector('.dbgR').innerHTML = swBtns(); } }, 230);
+  }
+  function radarNote(text, undo) {
+    const m = $('radarMsg'); m.textContent = text + ' ';
+    if (!undo) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'undoBtn'; b.textContent = 'Undo';
+    b.addEventListener('click', () => { undo(); saveDests(); m.textContent = ''; renderDestList(); });
+    m.appendChild(b);
+  }
+  const swSeen = () => { if (!swipeSeen) { swipeSeen = true; store.set('swipeSeen', true); } };
+  DL.addEventListener('pointerdown', e => {
+    const w = e.target.closest('.dwrap');
+    if (swOpen && swOpen !== w) swShut(swOpen);
+    if (!w || e.target.closest('.dbgR') || (e.pointerType === 'mouse' && e.button !== 0)) { sw = null; return; }
+    sw = { w, x0: e.clientX, y0: e.clientY, base: swOpen === w ? -REVEAL : 0, x: swOpen === w ? -REVEAL : 0, on: false, id: e.pointerId };
+  });
+  DL.addEventListener('pointermove', e => {
+    if (!sw || e.pointerId !== sw.id) return;
+    const dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
+    if (!sw.on) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      sw.on = true; try { sw.w.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    let x = sw.base + dx; x = Math.max(-REVEAL - 24, Math.min(140, x)); sw.x = x; swPut(sw.w, x, false);
+  });
+  function swEnd(cancel) {
+    if (!sw) return; const { w, x, on } = sw; sw = null; if (!on) return;
+    swSuppress = true; setTimeout(() => { swSuppress = false; }, 120);
+    const d = dests.find(z => z.id === w.dataset.id);
+    if (!cancel && x > COMMIT && d) {
+      swShut(w); swSeen();
+      if (isDormant(d)) radarNote('It is asleep until ' + fmtDay(d.start) + '. Change its start date to wake it.');
+      else toggleStar(d);
+    } else if (!cancel && x < -REVEAL / 2) { swPut(w, -REVEAL, true); swOpen = w; swSeen(); }
+    else swShut(w);
+  }
+  DL.addEventListener('pointerup', () => swEnd(false));
+  DL.addEventListener('pointercancel', () => swEnd(true));
+  DL.addEventListener('click', e => {   // runs before the row's own tap: a swipe never opens the editor, and a tap on an open row just closes it
+    if (swSuppress) { e.stopPropagation(); e.preventDefault(); return; }
+    const w = e.target.closest('.dwrap');
+    if (swOpen && w === swOpen && e.target.closest('.drow')) { e.stopPropagation(); swShut(w); }
+  }, true);
+  DL.addEventListener('click', e => {
+    const b = e.target.closest('[data-sw]'), w = e.target.closest('.dwrap'); if (!b || !w) return;
+    const d = dests.find(z => z.id === w.dataset.id); if (!d) return; const k = b.dataset.sw;
+    if (k === 'later') {   // the three ways to put something to sleep
+      const now = new Date(), tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (8 - (now.getDay() || 7))), mo = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      w.querySelector('.dbgR').innerHTML = [['Tomorrow', tom], ['Next week', mon], ['Next month', mo]].map(([l, t]) => '<button type="button" data-sn="' + dkey(t) + '">' + l + '</button>').join('');
+    } else if (k === 'reached') { const r = markReached(d.id); if (r) { closeSheet('sheetDest'); showReached(r); } }
+    else if (k === 'drop') {
+      const idx = dests.indexOf(d), wasCur = destCur === d.id; dropDest(d.id); renderDestList();
+      radarNote('Dropped ' + shortText(d.text, 30) + '.', () => { dests.splice(Math.min(idx, dests.length), 0, d); if (wasCur) destCur = d.id; });
+    }
+  });
+  DL.addEventListener('click', e => {
+    const b = e.target.closest('[data-sn]'), w = e.target.closest('.dwrap'); if (!b || !w) return;
+    const d = dests.find(z => z.id === w.dataset.id); if (!d) return;
+    const prev = { start: d.start, star: d.star }; d.start = b.dataset.sn; d.star = false; if (destCur === d.id) destCur = ''; saveDests(); renderDestList();
+    radarNote(shortText(d.text, 30) + ' sleeps until ' + fmtDay(d.start) + '.', () => { d.start = prev.start; d.star = prev.star; });
   });
   $('loadCard').addEventListener('click', e => {
     const b = e.target.closest('[data-lc]'); if (!b) return; const d = dests.find(x => x.id === b.dataset.id); if (!d) return;
