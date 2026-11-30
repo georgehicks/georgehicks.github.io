@@ -1,5 +1,5 @@
-const CACHE = 'couplegames-v13';
-const ASSETS = ['./', './index.html', './base.css', './kit.js', './music.js', './oasis.js', './spinner-content.js', './spinner.js', './mindmeld-content.js', './mindmeld.js', './samepage-content.js', './samepage.js', './heartbeat.js', './pray.js', './watch.js', './haul.js', './callitout.js', './stage-content.js', './stage.js', './tilt.js', './connect4.js', './memory.js', './slap.js', './blackjack.js', './pong.js', './darts.js', './race.js', './cannon.js', './tanks.js', './fighter.js', './app.js', './manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'couplegames-v14';
+const ASSETS = ['./', './index.html', './base.css', './kit.js', './music.js', './oasis.js', './spinner-content.js', './spinner.js', './mindmeld-content.js', './mindmeld.js', './samepage-content.js', './samepage.js', './heartbeat.js', './pray.js', './watch.js', './haul.js', './callitout.js', './stage-content.js', './stage.js', './tilt.js', './connect4.js', './memory.js', './slap.js', './blackjack.js', './hockey.js', './darts.js', './race.js', './cannon.js', './tanks.js', './fighter.js', './app.js', './manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
