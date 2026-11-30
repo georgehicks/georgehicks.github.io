@@ -53,6 +53,20 @@
   // ---------- Haul ----------
   if (window.CoupleHaul) CoupleHaul.levels.forEach(function (lv, i) { var r = CoupleHaul.check(i, false, 2); t('Haul: ' + lv.title + ' is solvable with 2 units of clearance on every side', r.ok, r.why); });
 
+  // ---------- Duel room: pure logic ----------
+  if (window.CoupleDarts) { var R = 100, ds = function (dx, dy) { return CoupleDarts.score(dx, dy, R); };
+    t('Darts: bullseye 50, outer bull 25', ds(0, 0).pts === 50 && ds(7, 0).pts === 25);
+    t('Darts: top is 20, with treble and double rings', ds(0, -80).label === '20' && ds(0, -60).label === 'Treble 20' && ds(0, -97).label === 'Double 20');
+    t('Darts: 6 on the right, 3 at the bottom, 11 on the left, 20 flanked by 1 and 5', ds(80, 0).label === '6' && ds(0, 80).label === '3' && ds(-80, 0).label === '11' && ds(25, -76).label === '1' && ds(-25, -76).label === '5');
+    t('Darts: off the board is a miss', ds(120, 0).pts === 0); }
+  if (window.CoupleJenga) { var J = CoupleJenga, full = [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]].map(function (r) { return r.map(Boolean); }), withBase = function (row) { return [row].concat(full.slice(1)); };
+    t('Block Tower: a full tower is stable', J.minMargin(full) > 1);
+    t('Block Tower: a row of only the middle block holds', J.minMargin(withBase([false, true, false])) >= 0);
+    t('Block Tower: a row of only an edge block cannot hold', J.minMargin(withBase([true, false, false])) < 0);
+    t('Block Tower: an emptied row cannot hold', J.minMargin(withBase([false, false, false])) < 0);
+    t('Block Tower: the top row is never pullable', !J.pullable(full, 3) && J.pullable(full, 2)); }
+  t('Favours: every one reads with a name and has no stray braces', CoupleKit.FAVOURS.length >= 20 && CoupleKit.FAVOURS.every(function (f) { return !/[{}]/.test(f.replace(/\{W\}/g, '')); }));
+
   // ---------- the selection lock ----------
   var sc = document.getElementById('scratch'); sc.innerHTML = '<div><p>text</p><button>b</button><h2>h</h2><span>s</span><canvas></canvas><img alt=""></div><input type="text">';
   var bad = CoupleKit.audit(sc); t('every element is user-select:none (inputs excepted)', !bad.length, bad.map(function (e) { return e.tagName; }).join());

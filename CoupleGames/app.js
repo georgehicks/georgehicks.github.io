@@ -29,10 +29,10 @@
     { id: 'pong', room: 'duel', title: 'Ping Pong', blurb: 'A thumb each. First to seven.', mod: 'CouplePong' },
     { id: 'darts', room: 'duel', title: 'Darts', blurb: 'Three-oh-one down to exactly zero.', mod: 'CoupleDarts' },
     { id: 'race', room: 'duel', title: 'Car Race', blurb: 'Two lanes, one finish line, oil slicks.', mod: 'CoupleRace' },
-    { id: 'cannon', room: 'duel', title: 'Cannon Duel', blurb: 'Different shells, shifting wind, wrecked ground.' },
-    { id: 'tanks', room: 'duel', title: 'Tanks', blurb: 'Ricochets, walls and a duel in the maze.' },
-    { id: 'fight', room: 'duel', title: 'Street Fight', blurb: 'Punch, kick, block, fireball.' },
-    { id: 'jenga', room: 'duel', title: 'Block Tower', blurb: 'Pull a block. Do not be the one it falls on.' }
+    { id: 'cannon', room: 'duel', title: 'Cannon Duel', blurb: 'Different shells, shifting wind, wrecked ground.', mod: 'CoupleCannon' },
+    { id: 'tanks', room: 'duel', title: 'Tanks', blurb: 'Ricochets, walls and a duel in the maze.', mod: 'CoupleTanks' },
+    { id: 'fight', room: 'duel', title: 'Street Fight', blurb: 'Punch, kick, block, fireball.', mod: 'CoupleFight' },
+    { id: 'jenga', room: 'duel', title: 'Block Tower', blurb: 'Pull a block. Do not be the one it falls on.', mod: 'CoupleJenga' }
   ];
   var app = document.getElementById('app'), oasis = null, homeEl = null, last = K.get('lastgame', '');
 
