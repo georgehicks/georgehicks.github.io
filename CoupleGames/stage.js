@@ -20,6 +20,15 @@
     '.sx-nl{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted)}' +
     '.sx-fx{position:absolute;inset:0;z-index:20;pointer-events:none}');
 
+  K.css('stage-art',
+    '.sx{background:radial-gradient(ellipse at 50% 0%,#2a2144 0%,#12101f 55%,#07070e 100%)}' +
+    '.sx-h:before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(255,226,160,.11),transparent 72%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);pointer-events:none}' +
+    '.sx-h:after{content:"";position:absolute;left:0;right:0;bottom:0;height:20px;background:repeating-linear-gradient(90deg,#3a2616 0 28px,#2b1b0f 28px 30px);opacity:.7;pointer-events:none}' +
+    '.sx-g{padding:.28rem .95rem;border:1px solid rgba(242,200,121,.4);border-radius:999px;background:rgba(242,200,121,.08)}' +
+    '.sx-t{text-shadow:0 0 18px rgba(242,200,121,.35),0 2px 4px rgba(0,0,0,.5)}' +
+    '.sx-hold{background:linear-gradient(160deg,rgba(255,244,220,.07),rgba(10,12,24,.6));box-shadow:0 8px 24px rgba(0,0,0,.35)}' +
+    '.sx-hold.open{background:linear-gradient(160deg,#f6ecd6,#e7dbbd);color:#2a2116;border-color:#b08a3c;box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 0 0 4px rgba(176,138,60,.2)}');
+
   function make(host, api) {
     var nm = api.names, S = root.CoupleContent.STAGE, NOTES = root.CoupleContent.STAGE_NOTES, layout = null, st = null, ui = null, cvs = null, stopLoop = null, tm = null, stopFx = null;
 

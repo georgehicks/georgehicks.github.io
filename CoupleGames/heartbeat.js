@@ -52,6 +52,7 @@
       ctx.strokeStyle = 'rgba(255,240,220,' + (held[seat] ? 0.9 : 0.35) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, rr * 0.82, 0, TAU); ctx.stroke();
     }
 
+    var tr = { a: [], b: [] }, TRN = 200, stars = null, tacc = 0;
     function frame(dt, t) {
       if (!t0) t0 = t; var both = held.a && held.b && (state === 'hold' || state === 'sync');
       // coupling grows the longer you both hold; one thumb alone slows its own light a little (a held breath)
@@ -72,6 +73,14 @@
       var th = Math.min(1, bothT / 5); if (th > 0.02 || synced) { ctx.globalCompositeOperation = 'lighter'; var gr = ctx.createLinearGradient(P.a.x, 0, P.b.x, 0); gr.addColorStop(0, 'rgba(233,120,138,' + th + ')'); gr.addColorStop(0.5, 'rgba(255,225,150,' + th + ')'); gr.addColorStop(1, 'rgba(143,211,255,' + th + ')'); ctx.strokeStyle = gr; ctx.lineWidth = 2 + th * 10 * (0.6 + 0.4 * Math.sin(t * 3)); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(P.a.x + P.a.r, P.a.y); ctx.lineTo(P.b.x - P.b.r, P.b.y); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
       rings = rings.filter(function (r) { r.r += dt * 120; r.a -= dt * 0.55; return r.a > 0; });
       rings.forEach(function (r) { var p = P[r.s]; ctx.strokeStyle = (r.s === 'a' ? 'rgba(233,120,138,' : 'rgba(143,211,255,') + r.a + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r.r, 0, TAU); ctx.stroke(); });
+      if (!stars) { stars = []; for (var si = 0; si < 70; si++) stars.push([Math.random(), Math.random(), 0.4 + Math.random() * 1.2, Math.random() * 6]); }
+      stars.forEach(function (q) { ctx.fillStyle = 'rgba(237,232,220,' + (0.12 + 0.18 * Math.sin(t * 0.8 + q[3])) + ')'; ctx.beginPath(); ctx.arc(q[0] * W, q[1] * H, q[2], 0, TAU); ctx.fill(); });
+      // two live pulse traces that slide together into one gold line as you fall into step
+      tacc = Math.min(0.2, tacc + dt); while (tacc >= 1 / 60) { tacc -= 1 / 60; ['a', 'b'].forEach(function (s2) { var arr = tr[s2]; arr.push(beat(mod1(ph[s2] / TAU))); if (arr.length > TRN) arr.shift(); }); }
+      var close = state === 'done' ? 1 : Math.max(0, 1 - dd / Math.PI), baseY = H * 0.74, x0 = W * 0.08, x1 = W * 0.92;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ['a', 'b'].forEach(function (s2, idx) { var arr = tr[s2], y0 = baseY + (idx ? 1 : -1) * 18 * (1 - close) * (1 - close), col = close > 0.93 ? '255,225,150' : s2 === 'a' ? '233,120,138' : '143,211,255';
+        ctx.strokeStyle = 'rgba(' + col + ',' + (0.22 + 0.5 * (held[s2] ? 1 : 0.4)) + ')'; ctx.lineWidth = 2.2; ctx.shadowColor = 'rgb(' + col + ')'; ctx.shadowBlur = 8; ctx.beginPath(); arr.forEach(function (v, i) { var x = x0 + (i / TRN) * (x1 - x0), y = y0 - v * 46; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.stroke(); ctx.shadowBlur = 0;
+        if (arr.length) { var lx = x1, ly = y0 - arr[arr.length - 1] * 46; ctx.fillStyle = 'rgb(' + col + ')'; ctx.beginPath(); ctx.arc(lx, ly, 4, 0, TAU); ctx.fill(); } });
       if (state !== 'done') { pulse('a', beat(mod1(ph.a / TAU)), held.a); pulse('b', beat(mod1(ph.b / TAU)), held.b); }
       else if (burst) { // the two lights come together into one gold heart that keeps beating
         burst.t += dt; var f = Math.min(1, burst.t / 1.2), cx = P.a.x + (W / 2 - P.a.x) * f, cx2 = P.b.x + (W / 2 - P.b.x) * f, amt = beat(mod1(ph.a / TAU));

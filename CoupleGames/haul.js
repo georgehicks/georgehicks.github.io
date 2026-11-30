@@ -47,27 +47,28 @@
   K.css('haul', '.hl{position:absolute;inset:0}');
 
   function make(host, api) {
-    var nm = api.names, c = null, ctx = null, W = 0, H = 0, s = 1, ox = 0, oy = 0, li = 0, lv = null, stopLoop = null, S = null, floor = null;
+    var nm = api.names, c = null, ctx = null, W = 0, H = 0, s = 1, ox = 0, oy = 0, li = 0, lv = null, stopLoop = null, S = null, floor = null, stairs = false;
 
     function lay() { c.size(); W = c.W; H = c.H; s = Math.min(W / UW, H / UH); ox = (W - UW * s) / 2; oy = (H - UH * s) / 2; paintFloor(); }
     function X(u) { return ox + u * s; } function Y(u) { return oy + u * s; }
     function paintFloor() {
-      floor = document.createElement('canvas'); var d = c.d; floor.width = Math.round(W * d); floor.height = Math.round(H * d); var g = floor.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
-      g.fillStyle = '#0B0A16'; g.fillRect(0, 0, W, H);
-      for (var i = 0; i < 90; i++) { g.fillStyle = 'rgba(40,34,60,' + (0.2 + Math.random() * 0.3) + ')'; g.fillRect(Math.random() * W, Math.random() * H, 18 + Math.random() * 30, 5); }
+      floor = document.createElement('canvas'); var d = c.d; floor.width = Math.round(W * d); floor.height = Math.round(H * d); var g = floor.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); stairs = lv.theme === 'stairs';
+      // the wall: striped wallpaper with a little diamond motif
+      var wgr = g.createLinearGradient(0, 0, 0, H); wgr.addColorStop(0, '#2d2543'); wgr.addColorStop(1, '#1b162d'); g.fillStyle = wgr; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,.035)'; for (var wx = 0; wx < W; wx += 24) g.fillRect(wx, 0, 11, H);
+      for (var yy2 = 14; yy2 < H; yy2 += 42) for (var xx2 = ((yy2 / 42) % 2 ? 0 : 21) + 6; xx2 < W; xx2 += 42) { g.fillStyle = 'rgba(242,200,121,.06)'; g.beginPath(); g.moveTo(xx2, yy2 - 4); g.lineTo(xx2 + 3, yy2); g.lineTo(xx2, yy2 + 4); g.lineTo(xx2 - 3, yy2); g.closePath(); g.fill(); }
+      // a wooden skirting round the floor, and a shadow the wall throws
+      lv.free.forEach(function (r) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(X(r[0]) - 7, Y(r[1]) - 5, r[2] * s + 14, r[3] * s + 14); });
+      lv.free.forEach(function (r) { g.fillStyle = '#5b3d26'; g.fillRect(X(r[0]) - 4, Y(r[1]) - 4, r[2] * s + 8, r[3] * s + 8); g.fillStyle = 'rgba(255,220,170,.18)'; g.fillRect(X(r[0]) - 4, Y(r[1]) - 4, r[2] * s + 8, 1.5); });
+      // the floor itself: stair carpet or planks, laid on one global grid so overlapping rectangles read as one surface
       lv.free.forEach(function (r) {
-        g.save(); g.beginPath(); g.rect(X(r[0]), Y(r[1]), r[2] * s, r[3] * s); g.clip();
-        g.fillStyle = lv.theme === 'stairs' ? '#3a3250' : '#4a3a34'; g.fillRect(X(r[0]), Y(r[1]), r[2] * s, r[3] * s);
-        g.strokeStyle = lv.theme === 'stairs' ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.18)'; g.lineWidth = 1.5;
-        if (lv.theme === 'stairs') { for (var yy = r[1]; yy < r[1] + r[3]; yy += 4) { g.beginPath(); g.moveTo(X(r[0]), Y(yy)); g.lineTo(X(r[0] + r[2]), Y(yy)); g.stroke(); } }
-        else { for (var xx = r[0]; xx < r[0] + r[2]; xx += 6) { g.beginPath(); g.moveTo(X(xx), Y(r[1])); g.lineTo(X(xx), Y(r[1] + r[3])); g.stroke(); } }
-        g.restore();
-      });
-      lv.free.forEach(function (r) { g.strokeStyle = 'rgba(8,6,16,.9)'; g.lineWidth = 2; g.strokeRect(X(r[0]), Y(r[1]), r[2] * s, r[3] * s); });
-      // paint over the interior seams so overlapping rectangles read as one floor
-      lv.free.forEach(function (r) { g.fillStyle = lv.theme === 'stairs' ? '#3a3250' : '#4a3a34'; g.fillRect(X(r[0]) + 1.5, Y(r[1]) + 1.5, r[2] * s - 3, r[3] * s - 3); });
-      lv.free.forEach(function (r) { g.save(); g.beginPath(); g.rect(X(r[0]) + 1.5, Y(r[1]) + 1.5, r[2] * s - 3, r[3] * s - 3); g.clip(); g.strokeStyle = lv.theme === 'stairs' ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.18)'; g.lineWidth = 1.5;
-        if (lv.theme === 'stairs') { for (var yy = r[1]; yy < r[1] + r[3]; yy += 4) { g.beginPath(); g.moveTo(X(r[0]), Y(yy)); g.lineTo(X(r[0] + r[2]), Y(yy)); g.stroke(); } } else { for (var xx = r[0]; xx < r[0] + r[2]; xx += 6) { g.beginPath(); g.moveTo(X(xx), Y(r[1])); g.lineTo(X(xx), Y(r[1] + r[3])); g.stroke(); } } g.restore(); });
+        var x = X(r[0]), y = Y(r[1]), w = r[2] * s, h = r[3] * s; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+        if (stairs) { g.fillStyle = '#6b3c52'; g.fillRect(x, y, w, h); for (var sy = Math.floor(r[1] / 4) * 4; sy < r[1] + r[3] + 4; sy += 4) { var ty = Y(sy), th = 4 * s, tone = ((sy / 4) | 0) % 2; g.fillStyle = tone ? '#733f58' : '#66384d'; g.fillRect(x, ty, w, th); g.fillStyle = 'rgba(255,225,200,.22)'; g.fillRect(x, ty, w, 1.4); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x, ty + th - 1.6, w, 1.6); } g.fillStyle = 'rgba(242,200,121,.07)'; for (var px = Math.floor(r[0] / 5) * 5; px < r[0] + r[2] + 5; px += 5) for (var py = Math.floor(r[1] / 5) * 5; py < r[1] + r[3] + 5; py += 5) { g.beginPath(); g.arc(X(px + 2.5), Y(py + 2.5), s * 0.5, 0, TAU); g.fill(); } }
+        else { var tones = ['#8d6541', '#825c3a', '#946a42', '#7a5535']; for (var px2 = Math.floor(r[0] / 6) * 6; px2 < r[0] + r[2] + 6; px2 += 6) { g.fillStyle = tones[(((px2 / 6) | 0) * 7 + 3) % 4]; g.fillRect(X(px2), y, 6 * s, h); g.fillStyle = 'rgba(40,22,8,.45)'; g.fillRect(X(px2), y, 1.2, h); g.fillStyle = 'rgba(255,230,190,.1)'; g.fillRect(X(px2) + 1.2, y, 1, h); for (var kn = 0; kn < 3; kn++) { var ky = y + ((px2 * 53 + kn * 97) % 1000) / 1000 * h; g.strokeStyle = 'rgba(50,28,10,.18)'; g.beginPath(); g.moveTo(X(px2) + 1.5, ky); g.lineTo(X(px2) + 6 * s - 1.5, ky + 2); g.stroke(); } } }
+        g.restore(); });
+      // soft inner shadow where the floor meets the wall (the union of the floor rectangles, so no seams)
+      var m = document.createElement('canvas'); m.width = floor.width; m.height = floor.height; var mg = m.getContext('2d'); mg.setTransform(d, 0, 0, d, 0, 0); mg.fillStyle = '#000'; mg.fillRect(-60, -60, W + 120, H + 120); mg.globalCompositeOperation = 'destination-out'; lv.free.forEach(function (r) { mg.fillRect(X(r[0]), Y(r[1]), r[2] * s, r[3] * s); });
+      g.save(); g.beginPath(); lv.free.forEach(function (r) { g.rect(X(r[0]), Y(r[1]), r[2] * s, r[3] * s); }); g.clip(); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 16; g.shadowOffsetY = 4; g.drawImage(m, 0, 0, W, H); g.restore();
       var gr = lv.goal; g.fillStyle = 'rgba(242,200,121,.16)'; g.fillRect(X(gr[0]), Y(gr[1]), gr[2] * s, gr[3] * s); g.setLineDash([8, 6]); g.strokeStyle = 'rgba(242,200,121,.85)'; g.lineWidth = 2; g.strokeRect(X(gr[0]) + 1, Y(gr[1]) + 1, gr[2] * s - 2, gr[3] * s - 2); g.setLineDash([]);
       g.fillStyle = 'rgba(242,200,121,.9)'; g.font = '600 ' + Math.max(10, 3.1 * s) + 'px -apple-system,sans-serif'; g.textAlign = 'center'; g.fillText('CENTRE IT HERE', X(gr[0] + gr[2] / 2), Y(gr[1]) - 1.2 * s);
     }
@@ -122,10 +123,10 @@
       ctx.save(); ctx.globalAlpha = alpha; ctx.translate(X(mx), Y(my)); ctx.rotate(a);
       if (alpha >= 1) { ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(-L / 2 - T * 0.1 + 3, -T / 2 + 5, L + T * 0.2, T, T * 0.3); ctx.fill(); }
       var k = lv.kind;
-      if (k === 'sofa') { ctx.fillStyle = '#7C5C8A'; rr(-L / 2, -T / 2, L, T, T * 0.28); ctx.fill(); ctx.fillStyle = '#946FA3'; for (var i = 0; i < 3; i++) { rr(-L / 2 + T * 0.55 + i * (L - T * 1.1) / 3, -T / 2 + T * 0.14, (L - T * 1.1) / 3 - 2, T * 0.72, T * 0.18); ctx.fill(); } ctx.fillStyle = '#5E4470'; rr(-L / 2, -T / 2, T * 0.5, T, T * 0.22); ctx.fill(); rr(L / 2 - T * 0.5, -T / 2, T * 0.5, T, T * 0.22); ctx.fill(); }
+      if (k === 'sofa') { ctx.fillStyle = '#2f6f7a'; rr(-L / 2, -T / 2, L, T, T * 0.28); ctx.fill(); ctx.fillStyle = '#3f8f9c'; for (var i = 0; i < 3; i++) { rr(-L / 2 + T * 0.55 + i * (L - T * 1.1) / 3, -T / 2 + T * 0.14, (L - T * 1.1) / 3 - 2, T * 0.72, T * 0.18); ctx.fill(); } ctx.fillStyle = '#245862'; rr(-L / 2, -T / 2, T * 0.5, T, T * 0.22); ctx.fill(); rr(L / 2 - T * 0.5, -T / 2, T * 0.5, T, T * 0.22); ctx.fill(); var lg = ctx.createLinearGradient(0, -T / 2, 0, T / 2); lg.addColorStop(0, 'rgba(255,255,255,.2)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(0,0,0,.25)'); ctx.fillStyle = lg; rr(-L / 2, -T / 2, L, T, T * 0.28); ctx.fill(); ctx.strokeStyle = 'rgba(8,40,48,.55)'; ctx.lineWidth = 1; for (var i2 = 0; i2 < 3; i2++) { rr(-L / 2 + T * 0.55 + i2 * (L - T * 1.1) / 3, -T / 2 + T * 0.14, (L - T * 1.1) / 3 - 2, T * 0.72, T * 0.18); ctx.stroke(); } }
       else if (k === 'tree') { ctx.fillStyle = '#2f7a46'; ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.lineTo(L / 2 - T * 0.2, -T / 2); ctx.lineTo(L / 2 - T * 0.2, T / 2); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#3d9a5a'; ctx.beginPath(); ctx.moveTo(-L / 2 + L * 0.2, 0); ctx.lineTo(L / 2 - T * 0.4, -T * 0.32); ctx.lineTo(L / 2 - T * 0.4, T * 0.32); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#6b4a2a'; ctx.fillRect(L / 2 - T * 0.2, -T * 0.16, T * 0.35, T * 0.32);
         var cols = ['#E9788A', '#F2C879', '#8FD3FF', '#fff']; for (var j = 0; j < 8; j++) { ctx.fillStyle = cols[j % 4]; ctx.beginPath(); ctx.arc(-L / 2 + L * (0.18 + j * 0.1), ((j * 37) % 9 - 4) / 4 * T * 0.22, 1.5 + s * 0.3, 0, TAU); ctx.fill(); } ctx.fillStyle = '#F2C879'; star(-L / 2 + 2, 0, T * 0.28); }
-      else if (k === 'ladder') { ctx.strokeStyle = '#c9a26a'; ctx.lineWidth = Math.max(2, T * 0.22); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-L / 2, -T / 2 + 1); ctx.lineTo(L / 2, -T / 2 + 1); ctx.moveTo(-L / 2, T / 2 - 1); ctx.lineTo(L / 2, T / 2 - 1); ctx.stroke(); ctx.lineWidth = Math.max(1.5, T * 0.14); for (var r = 0; r <= 9; r++) { var x = -L / 2 + L * (0.06 + r * 0.098); ctx.beginPath(); ctx.moveTo(x, -T / 2); ctx.lineTo(x, T / 2); ctx.stroke(); } }
+      else if (k === 'ladder') { ctx.strokeStyle = '#c3cde0'; ctx.lineWidth = Math.max(2, T * 0.22); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-L / 2, -T / 2 + 1); ctx.lineTo(L / 2, -T / 2 + 1); ctx.moveTo(-L / 2, T / 2 - 1); ctx.lineTo(L / 2, T / 2 - 1); ctx.stroke(); ctx.lineWidth = Math.max(1.5, T * 0.14); for (var r = 0; r <= 9; r++) { var x = -L / 2 + L * (0.06 + r * 0.098); ctx.beginPath(); ctx.moveTo(x, -T / 2); ctx.lineTo(x, T / 2); ctx.stroke(); } }
       else { ctx.fillStyle = '#16141f'; rr(-L / 2, -T / 2, L, T, T * 0.2); ctx.fill(); ctx.fillStyle = '#f2ece0'; ctx.fillRect(-L / 2 + L * 0.04, -T / 2 + T * 0.62, L * 0.92, T * 0.3); ctx.fillStyle = '#16141f'; for (var q = 0; q < 14; q++) ctx.fillRect(-L / 2 + L * (0.07 + q * 0.0645), -T / 2 + T * 0.62, L * 0.018, T * 0.18); ctx.strokeStyle = '#3a3550'; ctx.lineWidth = 1.5; rr(-L / 2, -T / 2, L, T, T * 0.2); ctx.stroke(); }
       ctx.restore();
     }

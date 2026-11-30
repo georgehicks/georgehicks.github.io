@@ -38,6 +38,17 @@
     '.mm-mid i{width:7px;height:7px;border-radius:50%;background:#2B3252}.mm-mid i.hit{background:var(--gold);box-shadow:0 0 6px var(--gold)}.mm-mid i.miss{background:#7A83A6}.mm-mid i.now{outline:1.5px solid var(--ink);outline-offset:1.5px}' +
     '.mm-fx{position:absolute;inset:0;z-index:20;pointer-events:none}');
 
+  K.css('mindmeld-art',
+    '.mm{background:#0b0d1c}.mm-h{background-image:radial-gradient(circle at 18% 18%,rgba(255,255,255,.05),transparent 42%)}' +
+    '.mm-h:before{content:"";position:absolute;left:50%;top:50%;width:240px;height:150px;margin:-75px 0 0 -120px;background:radial-gradient(circle at 36% 50%,rgba(233,120,138,.13) 0 38%,transparent 39%),radial-gradient(circle at 64% 50%,rgba(143,211,255,.13) 0 38%,transparent 39%);pointer-events:none;opacity:.5}' +
+    '.mm-h>*:not(.mm-fx){position:relative}' +
+    '.mm-q{padding:.7rem .85rem;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);text-shadow:0 1px 2px rgba(0,0,0,.4)}' +
+    '.mm-h.a .mm-q{border-left:3px solid var(--rose)}.mm-h.b .mm-q{border-left:3px solid var(--sky)}' +
+    '.mm-o{counter-reset:o}.mm-o button{counter-increment:o;position:relative;padding-left:2.2rem;text-align:left;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));transition:transform .15s,box-shadow .2s}' +
+    '.mm-o button:before{content:counter(o,upper-alpha);position:absolute;left:.45rem;top:50%;width:1.3rem;height:1.3rem;margin-top:-.65rem;border-radius:50%;background:rgba(255,255,255,.1);font-size:.7rem;line-height:1.3rem;text-align:center;color:var(--ink-muted);font-weight:600}' +
+    '.mm-h.a .mm-o button.sel{border-color:var(--rose)}.mm-h.b .mm-o button.sel{border-color:var(--sky)}.mm-o button.sel{transform:translateY(-1px);box-shadow:0 4px 14px rgba(242,200,121,.22)}.mm-o button.sel:before{background:var(--gold);color:#241a06}' +
+    '.mm-lk{box-shadow:0 4px 14px rgba(232,184,92,.35)}.mm-mid{background:linear-gradient(90deg,transparent,#14172d 15%,#14172d 85%,transparent);box-shadow:0 0 14px rgba(242,200,121,.15)}');
+
   function make(host, api) {
     var nm = api.names, C = root.CoupleContent.MIND, layout = null, st = null, ui = null, stopFx = null;
 
