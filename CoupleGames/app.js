@@ -1,0 +1,109 @@
+/* Couple Games — shell: Our Oasis home, the rooms, Settings, first-run names. Games register in GAMES; one without a module is shown as "Soon". */
+(function () {
+  'use strict';
+  var K = CoupleKit; K.lock();
+  window.addEventListener('error', function (e) { K.set('lasterr', String(e.message || e).slice(0, 160)); });
+  window.addEventListener('unhandledrejection', function (e) { K.set('lasterr', String((e.reason && e.reason.message) || e.reason || '').slice(0, 160)); });
+
+  var ROOMS = [
+    { id: 'hearth', title: 'Hearth', sub: 'Get to know each other' },
+    { id: 'watch', title: 'Watch', sub: 'Win or lose together' },
+    { id: 'roam', title: 'Roam', sub: 'Eyes up, phone down' }
+  ];
+  var GAMES = [
+    { id: 'spinner', room: 'hearth', title: 'The Spinner', blurb: 'Flick the wheel. Land on a question.', mod: 'CoupleSpinner' },
+    { id: 'mindmeld', room: 'hearth', title: 'Mind Meld', blurb: 'Guess each other in secret, then reveal together.' },
+    { id: 'samepage', room: 'hearth', title: 'Same Page', blurb: 'Slide at the same moment. Talk about the gap.' },
+    { id: 'pray', room: 'hearth', title: 'Pray Together', blurb: 'A short evening: thanks, a burden each, a blessing.' },
+    { id: 'haul', room: 'watch', title: 'Haul', blurb: 'Carry a sofa up the stairs. One end each. Pivot!' },
+    { id: 'oasiswatch', room: 'watch', title: 'Oasis Watch', blurb: 'Hold the oasis against the horde, a gun each.' },
+    { id: 'heartbeat', room: 'watch', title: 'Heartbeat', blurb: 'Hold, drift together, let go on the same beat.' },
+    { id: 'callitout', room: 'watch', title: 'Call It Out', blurb: 'Your screen runs their controls. Shout it.' },
+    { id: 'stage', room: 'roam', title: 'Stage', blurb: 'The phone is the director. You do the acting.' },
+    { id: 'tilt', room: 'roam', title: 'Tilt Together', blurb: 'Hold the phone between you and steer as one.' }
+  ];
+  var app = document.getElementById('app'), oasis = null, homeEl = null, last = K.get('lastgame', '');
+
+  function ready() { return GAMES.filter(function (g) { return g.mod && window[g.mod]; }); }
+  function open(g) {
+    if (!g.mod || !window[g.mod]) { K.toast(g.title + ' is still being built'); return; }
+    K.set('lastgame', g.id); last = g.id; K.unlock();
+    K.openGame(window[g.mod], function () { refresh(); });
+  }
+
+  function evenings(s) { var e = K.evenings(s); return e ? e + (e === 1 ? ' evening' : ' evenings') + ' together' : 'A place for the two of you'; }
+  function refresh() { var s = K.stats(); if (!homeEl) return; homeEl.querySelector('.hero-t p').textContent = evenings(s) + (s.talked ? ' · ' + s.talked + ' talked through' : ''); if (oasis) oasis.refresh(s); }
+
+  function home() {
+    app.innerHTML = ''; var s = K.stats(), nm = K.names();
+    homeEl = K.el('div', 'screen'); app.appendChild(homeEl);
+    var hero = K.el('div', 'hero'); hero.style.height = Math.round(Math.max(240, Math.min(360, window.innerHeight * 0.38))) + 'px';
+    hero.appendChild(K.el('div', 'hero-t', '<h1>Our Oasis</h1><p></p>'));
+    var gear = K.btn('gear', '⚙', settings); gear.setAttribute('aria-label', 'Settings'); hero.appendChild(gear);
+    homeEl.appendChild(hero);
+    var sc = K.el('div', 'scroll'); homeEl.appendChild(sc);
+    var go = K.btn('btn primary go', 'Play something', function () {
+      var r = ready().filter(function (g) { return g.id !== last; }); if (!r.length) r = ready(); open(r[K.ri(0, r.length - 1)]);
+    });
+    sc.appendChild(go);
+    ROOMS.forEach(function (r) {
+      sc.appendChild(K.el('div', 'room-t', '<h2>' + r.title + '</h2><span>' + r.sub + '</span>'));
+      var grid = K.el('div', 'tiles');
+      GAMES.filter(function (g) { return g.room === r.id; }).forEach(function (g) {
+        var live = g.mod && window[g.mod], t = K.btn('tile' + (live ? '' : ' soon'), '<b>' + g.title + '</b><span>' + g.blurb + '</span>' + (live ? '' : '<em>Soon</em>'), function () { open(g); });
+        grid.appendChild(t);
+      });
+      sc.appendChild(grid);
+    });
+    sc.appendChild(K.el('div', 'small', '<p style="text-align:center;margin:2rem 0 0">Nothing here counts against either of you.</p>'));
+    oasis = CoupleOasis.mount(hero, s); refresh();
+  }
+
+  // ---------- settings ----------
+  function settings() {
+    var ov = K.el('div', 'overlay'), bar = K.el('div', 'gbar'), sc = K.el('div', 'scroll sheet'), nm = K.names();
+    bar.appendChild(K.btn('', '‹ Back', function () { ov.remove(); home(); })); ov.appendChild(bar); ov.appendChild(sc); document.body.appendChild(ov);
+    function seg(cur, opts, set) {
+      var d = K.el('div', 'seg'); opts.forEach(function (o) { var b = K.btn(cur === o[0] ? 'on' : '', o[1], function () { set(o[0]); [].forEach.call(d.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); }); d.appendChild(b); }); return d;
+    }
+    sc.appendChild(K.el('h2', '', 'Settings'));
+    sc.appendChild(K.el('div', 'label', 'The two of you'));
+    ['a', 'b'].forEach(function (k) {
+      var f = K.el('div', 'field', '<span class="dot ' + k + '" style="width:1em;height:1em"></span>'), i = document.createElement('input'); i.type = 'text'; i.maxLength = 14; i.value = nm[k].name; i.setAttribute('autocomplete', 'off'); i.setAttribute('autocapitalize', 'words'); i.setAttribute('aria-label', k === 'a' ? 'First name' : 'Second name');
+      i.addEventListener('change', function () { var n = K.get('names', null) || {}; n[k] = i.value.trim() || (k === 'a' ? 'Rose' : 'Sky'); K.set('names', n); });
+      f.appendChild(i); sc.appendChild(f);
+    });
+    sc.appendChild(K.el('div', 'label', 'Sound'));
+    var r1 = K.el('div', 'row', '<b>Ticks and bells</b>'); r1.appendChild(seg(K.soundOn() ? 'on' : 'off', [['on', 'On'], ['off', 'Off']], function (v) { K.set('sound', v === 'on'); })); sc.appendChild(r1);
+    var r2 = K.el('div', 'row', '<b>Music</b>'); r2.appendChild(seg(K.get('music', 'action'), [['off', 'Off'], ['action', 'Action games'], ['always', 'Always']], function (v) { K.set('music', v); })); sc.appendChild(r2);
+    sc.appendChild(K.el('div', 'small', '<p>Conversation games stay quiet unless you choose Always. On an iPhone the ringer switch must be on for sound.</p>'));
+    sc.appendChild(K.el('div', 'label', 'This app'));
+    var d = K.el('div', 'diag'); sc.appendChild(d);
+    function diag(v) {
+      var bad = K.audit(document.body).filter(function (e) { return !ov.contains(e) || true; }).length, s = K.stats();
+      d.innerHTML = 'version ' + v + '<br>selection lock: ' + (bad ? bad + ' selectable element(s)' : 'on, nothing selectable') + '<br>audio: ' + K.audioState() + '<br>questions seen: ' + (K.get('spin.seen', []).length) +
+        '<br>talked through: ' + s.talked + ' · spins: ' + s.spins + ' · evenings: ' + K.evenings(s) + '<br>last error: ' + (K.get('lasterr', '') || 'none');
+    }
+    diag('…'); fetch('sw.js', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) { var m = /CACHE = 'couplegames-v(\d+)'/.exec(t); diag(m ? 'v' + m[1] : 'unknown'); }).catch(function () { diag('offline'); });
+    var reset = K.btn('btn ghost', 'Start the oasis over', function () {
+      if (reset._armed) { K.reset(); ov.remove(); home(); return; } reset._armed = true; reset.textContent = 'Tap again to erase the oasis and your names'; setTimeout(function () { reset._armed = false; reset.textContent = 'Start the oasis over'; }, 4000);
+    });
+    reset.style.cssText = 'margin-top:1.4rem;width:100%'; sc.appendChild(reset);
+  }
+
+  // ---------- first run: who is who ----------
+  function names() {
+    var ov = K.el('div', 'overlay'), sc = K.el('div', 'scroll sheet'); ov.appendChild(sc); document.body.appendChild(ov); sc.style.paddingTop = 'calc(var(--top) + 2.2rem)';
+    sc.appendChild(K.el('h2', '', 'Who’s playing?'));
+    sc.appendChild(K.el('p', 'small', 'Rose and Sky are the two colours of you, in every game. Give them names, or keep them.'));
+    var ins = {}; ['a', 'b'].forEach(function (k) {
+      var f = K.el('div', 'field', '<span class="dot ' + k + '" style="width:1em;height:1em"></span>'), i = document.createElement('input'); i.type = 'text'; i.maxLength = 14; i.placeholder = k === 'a' ? 'Rose' : 'Sky'; i.setAttribute('autocomplete', 'off'); i.setAttribute('autocapitalize', 'words'); i.setAttribute('aria-label', k === 'a' ? 'First name' : 'Second name');
+      ins[k] = i; f.appendChild(i); sc.appendChild(f);
+    });
+    var done = K.btn('btn primary go', 'Enter the oasis', function () { K.set('names', { a: ins.a.value.trim() || 'Rose', b: ins.b.value.trim() || 'Sky' }); K.set('named', true); ov.remove(); home(); });
+    done.style.marginTop = '1.6rem'; sc.appendChild(done);
+  }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  home(); if (!K.get('named', false)) names();
+})();

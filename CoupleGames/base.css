@@ -1,0 +1,75 @@
+/* Couple Games — base styles. Palette is Bloom Scroll's. Rose and Sky are the two of you everywhere; gold is "us".
+   THE SELECTION LOCK lives here and in kit.js (K.lock). Nothing in this app is ever selectable: two people mashing one screen is exactly
+   when iOS raises the copy/look-up callout and the magnifier. Only the name fields in Settings opt back in (iOS cannot type into a
+   user-select:none input), via the input rule below. */
+:root {
+  --bg:#0E1120; --surface:#171B2E; --surface-2:#1F2440; --border:#2B3252;
+  --ink:#EDE8DC; --ink-muted:#A2A9BE; --ink-faint:#7A83A6;
+  --gold:#F2C879; --gold-glow:rgba(242,200,121,.35); --rose:#E9788A; --sky:#8FD3FF; --sage:#9BE8B5;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --top: env(safe-area-inset-top, 0px);
+  --bot: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+::selection { background:transparent; color:inherit; }
+input, textarea { -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
+html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.5;
+  overscroll-behavior:none; -webkit-text-size-adjust:100%; touch-action:manipulation; overflow:hidden; }
+canvas { touch-action:none; display:block; }
+img { -webkit-user-drag:none; user-drag:none; pointer-events:none; }
+button { font-family:inherit; color:inherit; cursor:pointer; touch-action:manipulation; }
+input { font-family:inherit; font-size:16px; color:var(--ink); }
+[hidden] { display:none !important; }
+:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+h1, h2, h3 { font-family:var(--serif); font-weight:normal; margin:0; }
+
+.screen { position:fixed; inset:0; display:flex; flex-direction:column; background:var(--bg); }
+.scroll { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:1rem 1.1rem calc(var(--bot) + 2rem); }
+.btn { border:1px solid var(--border); background:var(--surface); border-radius:14px; padding:.8rem 1rem; font-size:1rem; min-height:46px; }
+.btn:active { background:var(--surface-2); }
+.btn.primary { background:linear-gradient(180deg, #f6d38e, #e8b85c); color:#241a06; border:none; font-weight:600; }
+.btn.ghost { background:transparent; }
+.small { font-size:.85rem; color:var(--ink-muted); }
+.label { font-size:.78rem; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-faint); margin:1.5rem 0 .55rem; }
+.dot { display:inline-block; width:.7em; height:.7em; border-radius:50%; vertical-align:baseline; margin-right:.3em; }
+.dot.a { background:var(--rose); box-shadow:0 0 8px rgba(233,120,138,.6); }
+.dot.b { background:var(--sky); box-shadow:0 0 8px rgba(143,211,255,.6); }
+
+/* ---------- home ---------- */
+.hero { position:relative; flex:none; overflow:hidden; background:#0A0C18; }
+.hero-t { position:absolute; left:0; right:0; top:calc(var(--top) + .7rem); text-align:center; pointer-events:none; text-shadow:0 2px 14px rgba(0,0,0,.7); }
+.hero-t h1 { font-size:1.9rem; letter-spacing:.05em; color:var(--gold); }
+.hero-t p { margin:.1rem 0 0; font-family:var(--serif); font-style:italic; color:var(--ink); opacity:.85; font-size:.95rem; }
+.gear { position:absolute; right:.4rem; top:calc(var(--top) + .4rem); width:46px; height:46px; border:none; background:rgba(14,17,32,.35); border-radius:50%; font-size:1.3rem; color:var(--ink-muted); }
+.go { width:100%; padding:1.1rem; font-size:1.25rem; border-radius:18px; box-shadow:0 8px 30px rgba(242,200,121,.18); }
+.room-t { display:flex; align-items:baseline; gap:.6rem; margin:1.5rem 0 .6rem; }
+.room-t h2 { font-size:1.3rem; color:var(--gold); }
+.room-t span { color:var(--ink-faint); font-size:.85rem; font-family:var(--serif); font-style:italic; }
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:.65rem; }
+.tile { text-align:left; padding:.85rem .95rem; border-radius:16px; background:var(--surface); border:1px solid var(--border); min-height:92px; display:flex; flex-direction:column; gap:.15rem; position:relative; }
+.tile b { font-family:var(--serif); font-weight:normal; font-size:1.08rem; }
+.tile span { color:var(--ink-muted); font-size:.82rem; line-height:1.35; }
+.tile:active { background:var(--surface-2); border-color:var(--gold); }
+.tile.soon { opacity:.5; }
+.tile.soon:active { background:var(--surface); border-color:var(--border); }
+.tile em { position:absolute; right:.7rem; top:.6rem; font-style:normal; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); }
+
+/* ---------- overlays: games, settings, names ---------- */
+.overlay { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; background:var(--bg); color:var(--ink); }
+.gbar { display:flex; align-items:center; gap:.5rem; flex:none; padding:calc(var(--top) + .3rem) .5rem .35rem; min-height:calc(var(--top) + 50px); border-bottom:1px solid rgba(255,255,255,.06); }
+.gbar button { min-height:40px; border:1px solid var(--border); background:var(--surface); color:var(--ink-muted); border-radius:999px; padding:.2rem .9rem; font-size:.9rem; }
+.gbar .gmid { flex:1; min-width:0; text-align:center; font-size:.85rem; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.gbar .seats { font-size:.8rem; color:var(--ink-muted); white-space:nowrap; }
+.ghost-host { position:relative; flex:1; min-height:0; overflow:hidden; }
+.sheet h2 { font-size:1.6rem; color:var(--gold); }
+.row { display:flex; align-items:center; justify-content:space-between; gap:.8rem; padding:.7rem 0; border-bottom:1px solid rgba(255,255,255,.06); }
+.row b { font-weight:normal; }
+.seg { display:flex; gap:.3rem; }
+.seg button { min-height:38px; border:1px solid var(--border); background:var(--surface); color:var(--ink-muted); border-radius:999px; padding:.2rem .8rem; font-size:.88rem; }
+.seg button.on { border-color:var(--gold); color:var(--ink); background:var(--surface-2); }
+.field { display:flex; align-items:center; gap:.7rem; margin:.7rem 0; }
+.field input { flex:1; min-height:46px; border-radius:12px; border:1px solid var(--border); background:var(--surface); padding:.5rem .8rem; }
+.diag { font-family:ui-monospace, Menlo, monospace; font-size:.78rem; color:var(--ink-faint); line-height:1.6; }
+.toast { position:fixed; left:50%; bottom:calc(var(--bot) + 1.4rem); transform:translateX(-50%); z-index:60; background:rgba(31,36,64,.96); border:1px solid var(--border); color:var(--ink); border-radius:999px; padding:.55rem 1.1rem; font-size:.9rem; pointer-events:none; }
