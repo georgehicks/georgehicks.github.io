@@ -153,7 +153,7 @@
       else { if (st && st.id === id) { stick[seat] = null; if (manual && now - st.t0 < 220 && st.mv < 14) fire(seat, false); } else if (T2.fireId === id) { var held = now - T2.fireDown; T2.fireId = null; if (manual) fire(seat, held > 650); } }
     }
     function begin() { if (stop) { stop(); stop = null; } host.innerHTML = ''; var last = K.get('tk.manual', true);
-      K.picker(host, { title: 'Tanks', sub: 'A duel in a walled arena.', opts: [{ id: 'two', title: 'Two fingers' + (last ? '  ·  last time' : ''), sub: 'One finger drives, a second finger fires. Tap for a shell, hold for a big one.' }, { id: 'one', title: 'One thumb' + (!last ? '  ·  last time' : ''), sub: 'Just drive. The tank fires by itself when it has a clear shot.' }] }, function (id) { manual = id === 'two'; K.set('tk.manual', manual); go(); }); }
+      K.picker(host, { title: 'Tanks', sub: 'A duel in a walled arena.', opts: [{ id: 'two', title: 'Two fingers' + (last ? '  ·  last time' : ''), sub: 'One finger drives, a second finger fires: four fingers on the glass at once. Tap for a shell, hold for a big one.' }, { id: 'one', title: 'One thumb' + (!last ? '  ·  last time' : ''), sub: 'Just drive, one thumb each. The tank fires by itself when it has a clear shot; stand still a moment for a big one.' }] }, function (id) { manual = id === 'two'; K.set('tk.manual', manual); go(); }); }
     function go() { host.innerHTML = ''; c = K.canvas(host); ctx = c.ctx; lay(); round(null); K.seats(c.cv, onSeat, 'y'); stop = K.loop(frame); }
     begin();
     return { stop: function () { if (stop) stop(); }, resize: function () { /* the arena is generated for this size */ },

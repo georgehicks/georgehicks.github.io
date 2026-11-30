@@ -65,16 +65,17 @@
     function sparkle(x, y) { for (var i = 0; i < 24; i++) { var a = Math.random() * TAU, v = 60 + Math.random() * 180; ps.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.8, m: 0.8, r: 2 + Math.random() * 2 }); } }
     function bust() { S.score[S.turn] = S.startScore; S.last = 'Bust. Score back to ' + S.startScore; S.msgT = 2; call('BUST', '#E9788A'); K.blip(200, 0.3, 'sawtooth', 1); status(); endTurn(); }
     function endTurn() { S.phase = 'rest'; S.rest = 1.5; if (mode === 'x01' && S.totalTurn >= 100 && S.score[S.turn] !== S.startScore) call(S.totalTurn === 180 ? 'ONE HUNDRED AND EIGHTY!' : S.totalTurn + '!', '#F2C879'); }
-    function next() { S.turn = S.turn === 'a' ? 'b' : 'a'; S.darts = []; S.thrown = 0; S.startScore = S.score[S.turn]; S.totalTurn = 0; S.phase = 'aim'; S.turns++; status(); }
+    function next() { S.turn = S.turn === 'a' ? 'b' : 'a'; S.darts = []; S.thrown = 0; S.startScore = S.score[S.turn]; S.totalTurn = 0; S.phase = 'aim'; S.turns++; status(); face(); }
+    function face() { if (!api.faceSeat) return; var was = api.flipped; api.faceSeat(S.over ? null : S.turn); if (api.flipped !== was) { aim = null; ps = []; S.gapHold = 0.75; } }
     function legWin(w) {
       S.legs[w]++; S.phase = 'rest2'; S.rest = 99; K.chime([392, 523.25, 659.25, 783.99], 0.12, 'sine'); sparkle(bx, by); sparkle(bx, by); var l = w === 'a' ? 'b' : 'a', done = S.legs[w] >= LEGS; call(mode === 'atc' ? 'AROUND THE CLOCK!' : 'GAME SHOT!', 'rgb(' + COL[w] + ')');
-      if (done) { S.over = true; K.bump('played'); for (var i = 0; i < 90; i++) ps.push({ x: Math.random() * W, y: H * 0.5, vx: (Math.random() - 0.5) * 300, vy: -(100 + Math.random() * 360), l: 2.4, m: 2.4, r: 2 + Math.random() * 3, g: 1 }); }
+      if (done) { S.over = true; if (api.faceSeat) api.faceSeat(w); K.bump('played'); for (var i = 0; i < 90; i++) ps.push({ x: Math.random() * W, y: H * 0.5, vx: (Math.random() - 0.5) * 300, vy: -(100 + Math.random() * 360), l: 2.4, m: 2.4, r: 2 + Math.random() * 3, g: 1 }); }
       setTimeout(function () { K.card(host, { title: nm[w].name + ' wins!', sub: mode === 'atc' ? nm[w].name + ' went round the clock in ' + (S.turns + 1) + ' turns.' : nm[w].name + ' checked out. ' + nm[l].name + ' had ' + S.score[l] + ' left.', color: 'rgb(' + COL[w] + ')', buttons: [{ label: 'Claim a favour', pri: 1, fn: function () { K.favour(host, w, nm, newMatch); } }, { label: 'Rematch', fn: newMatch }, { label: 'Other game', fn: menu }, { label: 'Home', quiet: 1, fn: api.close }] }); }, 1500);
     }
-    function newMatch() { S = fresh(); ps = []; S.turn = Math.random() < 0.5 ? 'a' : 'b'; status(); }
+    function newMatch() { S = fresh(); ps = []; S.turn = Math.random() < 0.5 ? 'a' : 'b'; status(); face(); }
 
     function step(dt) {
-      clock += dt; if (S.msgT > 0) S.msgT -= dt; S.wob = Math.max(0, S.wob - dt * 3); if (announce) { announce.l -= dt; if (announce.l <= 0) announce = null; } if (S.phase === 'aim' && !S.over && !aim) aim = fresh2(); if (aim && S.phase === 'aim') { aim.gap -= dt; aim.ph += dt * (aim.stage === 'x' ? WX : WY); }
+      clock += dt; if (S.msgT > 0) S.msgT -= dt; S.wob = Math.max(0, S.wob - dt * 3); if (announce) { announce.l -= dt; if (announce.l <= 0) announce = null; } if (S.phase === 'aim' && !S.over && !aim) { aim = fresh2(); if (S.gapHold) { aim.gap = S.gapHold; S.gapHold = 0; } } if (aim && S.phase === 'aim') { aim.gap -= dt; aim.ph += dt * (aim.stage === 'x' ? WX : WY); }
       S.flights = S.flights.filter(function (f) { f.t += dt / 0.28; if (f.t >= 1) { land(f); return false; } return true; });
       if (S.phase === 'rest') { S.rest -= dt; if (S.rest <= 0) next(); }
       ps = ps.filter(function (p) { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.g) p.vy += 400 * dt; else { p.vx *= 0.94; p.vy *= 0.94; } return p.l > 0; });
@@ -118,11 +119,11 @@
       ctx.textBaseline = 'alphabetic';
     }
     c = null;
-    function menu() { if (stop) { stop(); stop = null; } host.innerHTML = ''; var last = K.get('dt.mode', 'x01');
+    function menu() { if (api.faceSeat) api.faceSeat(null); if (stop) { stop(); stop = null; } host.innerHTML = ''; var last = K.get('dt.mode', 'x01');
       K.picker(host, { title: 'Darts', sub: 'Three darts a turn. Two quick ways to play.', opts: [{ id: 'x01', title: 'Two-oh-one' + (last === 'x01' ? '  ·  last time' : ''), sub: 'Count down from 201 to exactly zero. Hints when you are close.' }, { id: 'atc', title: 'Around the Clock' + (last === 'atc' ? '  ·  last time' : ''), sub: 'Hit 1, then 2, up to 10. Doubles and trebles jump you ahead. About two minutes.' }] }, function (id) { mode = id; K.set('dt.mode', id); startGame(); }); }
     function startGame() {
-      host.innerHTML = ''; c = K.canvas(host); ctx = c.ctx; lay(); S = fresh(); S.turn = Math.random() < 0.5 ? 'a' : 'b'; ps = []; announce = null; status(); c.cv.style.touchAction = 'none';
-      c.cv.addEventListener('pointerdown', function (e) { e.preventDefault(); lock(); }); aim = null;
+      host.innerHTML = ''; c = K.canvas(host); ctx = c.ctx; lay(); S = fresh(); S.turn = Math.random() < 0.5 ? 'a' : 'b'; ps = []; announce = null; status(); face(); c.cv.style.touchAction = 'none';
+      c.cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (api.busy && api.busy()) return; lock(); }); aim = null;
       stop = K.loop(function (dt, t) { step(dt); draw(t); });
     }
     menu();

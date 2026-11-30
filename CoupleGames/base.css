@@ -63,7 +63,8 @@ h1, h2, h3 { font-family:var(--serif); font-weight:normal; margin:0; }
 .gbar button { min-height:40px; border:1px solid var(--border); background:var(--surface); color:var(--ink-muted); border-radius:999px; padding:.2rem .9rem; font-size:.9rem; }
 .gbar .gmid { flex:1; min-width:0; text-align:center; font-size:.85rem; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .gbar .seats { font-size:.8rem; color:var(--ink-muted); white-space:nowrap; }
-.ghost-host { position:relative; flex:1; min-height:0; overflow:hidden; }
+.ghost-host { position:relative; flex:1; min-height:0; overflow:hidden; transition:transform .65s cubic-bezier(.55,0,.2,1); }
+.ghost-host.flip { transform:rotate(180deg); }
 .sheet h2 { font-size:1.6rem; color:var(--gold); }
 .row { display:flex; align-items:center; justify-content:space-between; gap:.8rem; padding:.7rem 0; border-bottom:1px solid rgba(255,255,255,.06); }
 .row b { font-weight:normal; }

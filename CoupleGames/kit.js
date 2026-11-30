@@ -8,7 +8,7 @@
   // ---------- saved things ----------
   K.get = function (k, d) { try { var v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   K.set = function (k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} };
-  K.KEYS = ['how.connect4', 'how.memory', 'how.slap', 'how.blackjack', 'how.hockey', 'how.darts', 'how.race', 'how.cannon', 'how.tanks', 'how.fight', 'names', 'named', 'sound', 'music', 'oasis', 'spin.seen', 'spin.turn', 'spin.hint', 'lasterr'];
+  K.KEYS = ['how.connect4', 'how.memory', 'how.slap', 'how.blackjack', 'how.hockey', 'how.darts', 'how.race', 'how.cannon', 'how.tanks', 'how.fight', 'names', 'named', 'sound', 'music', 'flip', 'oasis', 'spin.seen', 'spin.turn', 'spin.hint', 'lasterr'];
   K.reset = function () { K.KEYS.forEach(function (k) { try { localStorage.removeItem(P + k); } catch (e) {} }); };
 
   K.names = function () {
@@ -142,7 +142,7 @@
     var flagIt = null, fb = K.btn('', '⚐', function () { if (!flagIt) return; var on = K.flags.toggle(flagIt); paintFlag(); K.toast(on ? 'Flagged for refinement' : 'Flag removed'); K.tick(on ? 1.3 : 0.8); });
     fb.setAttribute('aria-label', 'Flag this question for refinement'); fb.style.cssText = 'min-width:40px;padding:0;display:none';
     function paintFlag() { fb.style.display = flagIt ? '' : 'none'; if (flagIt) { var on = K.flags.has(flagIt); fb.classList.toggle('flagged', on); fb.textContent = on ? '⚑' : '⚐'; } }
-    var api = { host: host, names: nm, close: close, status: function (t) { mid.textContent = t || ''; }, bump: K.bump, flagItem: function (it) { flagIt = it && it.t ? it : null; paintFlag(); } };
+    var api = { host: host, names: nm, close: close, status: function (t) { mid.textContent = t || ''; }, bump: K.bump, flipped: false, flipUntil: 0, busy: function () { return performance.now() < api.flipUntil; }, faceSeat: function (seat) { var on = seat === 'a' && K.get('flip', true) !== false; if (on === api.flipped) return; api.flipped = on; api.flipUntil = performance.now() + 700; host.classList.toggle('flip', on); }, flagItem: function (it) { flagIt = it && it.t ? it : null; paintFlag(); } };
     var mode = K.get('music', 'action'), want = mode === 'always' ? (def.music || 'calm') : mode === 'action' && def.music === 'play' ? 'play' : null;
     if (want && root.CoupleMusic) { try { root.CoupleMusic.start(want); } catch (e) {} }
     inst = def.make(host, api) || {};
@@ -239,17 +239,32 @@
   // Two thumbs, two halves. Each pointer belongs to the seat whose half it first touched (a = left or top, b = right or bottom) until it lifts.
   // h(seat, type, x, y, e): type is 'down' | 'move' | 'up'; x, y are in the element's own pixels. axis = 'x' (left/right, the default) or 'y' (top/bottom).
   K.seats = function (el, h, axis) {
-    var own = {};
+    var own = {}, last = {};
     function pos(e) { var r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, r: r }; }
     el.style.touchAction = 'none';
     el.addEventListener('pointerdown', function (e) {
       var p = pos(e), seat = (axis === 'y' ? p.y < p.r.height / 2 : p.x < p.r.width / 2) ? 'a' : 'b';
-      e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} own[e.pointerId] = seat; h(seat, 'down', p.x, p.y, e);
+      e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} own[e.pointerId] = seat; last[e.pointerId] = { x: e.clientX, y: e.clientY }; h(seat, 'down', p.x, p.y, e);
     });
-    el.addEventListener('pointermove', function (e) { var s = own[e.pointerId]; if (!s) return; var p = pos(e); h(s, 'move', p.x, p.y, e); });
-    function up(e) { var s = own[e.pointerId]; if (!s) return; delete own[e.pointerId]; var p = pos(e); h(s, 'up', p.x, p.y, e); }
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    return { reset: function () { own = {}; } };
+    el.addEventListener('pointermove', function (e) { var s = own[e.pointerId]; if (!s) return; last[e.pointerId] = { x: e.clientX, y: e.clientY }; var p = pos(e); h(s, 'move', p.x, p.y, e); });
+    function up(e) { var s = own[e.pointerId]; if (!s) return; delete own[e.pointerId]; delete last[e.pointerId]; var p = pos(e); h(s, 'up', p.x, p.y, e); }
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+    // With two people on one screen, four fingers can be down at once, and a phone sometimes drops a finger-up without saying so. The pointer then stays "held" for ever
+    // and that seat is stuck (a driving finger that never lets go, a gun that fires on its own). Whenever any finger lifts, check the fingers still really on the glass
+    // against the pointers we think are held, and let go of the ghosts (the ones farthest from every real touch).
+    function reconcile(e) {
+      var ids = Object.keys(own), n = e.touches ? e.touches.length : -1; if (n < 0) return;
+      var pts = []; for (var i = 0; i < n; i++) pts.push({ x: e.touches[i].clientX, y: e.touches[i].clientY });
+      while (ids.length > n) {
+        var worst = null, wd = -1; ids.forEach(function (id) { var l = last[id] || { x: 0, y: 0 }, md = 1e9; pts.forEach(function (q) { md = Math.min(md, Math.hypot(q.x - l.x, q.y - l.y)); }); if (md > wd) { wd = md; worst = id; } });
+        var s2 = own[worst]; delete own[worst]; var l2 = last[worst] || { x: 0, y: 0 }; delete last[worst]; ids.splice(ids.indexOf(worst), 1);
+        var r = el.getBoundingClientRect(); h(s2, 'up', l2.x - r.left, l2.y - r.top, { pointerId: +worst, ghost: true });
+      }
+    }
+    el.addEventListener('touchend', reconcile, { passive: true }); el.addEventListener('touchcancel', reconcile, { passive: true });
+    function dropAll() { if (!el.isConnected) { window.removeEventListener('blur', dropAll); document.removeEventListener('visibilitychange', dropAll); return; } Object.keys(own).forEach(function (id) { var s2 = own[id], l2 = last[id] || { x: 0, y: 0 }, r = el.getBoundingClientRect(); delete own[id]; delete last[id]; h(s2, 'up', l2.x - r.left, l2.y - r.top, { pointerId: +id, ghost: true }); }); }
+    window.addEventListener('blur', dropAll); document.addEventListener('visibilitychange', dropAll);
+    return { reset: function () { own = {}; last = {}; } };
   };
   // soft sounds shared by games: a low thump (a heartbeat, a thud) and a pop
   K.thump = function (v, f) {

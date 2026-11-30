@@ -24,7 +24,7 @@
     }
     function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
     function reset(first) { grid = []; offs = []; for (var r = 0; r < ROWS; r++) { grid.push([]); offs.push([]); for (var cc = 0; cc < COLS; cc++) { grid[r].push(0); offs[r].push(0); } } turn = first; startSeat = first; fall = null; over = false; win = null; ps = []; pops = { a: 1, b: 1 }; popMode = false; lastMove = null; status(); }
-    function status() { api.status(over ? '' : nm[turn].name + (popMode ? ' to pop' : ' to drop')); }
+    function status() { api.status(over ? '' : nm[turn].name + (popMode ? ' to pop' : ' to drop')); if (api.faceSeat) api.faceSeat(over ? (win ? win.seat : null) : turn); }
     function lowest(col) { for (var r = ROWS - 1; r >= 0; r--) if (!grid[r][col]) return r; return -1; }
     function drop(col) {
       if (over || fall) return false; if (popMode) return pop(col); var r = lowest(col); if (r < 0) { K.blip(160, 0.1, 'square', 0.8); return false; }
@@ -83,14 +83,15 @@
       if (!over && !fall && mode === 'pop' && !popMode && pops[turn] > 0) { ctx.fillStyle = 'rgba(237,232,220,.75)'; ctx.font = 'italic 14px Georgia,serif'; ctx.textAlign = 'center'; ctx.fillText('Tap POP, then a column with your colour at the bottom', W / 2, by + cell * ROWS + 58); }
     }
     c.cv.style.touchAction = 'none';
-    function colAt(e) { var r = c.cv.getBoundingClientRect(), x = e.clientX - r.left - bx; return x < 0 || x >= cell * COLS ? -1 : Math.floor(x / cell); }
+    function loc(e) { var r = c.cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return api.flipped ? { x: c.W - x, y: c.H - y } : { x: x, y: y }; }
+    function colAt(e) { var x = loc(e).x - bx; return x < 0 || x >= cell * COLS ? -1 : Math.floor(x / cell); }
     c.cv.addEventListener('pointermove', function (e) { hover = colAt(e); }); c.cv.addEventListener('pointerleave', function () { hover = -1; });
     c.cv.addEventListener('pointerdown', function (e) {
-      e.preventDefault(); var r = c.cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      e.preventDefault(); if (api.busy && api.busy()) return; var lc = loc(e), x = lc.x, y = lc.y;
       if (mode === 'pop' && !over && y > 96 && y < 128) { var side = x < W / 2 ? 'a' : 'b'; if (side === turn && pops[turn] > 0 && !fall) { popMode = !popMode; K.tick(1); status(); } return; }
       hover = colAt(e); if (hover >= 0) drop(hover);
     });
-    function menu() { host.innerHTML = ''; var last = K.get('c4.mode', 'classic'); host.appendChild(c.cv); K.picker(host, { title: 'Connect Four', sub: 'Four in a row wins.', opts: [{ id: 'classic', title: 'Classic' + (last === 'classic' ? '  ·  last time' : ''), sub: 'Drop discs. Four in a row.' }, { id: 'pop', title: 'Pop Out' + (last === 'pop' ? '  ·  last time' : ''), sub: 'Once each, pop the bottom disc of your colour out of a column. Everything above falls.' }] }, function (id) { mode = id; K.set('c4.mode', id); reset(Math.random() < 0.5 ? 'a' : 'b'); }); }
+    function menu() { if (api.faceSeat) api.faceSeat(null); host.innerHTML = ''; var last = K.get('c4.mode', 'classic'); host.appendChild(c.cv); K.picker(host, { title: 'Connect Four', sub: 'Four in a row wins.', opts: [{ id: 'classic', title: 'Classic' + (last === 'classic' ? '  ·  last time' : ''), sub: 'Drop discs. Four in a row.' }, { id: 'pop', title: 'Pop Out' + (last === 'pop' ? '  ·  last time' : ''), sub: 'Once each, pop the bottom disc of your colour out of a column. Everything above falls.' }] }, function (id) { mode = id; K.set('c4.mode', id); reset(Math.random() < 0.5 ? 'a' : 'b'); }); }
     lay(); reset('a'); stop = K.loop(function (dt, t) { step(dt); draw(t); }); menu();
     return { stop: function () { if (stop) stop(); }, resize: function () { lay(); }, peek: function () { return { drop: drop, step: step, grid: function () { return grid; }, over: function () { return over; }, win: function () { return win; }, turn: function () { return turn; }, reset: reset, tally: function () { return tally; }, setMode: function (m) { mode = m; }, setPop: function (v) { popMode = v; }, pops: function () { return pops; } }; } };
   }
