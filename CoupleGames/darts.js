@@ -79,17 +79,27 @@
       if (S.phase === 'rest') { S.rest -= dt; if (S.rest <= 0) next(); }
       ps = ps.filter(function (p) { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.g) p.vy += 400 * dt; else { p.vx *= 0.94; p.vy *= 0.94; } return p.l > 0; });
     }
-    function dart(x, y, seat, sc, rot, stuck) {
-      var col = COL[seat]; ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
-      if (stuck) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(2, 3, 3 * u, 0, TAU); ctx.fill(); }
-      ctx.strokeStyle = '#cfd2dc'; ctx.lineWidth = 2.2 * u; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(3 * u * sc, 11 * u * sc); ctx.stroke(); ctx.strokeStyle = 'rgb(' + col + ')'; ctx.lineWidth = 4 * u; ctx.beginPath(); ctx.moveTo(3 * u * sc, 11 * u * sc); ctx.lineTo(5 * u * sc, 21 * u * sc); ctx.stroke();
-      ctx.fillStyle = 'rgba(' + col + ',.95)'; ctx.beginPath(); ctx.moveTo(5 * u * sc, 21 * u * sc); ctx.lineTo(-3 * u * sc, 33 * u * sc); ctx.lineTo(2 * u * sc, 35 * u * sc); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(5 * u * sc, 21 * u * sc); ctx.lineTo(13 * u * sc, 33 * u * sc); ctx.lineTo(8 * u * sc, 35 * u * sc); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#1b1b24'; ctx.beginPath(); ctx.arc(0, 0, 1.6 * u, 0, TAU); ctx.fill(); ctx.restore();
+    function dart(x, y, seat, sc, rot, stuck, roll, dx, dy) {
+      // a dart in perspective: the tip is at (x, y); the back of the dart points (dx, dy) toward the viewer. Metal barrel with a lit edge, a coloured shaft, and four fins that spin and foreshorten.
+      var col = COL[seat], k = u * sc, l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; var px = -dy, py = dx;
+      function P(t, o) { o = o || 0; return [x + (dx * t + px * o) * k, y + (dy * t + py * o) * k]; }
+      function seg(t0, t1, w, style, o) { var a = P(t0, o), b = P(t1, o); ctx.strokeStyle = style; ctx.lineWidth = w * k; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (stuck) { var so = 6 * k, sy = 8 * k, a0 = P(0), b0 = P(32); ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineWidth = 5 * k; ctx.beginPath(); ctx.moveTo(a0[0] + so, a0[1] + sy); ctx.lineTo(b0[0] + so, b0[1] + sy); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.arc(b0[0] + so, b0[1] + sy, 11 * k, 0, TAU); ctx.fill(); }
+      else { var t0 = P(36), t1 = P(80); ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 6 * k; ctx.beginPath(); ctx.moveTo(t0[0], t0[1]); ctx.lineTo(t1[0], t1[1]); ctx.stroke(); }
+      seg(0, 7, 1.5, '#e9ecf4'); seg(6, 21, 6.6, '#3d4152'); seg(6, 21, 5, '#8c92a6'); seg(6, 21, 2.2, '#f3f5fb', -1.3);
+      ctx.strokeStyle = 'rgba(20,22,32,.55)'; ctx.lineWidth = 0.9 * k; [9, 12, 15, 18].forEach(function (t) { var a = P(t, -3.4), b = P(t, 3.4); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+      seg(21, 30, 2.8, 'rgb(' + col + ')'); seg(21, 30, 1, 'rgba(255,255,255,.45)', -0.7);
+      var fins = []; for (var f = 0; f < 4; f++) { var phi = (roll || 0) + f * Math.PI / 2; fins.push({ phi: phi, depth: Math.sin(phi) }); } fins.sort(function (a, b) { return a.depth - b.depth; });
+      fins.forEach(function (fn, idx) { var cx = Math.cos(fn.phi), sx = Math.sin(fn.phi), A = P(26), F = P(33, 0), B = P(38); F[0] += cx * 12 * k; F[1] += sx * 10 * k; var C = P(31); C[0] += cx * 3 * k; C[1] += sx * 3 * k;
+        var lit = 0.72 + 0.28 * (0.5 + 0.5 * cx * 0.6 - 0.5 * sx * 0.4); ctx.fillStyle = 'rgba(' + col.map(function (v) { return Math.round(Math.min(255, v * lit + (idx % 2 ? 0 : 18))); }) + ',.96)'; ctx.strokeStyle = 'rgba(40,20,28,.5)'; ctx.lineWidth = 1 * k; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(C[0] + (F[0] - C[0]) * 0.55, C[1] + (F[1] - C[1]) * 0.55); ctx.lineTo(F[0], F[1]); ctx.lineTo(B[0], B[1]); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+      var hub = P(33); ctx.fillStyle = '#2a2d3b'; ctx.beginPath(); ctx.arc(hub[0], hub[1], 2.4 * k, 0, TAU); ctx.fill(); ctx.restore();
     }
     function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
     function draw(t) {
       ctx.drawImage(wallImg, 0, 0, W, H); var wx = Math.sin(t * 40) * S.wob * 2.5 * u, wy = Math.cos(t * 33) * S.wob * 1.5 * u; ctx.save(); ctx.translate(wx, wy); ctx.drawImage(boardImg, 0, 0, W, H);
-      S.darts.forEach(function (d) { dart(bx + d.x, by + d.y, d.seat, 0.8, d.rot, true); }); ctx.restore();
-      S.flights.forEach(function (f) { var e = f.t, x = f.from.x + (f.x - f.from.x) * e, y = f.from.y + (f.y - f.from.y) * e - Math.sin(e * Math.PI) * 80 * u, sc = 3.4 - e * 2.6; ctx.save(); ctx.globalAlpha = 0.95; dart(x, y, S.turn, sc, f.rot * (1 - e), false); ctx.restore(); });
+      S.darts.forEach(function (d) { dart(bx + d.x, by + d.y, d.seat, 0.8, d.rot, true, d.rot * 25, Math.sin(d.rot * 1.5) * 0.5, 1); }); ctx.restore();
+      S.flights.forEach(function (f) { var e = f.t, x = f.from.x + (f.x - f.from.x) * e, y = f.from.y + (f.y - f.from.y) * e - Math.sin(e * Math.PI) * 80 * u, sc = 3.4 - e * 2.6; ctx.save(); ctx.globalAlpha = 0.95; dart(x, y, S.turn, sc, f.rot * (1 - e), false, e * 14 + f.rot * 5, f.from.x - x, f.from.y - y + 40 * u); ctx.restore(); });
       if (aim && S.phase === 'aim' && !S.over) { var col = COL[S.turn], A = amp(), ex = aim.lx !== null ? aim.lx : bx + sweep(), ey = by + sweep();
         ctx.save(); ctx.shadowColor = 'rgb(' + col + ')'; ctx.shadowBlur = 10; ctx.lineWidth = 3; ctx.lineCap = 'round';
         if (aim.stage === 'x') { ctx.strokeStyle = 'rgba(' + col + ',.95)'; ctx.beginPath(); ctx.moveTo(ex, by - A); ctx.lineTo(ex, by + A); ctx.stroke(); ctx.fillStyle = 'rgb(' + col + ')'; ctx.beginPath(); ctx.moveTo(ex - 9 * u, by - A - 12 * u); ctx.lineTo(ex + 9 * u, by - A - 12 * u); ctx.lineTo(ex, by - A - 1); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(ex - 9 * u, by + A + 12 * u); ctx.lineTo(ex + 9 * u, by + A + 12 * u); ctx.lineTo(ex, by + A + 1); ctx.closePath(); ctx.fill(); }
