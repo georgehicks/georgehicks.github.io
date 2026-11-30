@@ -183,10 +183,11 @@
   };
   // A picker of a few choices before a game starts: opts [{ id, title, sub }].
   // Versus games (the Duel room) stay friendly: nothing is kept between sessions, the loser never sees a sting, and the winner may claim a favour.
-  K.FAVOURS = ['gives {W} a two-minute shoulder rub', 'makes {W}’s next hot drink', 'says three things they admire about {W}, out loud, looking at them', 'lets {W} pick the music for the next hour', 'does the dishes tonight', 'plays {W}’s favourite song and dances to it, with commitment',
-    'tells {W} something they have never said', 'writes {W} a two-line poem, right now', 'gives {W} a slow, proper hug, ten full seconds', 'takes {W}’s next boring chore', 'lets {W} choose dinner', 'gives {W} the best bite on their plate', 'does their best impression of {W} for a whole minute',
-    'gives {W} a five-minute foot rub', 'calls {W} their favourite nickname all evening', 'plans the next date night', 'brings {W} breakfast in bed tomorrow', 'carries {W} to the next room (or tries to)', 'lets {W} have the good blanket tonight', 'gives {W} a compliment about something nobody else would notice',
-    'sings {W} one verse of any song, badly, on purpose', 'lets {W} choose the film tonight', 'writes {W} a note to find tomorrow', 'does a full minute of silly dancing for {W}', 'lets {W} win the next argument about something small'];
+  // Small enough for a restaurant table: said aloud now, or promised for later.
+  K.FAVOURS = ['gives {W} three honest compliments, in a row', 'says three things they admire about {W}, out loud, looking at them', 'owes {W} a two-minute shoulder rub when you get home', 'lets {W} pick the music for the drive home', 'does the washing up tonight', 'hums {W}’s favourite song until {W} guesses it',
+    'tells {W} something they have never said', 'writes {W} a two-line poem on a napkin, right now', 'holds {W}’s hand under the table for the rest of the wait', 'takes {W}’s next boring chore', 'lets {W} choose the next thing you eat', 'gives {W} the best bite on their plate', 'does their best impression of {W} for a whole minute',
+    'owes {W} a foot rub tonight', 'calls {W} their favourite nickname for the rest of the evening', 'plans the next date night, right here', 'brings {W} a hot drink in bed tomorrow', 'lets {W} have the good blanket tonight', 'tells {W} the moment they knew about them',
+    'sings {W} one very quiet line of any song', 'lets {W} choose the film tonight', 'leaves {W} a note to find tomorrow', 'does a very small, very serious dance in their seat for {W}', 'lets {W} win the next small argument', 'tells {W} their favourite memory of the two of you'];
   K.favour = function (host, win, names, again) {
     var w = names[win], l = names[win === 'a' ? 'b' : 'a'], f = K.FAVOURS[K.ri(0, K.FAVOURS.length - 1)].replace(/\{W\}/g, w.name);
     return K.card(host, { title: l.name + ' owes…', sub: l.name + ' ' + f + '.', color: win === 'a' ? '#E9788A' : '#8FD3FF', buttons: [{ label: 'Done', pri: 1, fn: again }, { label: 'Pick another', fn: function () { K.favour(host, win, names, again); } }] });

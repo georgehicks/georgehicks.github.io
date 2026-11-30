@@ -9,9 +9,9 @@
     'Biscuit Brake', 'Rocket Soup', 'Gravity Hat', 'Puddle', 'Fizz Engine', 'Bongo', 'Sock Thruster', 'Marmalade', 'Giblet', 'Hiccup', 'Plank', 'Gherkin', 'Zibbler', 'Snorkel', 'Spatula', 'Yodel', 'Custard Cannon', 'Jiggler', 'Bumble Bar', 'Flapjack', 'Trombone', 'Muffin Lock', 'Tickle Beam', 'Sausage Dial', 'Cabbage Core', 'Pudding Pedal', 'Whisker', 'Nugget', 'Ding Dong', 'Banana Clutch', 'Pebble', 'Toaster'];
   var TAPV = ['Press', 'Boop', 'Poke', 'Smack', 'Tap', 'Whack'];
   var LV = {
-    smooth: { t: 'Smooth flight', s: 'Sixteen calls. Plenty of time to find the right gizmo.', n: 16, t0: 9, t1: 6.2, hull: 6, hold: false },
-    turbulence: { t: 'Turbulence', s: 'Twenty-four calls, holds too, and the panels reshuffle.', n: 24, t0: 7.5, t1: 4.8, hull: 5, hold: true },
-    meteors: { t: 'Meteor shower', s: 'Thirty-two calls and no time. Everyone is shouting.', n: 32, t0: 6, t1: 3.6, hull: 5, hold: true }
+    smooth: { t: 'Smooth flight', s: 'Ten calls. Plenty of time to find the right gizmo.', n: 10, t0: 9, t1: 6.2, hull: 6, hold: false },
+    turbulence: { t: 'Turbulence', s: 'Sixteen calls, holds too, and the panels reshuffle.', n: 16, t0: 7.5, t1: 4.8, hull: 5, hold: true },
+    meteors: { t: 'Meteor shower', s: 'Twenty-four calls and no time. Everyone is shouting.', n: 24, t0: 6, t1: 3.6, hull: 5, hold: true }
   };
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 

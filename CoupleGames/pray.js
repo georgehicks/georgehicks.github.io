@@ -95,7 +95,7 @@
       }
       var dots = K.el('div', 'pr-dots'); steps.forEach(function (_, i) { dots.appendChild(K.el('i', i === si ? 'on' : i < si ? 'past' : '')); }); ft.appendChild(dots);
       var go = K.btn('pr-go', s.amen ? 'Amen. Light the lantern' : s.settle ? 'We’re still' : 'Next', function () { if (s.amen) amen(); else { si++; render(); K.chime([392, 587.33], 0.18, 'sine'); } });
-      if (s.settle) { go.disabled = true; setTimeout(function () { go.disabled = false; }, 20000); go.textContent = 'Breathe for a little first…'; setTimeout(function () { go.textContent = 'We’re still'; }, 20000); }
+      if (s.settle) { go.disabled = true; setTimeout(function () { go.disabled = false; }, 12000); go.textContent = 'Breathe for a little first…'; setTimeout(function () { go.textContent = 'We’re still'; }, 12000); }
       ft.appendChild(go);
     }
     function amen() {

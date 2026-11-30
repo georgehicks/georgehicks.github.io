@@ -1,9 +1,9 @@
-/* Couple Games — Same Page. Eight statements. Each of you drags a thumb along your own slider (Not at all to Completely) at the same time, locks it, and the two marks are
+/* Couple Games — Same Page. Five statements. Each of you drags a thumb along your own slider (Not at all to Completely) at the same time, locks it, and the two marks are
    shown together with a thread between them. The gap is the conversation, never a score against anyone. At the end: how often you were on the same page, and the widest gap
    as something to talk about. Layouts as Mind Meld: "across" (top half faces the person opposite) or "beside". */
 (function (root) {
   'use strict';
-  var K = root.CoupleKit, ROUNDS = 8;
+  var K = root.CoupleKit, ROUNDS = 5;
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
   K.css('samepage',
@@ -100,7 +100,7 @@
       st.gaps.forEach(function (g, i) { if (g > mx) { mx = g; mi = i; } }); api.status(same + ' of ' + ROUNDS + ' on the same page');
       stopFx = braid(host, Math.max(0, 1 - avg / 5)); K.chime([392, 523.25, 659.25, 783.99, 1046.5], 0.16, 'sine');
       var talk = mx >= 3 ? 'The widest gap was: “' + st.deck[mi] + '” Worth a talk.' : 'No big gaps tonight. You’re remarkably close.';
-      K.card(host, { title: same + ' of ' + ROUNDS, sub: 'on the same page. ' + talk, color: '#F2C879', delay: 2.4, stars: same >= 6 ? 3 : same >= 3 ? 2 : 1,
+      K.card(host, { title: same + ' of ' + ROUNDS, sub: 'on the same page. ' + talk, color: '#F2C879', delay: 2.4, stars: same / ROUNDS >= 0.7 ? 3 : same / ROUNDS >= 0.4 ? 2 : 1,
         buttons: [mx >= 3 ? { label: 'We talked about it', pri: 1, fn: function () { K.bump('talked'); K.toast('A lantern for the oasis'); start(); } } : { label: 'Play again', pri: 1, fn: start }, { label: 'Play again', fn: start, quiet: 1 }, { label: 'Home', quiet: 1, fn: api.close }].filter(function (b, i, a) { return !(i === 1 && mx < 3); }) });
     }
     begin();

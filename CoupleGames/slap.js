@@ -1,9 +1,9 @@
-/* Couple Games — Hand Slap (Duel room). A big pad each, a signal in the middle, first to seven points.
+/* Couple Games — Hand Slap (Duel room). A big pad each, a signal in the middle, first to five points.
    Quick Draw: the ring is red; when it turns gold, SLAP. Slap early, or on a purple feint, and the point goes to the other one. Snap: symbols flip faster and faster; the moment a symbol
    repeats, SLAP. A slap on a symbol that did not repeat gives the other one the point. Your reaction time is shown in milliseconds. Across (the top pad faces the other person) or beside. */
 (function (root) {
   'use strict';
-  var K = root.CoupleKit, TARGET = 7, TAU = Math.PI * 2;
+  var K = root.CoupleKit, TARGET = 5, TAU = Math.PI * 2;
   var SYMS = [['♠', '#EDE8DC'], ['♥', '#E9788A'], ['♦', '#F2C879'], ['♣', '#9BE8B5'], ['★', '#8FD3FF'], ['●', '#C9A0FF']];
 
   K.css('slap',
@@ -26,7 +26,7 @@
     function clear() { timers.forEach(clearTimeout); timers = []; if (stopFx) { stopFx(); stopFx = null; } }
 
     function begin() { clear(); host.innerHTML = ''; var last = K.get('sl.mode', null);
-      K.picker(host, { title: 'Hand Slap', sub: 'A pad each. First to seven.', opts: [{ id: 'draw', title: 'Quick Draw' + (last === 'draw' ? '  ·  last time' : ''), sub: 'Slap the instant the ring turns gold. Not before. Watch for feints.' }, { id: 'snap', title: 'Snap' + (last === 'snap' ? '  ·  last time' : ''), sub: 'Symbols flip. Slap the moment one repeats.' }] }, function (id) { mode = id; K.set('sl.mode', id); seating(); }); }
+      K.picker(host, { title: 'Hand Slap', sub: 'A pad each. First to five.', opts: [{ id: 'draw', title: 'Quick Draw' + (last === 'draw' ? '  ·  last time' : ''), sub: 'Slap the instant the ring turns gold. Not before. Watch for feints.' }, { id: 'snap', title: 'Snap' + (last === 'snap' ? '  ·  last time' : ''), sub: 'Symbols flip. Slap the moment one repeats.' }] }, function (id) { mode = id; K.set('sl.mode', id); seating(); }); }
     function seating() { host.innerHTML = ''; var last = K.get('sl.layout', null);
       K.picker(host, { title: 'How are you sitting?', opts: [{ id: 'across', title: 'Across' + (last === 'across' ? '  ·  last time' : ''), sub: 'Phone flat between you. Your pad is at your edge.' }, { id: 'beside', title: 'Side by side' + (last === 'beside' ? '  ·  last time' : ''), sub: 'Phone upright. A pad each, left and right.' }] }, function (id) { layout = id; K.set('sl.layout', id); start(); }); }
 

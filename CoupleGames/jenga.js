@@ -5,7 +5,7 @@
    The more it leans on the edge of what is left, the more the tower wobbles, and the less margin you have for a quick hand. */
 (function (root) {
   'use strict';
-  var K = root.CoupleKit, TAU = Math.PI * 2, START = 15;
+  var K = root.CoupleKit, TAU = Math.PI * 2, START = 12;
   var COL = { a: [233, 120, 138], b: [143, 211, 255] };
 
   // ----- the stability model (pure, so it can be tested) -----

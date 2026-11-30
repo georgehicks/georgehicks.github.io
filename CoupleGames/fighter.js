@@ -5,11 +5,11 @@
      flick up ..................... jump (flick away from them to hop back)
      hold still ................... block (hands up, only for as long as you hold)
      double-tap ................... fireball (takes a moment, then every few seconds)
-   A hundred health each, sixty seconds a round, first to two rounds. Blocked hits barely hurt; a fireball can be jumped. There are no combos, only reading the other one. Bot-tested only; the gestures are the
+   A hundred health each, forty seconds a round, first to two rounds. Blocked hits barely hurt; a fireball can be jumped. There are no combos, only reading the other one. Bot-tested only; the gestures are the
    thing to try on the phone. */
 (function (root) {
   'use strict';
-  var K = root.CoupleKit, TAU = Math.PI * 2, WIN = 2, ROUND = 60;
+  var K = root.CoupleKit, TAU = Math.PI * 2, WIN = 2, ROUND = 40;
   var COL = { a: [233, 120, 138], b: [143, 211, 255] };
   var MOVES = { punch: { t: 0.3, hit0: 0.08, hit1: 0.16, dmg: 7, reach: 58, stun: 0.28, kb: 110, h: 0 }, kick: { t: 0.56, hit0: 0.16, hit1: 0.28, dmg: 13, reach: 82, stun: 0.42, kb: 220, h: -8 } };
 

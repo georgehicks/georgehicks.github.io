@@ -1,9 +1,9 @@
 /* Couple Games — Ping Pong (Duel room). A table between you, a paddle at each end, a thumb each. Slide your thumb along your end of the screen and your paddle follows; hit the ball with the edge of
-   the paddle to send it across at an angle (and the paddle's own movement adds spin). The ball gets faster each rally. First to seven. Or play Rally: no scores, you are on the same side, and the only
+   the paddle to send it across at an angle (and the paddle's own movement adds spin). The ball gets faster each rally. First to five. Or play Rally: no scores, you are on the same side, and the only
    question is how many returns you can keep going before it gets away. Rose is the top paddle, Sky the bottom. */
 (function (root) {
   'use strict';
-  var K = root.CoupleKit, TAU = Math.PI * 2, TARGET = 7;
+  var K = root.CoupleKit, TAU = Math.PI * 2, TARGET = 5;
 
   function make(host, api) {
     var nm = api.names, c = null, ctx = null, W = 0, H = 0, u = 1, mode = null, S = null, stop = null, tableImg = null, acc = 0, seats = null;
@@ -71,11 +71,11 @@
       seats = K.seats(c.cv, function (seat, type, x) { if (type !== 'up') S.p[seat].tx = x; }, 'y'); stop = K.loop(frame);
     }
     function menu() { if (stop) { stop(); stop = null; } host.innerHTML = ''; var last = K.get('pg.mode', null);
-      K.picker(host, { title: 'Ping Pong', sub: 'A thumb each, one at each end of the table.', opts: [{ id: 'duel', title: 'Play for points' + (last === 'duel' ? '  ·  last time' : ''), sub: 'First to seven. Hit the ball with the edge of the paddle to change its angle.' }, { id: 'rally', title: 'Rally together' + (last === 'rally' ? '  ·  last time' : ''), sub: 'Same side. How many returns before it gets away?' }] }, function (id) { K.set('pg.mode', id); go(id); }); }
+      K.picker(host, { title: 'Ping Pong', sub: 'A thumb each, one at each end of the table.', opts: [{ id: 'duel', title: 'Play for points' + (last === 'duel' ? '  ·  last time' : ''), sub: 'First to five. Hit the ball with the edge of the paddle to change its angle.' }, { id: 'rally', title: 'Rally together' + (last === 'rally' ? '  ·  last time' : ''), sub: 'Same side. How many returns before it gets away?' }] }, function (id) { K.set('pg.mode', id); go(id); }); }
     menu();
     return { stop: function () { if (stop) stop(); }, resize: function () { if (c && S) { var keep = [S.p.a.x, S.p.b.x]; lay(); } },
       peek: function () { return { S: function () { return S; }, step: step, go: go, PY: PY, W: function () { return W; }, H: function () { return H; } }; } };
   }
 
-  root.CouplePong = { id: 'pong', title: 'Ping Pong', blurb: 'A thumb each. First to seven.', music: null, make: make };
+  root.CouplePong = { id: 'pong', title: 'Ping Pong', blurb: 'A thumb each. First to five.', music: null, make: make };
 })(window);

@@ -10,9 +10,9 @@
   'use strict';
   var K = root.CoupleKit, TAU = Math.PI * 2;
   var LV = {
-    calm: { t: 'A calm night', s: 'Six nights. Room to breathe while you learn it.', n: 6, sc: 0.8, runner: 4, brute: 5 },
-    long: { t: 'A long night', s: 'Eight nights. The brutes come to the party.', n: 8, sc: 1, runner: 3, brute: 4 },
-    black: { t: 'A black night', s: 'Ten nights. Fast and relentless. Talk constantly.', n: 10, sc: 1.15, runner: 2, brute: 3 }
+    calm: { t: 'A calm night', s: 'Three nights. Room to breathe while you learn it.', n: 3, sc: 0.8, runner: 4, brute: 5 },
+    long: { t: 'A long night', s: 'Five nights. The brutes come to the party.', n: 5, sc: 1, runner: 3, brute: 4 },
+    black: { t: 'A black night', s: 'Seven nights. Fast and relentless. Talk constantly.', n: 7, sc: 1.15, runner: 2, brute: 3 }
   };
   var EXT = [5, 3, 2, 1];
   function rr(a, b) { return a + Math.random() * (b - a); }

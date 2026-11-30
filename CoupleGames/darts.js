@@ -3,7 +3,7 @@
    trick is the timing. The board is a real one: 20 numbers, doubles on the outer ring, trebles on the inner, 25 and 50 in the middle. */
 (function (root) {
   'use strict';
-  var K = root.CoupleKit, TAU = Math.PI * 2, ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], START = 301, LEGS = 2;
+  var K = root.CoupleKit, TAU = Math.PI * 2, ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], START = 201, LEGS = 1;
   // the real board proportions (outer double edge = 1)
   var RB = 0.037, RO = 0.094, TI = 0.582, TO = 0.629, DI = 0.953;
   function score(dx, dy, R) {

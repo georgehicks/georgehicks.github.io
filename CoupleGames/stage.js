@@ -1,9 +1,9 @@
 /* Couple Games — Stage. The phone is only the director; the acting is all yours. A scene comes up with a part for each of you. Hold your half of the screen to read yours while the other looks away
-   (it disappears the moment you let go), tap Ready, and after a 3-2-1 you have ninety seconds to play it while the screen sits under a spotlight. Halfway, the Director's Note drops in and you
+   (it disappears the moment you let go), tap Ready, and after a 3-2-1 you have sixty seconds to play it while the screen sits under a spotlight. Halfway, the Director's Note drops in and you
    have to keep going with it. "Cut!" ends the scene with applause. Nothing is scored. Encore swaps the parts. Layouts as the other two-sided games: across (the top half faces the other person) or beside. */
 (function (root) {
   'use strict';
-  var K = root.CoupleKit, LEN = 90, NOTE_AT = 45;
+  var K = root.CoupleKit, LEN = 60, NOTE_AT = 30;
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
   K.css('stage',

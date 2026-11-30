@@ -48,10 +48,11 @@ h1, h2, h3 { font-family:var(--serif); font-weight:normal; margin:0; }
 .room-t h2 { font-size:1.3rem; color:var(--gold); }
 .room-t span { color:var(--ink-faint); font-size:.85rem; font-family:var(--serif); font-style:italic; }
 .tiles { display:grid; grid-template-columns:1fr 1fr; gap:.65rem; }
-.tile { text-align:left; padding:.85rem .95rem; border-radius:16px; background:var(--surface); border:1px solid var(--border); min-height:92px; display:flex; flex-direction:column; gap:.15rem; position:relative; }
+.tile { text-align:left; padding:.85rem .95rem 1.6rem; border-radius:16px; background:var(--surface); border:1px solid var(--border); min-height:92px; display:flex; flex-direction:column; gap:.15rem; position:relative; }
 .tile b { font-family:var(--serif); font-weight:normal; font-size:1.08rem; }
 .tile span { color:var(--ink-muted); font-size:.82rem; line-height:1.35; }
 .tile:active { background:var(--surface-2); border-color:var(--gold); }
+.tile .mins { position:absolute; right:.8rem; bottom:.55rem; font-style:normal; font-size:.7rem; letter-spacing:.04em; color:var(--gold); opacity:.85; }
 .tile.soon { opacity:.5; }
 .tile.soon:active { background:var(--surface); border-color:var(--border); }
 .tile em { position:absolute; right:.7rem; top:.6rem; font-style:normal; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); }

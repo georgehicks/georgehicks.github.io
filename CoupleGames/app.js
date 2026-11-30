@@ -12,27 +12,27 @@
     { id: 'duel', title: 'Duel', sub: 'A friendly rivalry. Winner claims a favour' }
   ];
   var GAMES = [
-    { id: 'spinner', room: 'hearth', title: 'The Spinner', blurb: 'Flick the wheel. Land on a question.', mod: 'CoupleSpinner' },
-    { id: 'mindmeld', room: 'hearth', title: 'Mind Meld', blurb: 'Guess each other in secret, then reveal together.', mod: 'CoupleMindMeld' },
-    { id: 'samepage', room: 'hearth', title: 'Same Page', blurb: 'Slide at the same moment. Talk about the gap.', mod: 'CouplePage' },
-    { id: 'pray', room: 'hearth', title: 'Pray Together', blurb: 'A short evening: thanks, a burden each, a blessing.', mod: 'CouplePray' },
-    { id: 'haul', room: 'watch', title: 'Haul', blurb: 'Carry a sofa up the stairs. One end each. Pivot!', mod: 'CoupleHaul' },
-    { id: 'oasiswatch', room: 'watch', title: 'Oasis Watch', blurb: 'Hold the oasis against the horde, a gun each.', mod: 'CoupleWatch' },
-    { id: 'heartbeat', room: 'watch', title: 'Heartbeat', blurb: 'Hold, drift together, let go on the same beat.', mod: 'CoupleHeartbeat' },
-    { id: 'callitout', room: 'watch', title: 'Call It Out', blurb: 'Your screen runs their controls. Shout it.', mod: 'CoupleCall' },
-    { id: 'stage', room: 'roam', title: 'Stage', blurb: 'The phone is the director. You do the acting.', mod: 'CoupleStage' },
-    { id: 'tilt', room: 'roam', title: 'Tilt Together', blurb: 'Hold the phone between you and steer as one.', mod: 'CoupleTilt' },
-    { id: 'connect4', room: 'duel', title: 'Connect Four', blurb: 'Drop discs. Four in a row wins.', mod: 'CoupleConnect' },
-    { id: 'memory', room: 'duel', title: 'Memory Cards', blurb: 'Flip pairs, or beat the clock together.', mod: 'CoupleMemory' },
-    { id: 'slap', room: 'duel', title: 'Hand Slap', blurb: 'Quick draw and snap. Fastest hand wins.', mod: 'CoupleSlap' },
-    { id: 'blackjack', room: 'duel', title: 'Blackjack', blurb: 'Two of you against the dealer, chips only.', mod: 'CoupleBlackjack' },
-    { id: 'pong', room: 'duel', title: 'Ping Pong', blurb: 'A thumb each. First to seven.', mod: 'CouplePong' },
-    { id: 'darts', room: 'duel', title: 'Darts', blurb: 'Three-oh-one down to exactly zero.', mod: 'CoupleDarts' },
-    { id: 'race', room: 'duel', title: 'Car Race', blurb: 'Two lanes, one finish line, oil slicks.', mod: 'CoupleRace' },
-    { id: 'cannon', room: 'duel', title: 'Cannon Duel', blurb: 'Different shells, shifting wind, wrecked ground.', mod: 'CoupleCannon' },
-    { id: 'tanks', room: 'duel', title: 'Tanks', blurb: 'Ricochets, walls and a duel in the maze.', mod: 'CoupleTanks' },
-    { id: 'fight', room: 'duel', title: 'Street Fight', blurb: 'Punch, kick, block, fireball.', mod: 'CoupleFight' },
-    { id: 'jenga', room: 'duel', title: 'Block Tower', blurb: 'Pull a block. Do not be the one it falls on.', mod: 'CoupleJenga' }
+    { id: 'spinner', m: 0, room: 'hearth', title: 'The Spinner', blurb: 'Flick the wheel. Land on a question.', mod: 'CoupleSpinner' },
+    { id: 'mindmeld', m: 4, room: 'hearth', title: 'Mind Meld', blurb: 'Guess each other in secret, then reveal together.', mod: 'CoupleMindMeld' },
+    { id: 'samepage', m: 3, room: 'hearth', title: 'Same Page', blurb: 'Slide at the same moment. Talk about the gap.', mod: 'CouplePage' },
+    { id: 'pray', m: 5, room: 'hearth', title: 'Pray Together', blurb: 'A short evening: thanks, a burden each, a blessing.', mod: 'CouplePray' },
+    { id: 'haul', m: 2, room: 'watch', title: 'Haul', blurb: 'Carry a sofa up the stairs. One end each. Pivot!', mod: 'CoupleHaul' },
+    { id: 'oasiswatch', m: 4, room: 'watch', title: 'Oasis Watch', blurb: 'Hold the oasis against the horde, a gun each.', mod: 'CoupleWatch' },
+    { id: 'heartbeat', m: 1, room: 'watch', title: 'Heartbeat', blurb: 'Hold, drift together, let go on the same beat.', mod: 'CoupleHeartbeat' },
+    { id: 'callitout', m: 3, room: 'watch', title: 'Call It Out', blurb: 'Your screen runs their controls. Shout it.', mod: 'CoupleCall' },
+    { id: 'stage', m: 2, room: 'roam', title: 'Stage', blurb: 'The phone is the director. You do the acting.', mod: 'CoupleStage' },
+    { id: 'tilt', m: 2, room: 'roam', title: 'Tilt Together', blurb: 'Hold the phone between you and steer as one.', mod: 'CoupleTilt' },
+    { id: 'connect4', m: 3, room: 'duel', title: 'Connect Four', blurb: 'Drop discs. Four in a row wins.', mod: 'CoupleConnect' },
+    { id: 'memory', m: 3, room: 'duel', title: 'Memory Cards', blurb: 'Flip pairs, or beat the clock together.', mod: 'CoupleMemory' },
+    { id: 'slap', m: 2, room: 'duel', title: 'Hand Slap', blurb: 'Quick draw and snap. Fastest hand wins.', mod: 'CoupleSlap' },
+    { id: 'blackjack', m: 3, room: 'duel', title: 'Blackjack', blurb: 'Two of you against the dealer, chips only.', mod: 'CoupleBlackjack' },
+    { id: 'pong', m: 2, room: 'duel', title: 'Ping Pong', blurb: 'A thumb each. First to seven.', mod: 'CouplePong' },
+    { id: 'darts', m: 4, room: 'duel', title: 'Darts', blurb: 'Two-oh-one down to exactly zero.', mod: 'CoupleDarts' },
+    { id: 'race', m: 1, room: 'duel', title: 'Car Race', blurb: 'Two lanes, one finish line, oil slicks.', mod: 'CoupleRace' },
+    { id: 'cannon', m: 4, room: 'duel', title: 'Cannon Duel', blurb: 'Different shells, shifting wind, wrecked ground.', mod: 'CoupleCannon' },
+    { id: 'tanks', m: 3, room: 'duel', title: 'Tanks', blurb: 'Ricochets, walls and a duel in the maze.', mod: 'CoupleTanks' },
+    { id: 'fight', m: 3, room: 'duel', title: 'Street Fight', blurb: 'Punch, kick, block, fireball.', mod: 'CoupleFight' },
+    { id: 'jenga', m: 4, room: 'duel', title: 'Block Tower', blurb: 'Pull a block. Do not be the one it falls on.', mod: 'CoupleJenga' }
   ];
   var app = document.getElementById('app'), oasis = null, homeEl = null, last = K.get('lastgame', '');
 
@@ -52,17 +52,20 @@
     var hero = K.el('div', 'hero'); hero.style.height = Math.round(Math.max(240, Math.min(360, window.innerHeight * 0.38))) + 'px';
     hero.appendChild(K.el('div', 'hero-t', '<h1>Our Oasis</h1><p></p>'));
     var gear = K.btn('gear', '⚙', settings); gear.setAttribute('aria-label', 'Settings'); hero.appendChild(gear);
+    var mute = K.btn('gear', K.soundOn() ? '🔊' : '🔇', function () { var on = !K.soundOn(); K.set('sound', on); mute.textContent = on ? '🔊' : '🔇'; K.toast(on ? 'Sound on' : 'Quiet. No sound.'); if (!on && window.CoupleMusic) { try { CoupleMusic.fadeOut(0.5); } catch (e) {} } });
+    mute.style.right = '3.6rem'; mute.style.fontSize = '1.05rem'; mute.setAttribute('aria-label', 'Sound on or off'); hero.appendChild(mute);
     homeEl.appendChild(hero);
     var sc = K.el('div', 'scroll'); homeEl.appendChild(sc);
-    var go = K.btn('btn primary go', 'Play something', function () {
-      var r = ready().filter(function (g) { return g.id !== last; }); if (!r.length) r = ready(); open(r[K.ri(0, r.length - 1)]);
+    var go = K.btn('btn primary go', 'Something quick', function () {
+      // waiting for the food: a short one, not the one you played last
+      var r = ready().filter(function (g) { return g.id !== last && g.m && g.m <= 3; }); if (!r.length) r = ready(); open(r[K.ri(0, r.length - 1)]);
     });
     sc.appendChild(go);
     ROOMS.forEach(function (r) {
       sc.appendChild(K.el('div', 'room-t', '<h2>' + r.title + '</h2><span>' + r.sub + '</span>'));
       var grid = K.el('div', 'tiles');
       GAMES.filter(function (g) { return g.room === r.id; }).forEach(function (g) {
-        var live = g.mod && window[g.mod], t = K.btn('tile' + (live ? '' : ' soon'), '<b>' + g.title + '</b><span>' + g.blurb + '</span>' + (live ? '' : '<em>Soon</em>'), function () { open(g); });
+        var live = g.mod && window[g.mod], t = K.btn('tile' + (live ? '' : ' soon'), '<b>' + g.title + '</b><span>' + g.blurb + '</span>' + (live ? '<i class="mins">' + (g.m ? 'about ' + g.m + ' min' : 'as long as you like') + '</i>' : '<em>Soon</em>'), function () { open(g); });
         grid.appendChild(t);
       });
       sc.appendChild(grid);

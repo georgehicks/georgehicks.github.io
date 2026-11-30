@@ -1,9 +1,9 @@
 /* Couple Games — Blackjack (Duel room). The two of you against the dealer, with chips only (nothing real, nothing kept). Each starts with 200. Bet, play your own hand on your own half (hit, stand, or double),
-   the dealer draws to seventeen, and you are paid or not. Eight hands; whoever has more chips at the end wins and may claim a favour. Blackjack pays three to two. Across (the top half faces the other person
+   the dealer draws to seventeen, and you are paid or not. Five hands; whoever has more chips at the end wins and may claim a favour. Blackjack pays three to two. Across (the top half faces the other person
    and each half shows the dealer's cards the right way up for the person sitting there) or beside. */
 (function (root) {
   'use strict';
-  var K = root.CoupleKit, HANDS = 8, START = 200, SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  var K = root.CoupleKit, HANDS = 5, START = 200, SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   function total(cards) { var t = 0, aces = 0; cards.forEach(function (c) { var r = c.r; if (r === 'A') { aces++; t += 11; } else if (r === 'J' || r === 'Q' || r === 'K') t += 10; else t += +r; }); while (t > 21 && aces) { t -= 10; aces--; } return t; }
   function isBJ(cards) { return cards.length === 2 && total(cards) === 21; }
   function cardHTML(c, hidden) { if (hidden) return '<div class="bj-c bk"></div>'; var red = c.s === '♥' || c.s === '♦'; return '<div class="bj-c' + (red ? ' rd' : '') + '"><b>' + c.r + '</b><span>' + c.s + '</span></div>'; }

@@ -36,6 +36,14 @@ All ten are built; v1 was the shell and the Spinner, v2 added update detection, 
 - **Stage** (`stage.js`, 48 scenes + 24 director's notes in `stage-content.js`): hold your half to read your part, both Ready, 3-2-1, ninety seconds under a spotlight, a Director's Note at 45 s, curtains and applause at Cut. Encore swaps parts.
 - **Tilt Together** (`tilt.js`): marble maze steered by the phone's tilt (iOS permission asked from the tap that starts it); touch-drag fallback; holes only off the solution path. Mazes are generated and every one is solvable; the goal is chosen far across the tray. Bots clear all three tray sizes.
 
+## Built for the wait for the food (v7)
+George: these are date-night games while waiting for the food to arrive, so nothing time-consuming. Rules that follow: a session should be about 1 to 5 minutes and easy to drop when the plate lands; sound should be easy to kill in a restaurant; favours should be sayable at a table.
+- Each game has `m` (about N minutes) in `GAMES` in app.js, shown on its tile; **Something quick** on the home screen picks a game of 3 minutes or less that you did not play last. The Spinner has no length at all.
+- Defaults trimmed: Mind Meld 6 prompts, Same Page 5 statements, Blackjack 5 hands, Ping Pong and Hand Slap first to 5, Darts a single leg of 201, Oasis Watch 3 / 5 / 7 nights, Call It Out 10 / 16 / 24 calls, Stage 60 seconds, Street Fight 40-second rounds, Pray Together's settling breath 12 seconds, Block Tower starts at 12 rows.
+- A speaker toggle beside the gear on the home screen turns every sound off (and fades music); `K.soundOn()` gates all game sound.
+- `K.FAVOURS` rewritten to be table-safe (said aloud, or promised for later).
+- Not built: resuming a game after you leave it (leaving a game throws its state away). If the food arrives mid-game, that is the next thing to add.
+
 ## The Duel room (v4-v6): eleven competitive games
 Added 2026-11-29 at George's request; the shared-fate rule is relaxed here only. Duel games are properly competitive but friendly: nothing kept between sessions, no sting, both count as having played, and the winner may **Claim a favour** (`K.favour`, 25 loving or silly forfeits in `K.FAVOURS`, "Pick another" re-rolls).
 - **Connect Four** (`connect4.js`): canvas board with real holes (destination-out), bouncing discs, a glowing winning line and a rain of discs; in-session tally; the loser starts the rematch.

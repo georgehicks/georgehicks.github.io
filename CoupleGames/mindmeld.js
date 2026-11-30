@@ -1,9 +1,9 @@
-/* Couple Games — Mind Meld. Ten prompts. For each, one of you (the subject) picks their real answer and the other guesses it, both in secret on their own half
+/* Couple Games — Mind Meld. Six prompts. For each, one of you (the subject) picks their real answer and the other guesses it, both in secret on their own half
    of the screen, then both are revealed together. Score is the pair's: how often you read each other. A miss is where the talking starts.
    Layouts: "across" (phone flat between you; the top half is turned to face the person opposite) or "beside" (phone upright, a half each). */
 (function (root) {
   'use strict';
-  var K = root.CoupleKit, ROUNDS = 10;
+  var K = root.CoupleKit, ROUNDS = 6;
   var WHY = ['Tell them the story behind your pick.', 'When did you last do that? Tell them.', 'What would have made the guess right?', 'Tell them what you almost picked.', 'Say what the other option was missing.'];
 
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -102,10 +102,10 @@
     function next() { if (st.phase !== 'rev') return; st.i++; if (st.i >= ROUNDS) finish(); else round(); }
 
     function finish() {
-      st.phase = 'done'; dots(); K.bump('played'); var n = st.score, line = n >= 9 ? 'Practically one mind.' : n >= 7 ? 'You know each other well.' : n >= 4 ? 'Plenty to learn, which is the fun part.' : 'A very good night to get curious.';
+      st.phase = 'done'; dots(); K.bump('played'); var n = st.score, rt = n / ROUNDS, line = rt >= 0.9 ? 'Practically one mind.' : rt >= 0.7 ? 'You know each other well.' : rt >= 0.4 ? 'Plenty to learn, which is the fun part.' : 'A very good night to get curious.';
       api.status(n + ' of ' + ROUNDS + ' read');
       stopFx = meld(host, n / ROUNDS, nm); K.chime([392, 523.25, 659.25, 783.99, 1046.5], 0.16, 'sine');
-      K.card(host, { title: n + ' of ' + ROUNDS, sub: line + ' The misses are where the good talking is.', color: '#F2C879', delay: 2.6, stars: n >= 8 ? 3 : n >= 5 ? 2 : 1,
+      K.card(host, { title: n + ' of ' + ROUNDS, sub: line + ' The misses are where the good talking is.', color: '#F2C879', delay: 2.6, stars: rt >= 0.8 ? 3 : rt >= 0.5 ? 2 : 1,
         buttons: [{ label: 'Play again', pri: 1, fn: start }, { label: 'Change seating', fn: function () { host.innerHTML = ''; begin(); } }, { label: 'Home', quiet: 1, fn: api.close }] });
     }
 
