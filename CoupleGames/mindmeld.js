@@ -68,7 +68,7 @@
 
     function round() {
       st.subj = st.i === 0 ? st.subj : (st.subj === 'a' ? 'b' : 'a'); st.picks = { a: null, b: null }; st.lock = { a: false, b: false }; st.phase = 'pick';
-      var c = st.deck[st.i]; api.status('Round ' + (st.i + 1) + ' of ' + ROUNDS); dots();
+      var c = st.deck[st.i]; api.status('Round ' + (st.i + 1) + ' of ' + ROUNDS); dots(); api.flagItem({ g: 'Mind Meld', t: c.q, n: 'Options: ' + c.o.join(' / ') });
       ['a', 'b'].forEach(function (s) {
         var h = ui.h[s], isSub = s === st.subj, other = s === 'a' ? 'b' : 'a', subjName = nm[st.subj].name;
         h.classList.remove('glow'); h.innerHTML = '';
@@ -102,7 +102,7 @@
     function next() { if (st.phase !== 'rev') return; st.i++; if (st.i >= ROUNDS) finish(); else round(); }
 
     function finish() {
-      st.phase = 'done'; dots(); K.bump('played'); var n = st.score, rt = n / ROUNDS, line = rt >= 0.9 ? 'Practically one mind.' : rt >= 0.7 ? 'You know each other well.' : rt >= 0.4 ? 'Plenty to learn, which is the fun part.' : 'A very good night to get curious.';
+      st.phase = 'done'; api.flagItem(null); dots(); K.bump('played'); var n = st.score, rt = n / ROUNDS, line = rt >= 0.9 ? 'Practically one mind.' : rt >= 0.7 ? 'You know each other well.' : rt >= 0.4 ? 'Plenty to learn, which is the fun part.' : 'A very good night to get curious.';
       api.status(n + ' of ' + ROUNDS + ' read');
       stopFx = meld(host, n / ROUNDS, nm); K.chime([392, 523.25, 659.25, 783.99, 1046.5], 0.16, 'sine');
       K.card(host, { title: n + ' of ' + ROUNDS, sub: line + ' The misses are where the good talking is.', color: '#F2C879', delay: 2.6, stars: rt >= 0.8 ? 3 : rt >= 0.5 ? 2 : 1,

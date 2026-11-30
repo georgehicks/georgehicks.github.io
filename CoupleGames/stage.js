@@ -27,7 +27,7 @@
       K.picker(host, { title: 'Stage', sub: 'The phone is the director. You do the acting.', opts: [
         { id: 'across', title: 'Across' + (last === 'across' ? '  ·  last time' : ''), sub: 'Phone flat on the table between you. The top half is turned to face the other person.' },
         { id: 'beside', title: 'Side by side' + (last === 'beside' ? '  ·  last time' : ''), sub: 'Phone upright, propped up. One half each.' }] }, function (id) { layout = id; K.set('sx.layout', id); scene(false); }); }
-    function teardown() { if (tm) clearInterval(tm); tm = null; if (stopLoop) stopLoop(); stopLoop = null; if (stopFx) stopFx(); stopFx = null; }
+    function teardown() { api.flagItem(null); if (tm) clearInterval(tm); tm = null; if (stopLoop) stopLoop(); stopLoop = null; if (stopFx) stopFx(); stopFx = null; }
     function pickScene() {
       var seen = K.get('sx.seen', []), set = {}; seen.forEach(function (h) { set[h] = 1; }); var fresh = S.filter(function (x) { return !set[K.hash(x.t)]; }); if (!fresh.length) { seen = []; fresh = S.slice(); }
       var x = fresh[K.ri(0, fresh.length - 1)]; seen.push(K.hash(x.t)); K.set('sx.seen', seen.slice(-100)); return x;
@@ -37,7 +37,7 @@
       if (!encore || !st) st = { sc: pickScene(), swap: Math.random() < 0.5 }; else st.swap = !st.swap;
       st.read = { a: false, b: false }; st.ready = { a: false, b: false }; st.phase = 'read'; st.t = LEN; st.note = NOTES[K.ri(0, NOTES.length - 1)]; st.noted = false;
       var box = K.el('div', 'sx ' + layout); ui = { box: box, h: {} }; host.appendChild(box); cvs = K.canvas(box);
-      ['a', 'b'].forEach(function (s) { var h = K.el('div', 'sx-h ' + s); ui.h[s] = h; box.appendChild(h); }); reading(); api.status(st.sc.g + ': ' + st.sc.t); stopLoop = K.loop(draw);
+      ['a', 'b'].forEach(function (s) { var h = K.el('div', 'sx-h ' + s); ui.h[s] = h; box.appendChild(h); }); reading(); api.status(st.sc.g + ': ' + st.sc.t); api.flagItem({ g: 'Stage', t: st.sc.t, n: 'Genre: ' + st.sc.g + ' | Part A: ' + st.sc.a + ' | Part B: ' + st.sc.b }); stopLoop = K.loop(draw);
     }
     function part(s) { var role = (s === 'a') !== st.swap ? 'a' : 'b'; return st.sc[role]; }
     function reading() {

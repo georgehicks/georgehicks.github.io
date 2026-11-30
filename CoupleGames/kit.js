@@ -30,6 +30,29 @@
   K.hash = function (s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   var styled = {};
   K.css = function (id, text) { if (styled[id]) return; styled[id] = 1; var s = document.createElement('style'); s.textContent = text; document.head.appendChild(s); };
+  // ---------- content flags: mark a question for refinement; Settings copies them all out ----------
+  // Stored under couple.flags (deliberately NOT in K.KEYS, so "Start the oasis over" keeps them). item = { g: game title, t: the text, n: context }.
+  K.flags = {
+    all: function () { return K.get('flags', {}); },
+    id: function (it) { return K.hash(it.g + '|' + it.t); },
+    has: function (it) { return !!K.flags.all()[K.flags.id(it)]; },
+    toggle: function (it) { var a = K.flags.all(), id = K.flags.id(it); if (a[id]) { delete a[id]; K.set('flags', a); return false; } a[id] = { g: it.g, t: it.t, n: it.n || '', at: Date.now() }; K.set('flags', a); return true; },
+    remove: function (id) { var a = K.flags.all(); delete a[id]; K.set('flags', a); },
+    clear: function () { K.set('flags', {}); },
+    list: function () { var a = K.flags.all(); return Object.keys(a).map(function (k) { var x = a[k]; x.id = k; return x; }).sort(function (p, q) { return p.at - q.at; }); },
+    text: function () {
+      var l = K.flags.list(), by = {}, out = ['Couple Games: ' + l.length + ' flagged for refinement (' + new Date().toISOString().slice(0, 10) + ')', '']; l.forEach(function (x) { (by[x.g] = by[x.g] || []).push(x); });
+      Object.keys(by).forEach(function (g) { out.push(g.toUpperCase() + ' (' + by[g].length + ')'); by[g].forEach(function (x) { out.push('- ' + x.t + (x.n ? '\n    [' + x.n + ']' : '')); }); out.push(''); });
+      return out.join('\n').replace(/\s+$/, '') + '\n';
+    },
+    copy: function (txt) {
+      return new Promise(function (resolve) {
+        function fallback() { try { var ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length); var ok = document.execCommand('copy'); ta.remove(); resolve(!!ok); } catch (e) { resolve(false); } }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { resolve(true); }, fallback); else fallback();
+      });
+    }
+  };
+
   K.toast = function (msg) { var t = K.el('div', 'toast', msg); document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200); };
 
   K.canvas = function (host) {
@@ -105,6 +128,7 @@
 
   // ---------- the game frame ----------
   // def = { id, title, music: 'calm'|'play'|null, make(host, api) -> { stop(), resize() } }.  Music: Settings > Music is Off / Action games / Always.
+  K.css('flags', '.gbar button.flagged{color:var(--gold);border-color:var(--gold);background:rgba(242,200,121,.14)}');
   K.openGame = function (def, onClose) {
     var ov = K.el('div', 'overlay'), bar = K.el('div', 'gbar'), host = K.el('div', 'ghost-host'), nm = K.names(), inst = null, closed = false, ro = null;
     var mid = K.el('div', 'gmid'), seats = K.el('div', 'seats', '<span class="dot a"></span>' + nm.a.name + ' <span class="dot b" style="margin-left:.4em"></span>' + nm.b.name);
@@ -115,7 +139,10 @@
     }
     bar.appendChild(K.btn('', '‹ Home', close)); bar.appendChild(mid); bar.appendChild(seats);
     ov.appendChild(bar); ov.appendChild(host); document.body.appendChild(ov);
-    var api = { host: host, names: nm, close: close, status: function (t) { mid.textContent = t || ''; }, bump: K.bump };
+    var flagIt = null, fb = K.btn('', '⚐', function () { if (!flagIt) return; var on = K.flags.toggle(flagIt); paintFlag(); K.toast(on ? 'Flagged for refinement' : 'Flag removed'); K.tick(on ? 1.3 : 0.8); });
+    fb.setAttribute('aria-label', 'Flag this question for refinement'); fb.style.cssText = 'min-width:40px;padding:0;display:none';
+    function paintFlag() { fb.style.display = flagIt ? '' : 'none'; if (flagIt) { var on = K.flags.has(flagIt); fb.classList.toggle('flagged', on); fb.textContent = on ? '⚑' : '⚐'; } }
+    var api = { host: host, names: nm, close: close, status: function (t) { mid.textContent = t || ''; }, bump: K.bump, flagItem: function (it) { flagIt = it && it.t ? it : null; paintFlag(); } };
     var mode = K.get('music', 'action'), want = mode === 'always' ? (def.music || 'calm') : mode === 'action' && def.music === 'play' ? 'play' : null;
     if (want && root.CoupleMusic) { try { root.CoupleMusic.start(want); } catch (e) {} }
     inst = def.make(host, api) || {};
@@ -125,6 +152,7 @@
       var hb = K.btn('', '?', function () { showHow(false); }); hb.setAttribute('aria-label', 'How to play'); hb.style.cssText = 'min-width:40px;padding:0'; bar.insertBefore(hb, mid);
       if (!K.get('how.' + def.id, 0)) showHow(true);
     }
+    bar.insertBefore(fb, mid);
     K.inst = inst;
     if (root.ResizeObserver) { var t = 0; ro = new ResizeObserver(function () { clearTimeout(t); t = setTimeout(function () { if (!closed && inst.resize) inst.resize(); }, 60); }); ro.observe(host); }
     return { close: close, api: api };

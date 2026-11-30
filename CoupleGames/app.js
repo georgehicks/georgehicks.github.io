@@ -91,6 +91,20 @@
     var r1 = K.el('div', 'row', '<b>Ticks and bells</b>'); r1.appendChild(seg(K.soundOn() ? 'on' : 'off', [['on', 'On'], ['off', 'Off']], function (v) { K.set('sound', v === 'on'); })); sc.appendChild(r1);
     var r2 = K.el('div', 'row', '<b>Music</b>'); r2.appendChild(seg(K.get('music', 'action'), [['off', 'Off'], ['action', 'Action games'], ['always', 'Always']], function (v) { K.set('music', v); })); sc.appendChild(r2);
     sc.appendChild(K.el('div', 'small', '<p>Conversation games stay quiet unless you choose Always. On an iPhone the ringer switch must be on for sound.</p>'));
+    sc.appendChild(K.el('div', 'label', 'Question content'));
+    var fbox = K.el('div', 'flagbox'); sc.appendChild(fbox);
+    function paintFlags() {
+      var l = K.flags.list(); fbox.innerHTML = '';
+      fbox.appendChild(K.el('div', 'small', '<p>Tap ⚐ at the top of any question game to flag the question on screen. Flags are remembered. Copy them here and paste them wherever you refine the content.</p>'));
+      var cp = K.btn('btn primary', l.length ? 'Copy ' + l.length + ' flagged' : 'Nothing flagged yet', function () { var txt = K.flags.text(); K.flags.copy(txt).then(function (ok) { if (ok) { cp.textContent = 'Copied ' + l.length + ' ✓'; setTimeout(paintFlags, 2500); return; } cp.textContent = 'Couldn’t copy automatically. Select the text below and copy it'; var ta = document.createElement('textarea'); ta.value = txt; ta.readOnly = true; ta.rows = 8; ta.style.cssText = 'width:100%;margin:.4rem 0;border-radius:10px;background:#0f1324;color:#EDE8DC;border:1px solid var(--border);padding:.5rem;font-size:.8rem'; fbox.insertBefore(ta, cp.nextSibling); ta.focus(); ta.select(); }); });
+      cp.disabled = !l.length; cp.style.cssText = 'width:100%;margin:.2rem 0 .6rem'; fbox.appendChild(cp);
+      if (l.length) {
+        var ul = K.el('div', 'flaglist'); l.forEach(function (x) { var r = K.el('div', 'flagrow', '<div><small>' + esc(x.g) + (x.n ? ' · ' + esc(x.n) : '') + '</small><span>' + esc(x.t) + '</span></div>'); var rm = K.btn('', '✕', function () { K.flags.remove(x.id); paintFlags(); }); rm.setAttribute('aria-label', 'Remove flag'); r.appendChild(rm); ul.appendChild(r); }); fbox.appendChild(ul);
+        var clr = K.btn('btn ghost', 'Clear all flags', function () { if (clr._armed) { K.flags.clear(); paintFlags(); return; } clr._armed = true; clr.textContent = 'Tap again to clear ' + l.length + ' flags'; setTimeout(function () { clr._armed = false; clr.textContent = 'Clear all flags'; }, 3500); }); clr.style.cssText = 'width:100%;margin-top:.5rem'; fbox.appendChild(clr);
+      }
+    }
+    function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+    paintFlags();
     sc.appendChild(K.el('div', 'label', 'This app'));
     var d = K.el('div', 'diag'); sc.appendChild(d);
     function diag(v) {

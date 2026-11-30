@@ -78,3 +78,11 @@ h1, h2, h3 { font-family:var(--serif); font-weight:normal; margin:0; }
 .updbar span { flex:1; font-size:.95rem; }
 .updbar button { min-height:40px; border:none; border-radius:11px; padding:0 1rem; background:linear-gradient(180deg,#f6d38e,#e8b85c); color:#241a06; font-weight:600; font-size:.95rem; }
 .toast { position:fixed; left:50%; bottom:calc(var(--bot) + 1.4rem); transform:translateX(-50%); z-index:60; background:rgba(31,36,64,.96); border:1px solid var(--border); color:var(--ink); border-radius:999px; padding:.55rem 1.1rem; font-size:.9rem; pointer-events:none; }
+
+/* flagged question content (Settings) */
+.flaglist { max-height: 15rem; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,.02); }
+.flagrow { display: flex; gap: .5rem; align-items: flex-start; padding: .55rem .7rem; border-bottom: 1px solid var(--border); }
+.flagrow:last-child { border-bottom: none; }
+.flagrow > div { flex: 1; min-width: 0; font-size: .86rem; line-height: 1.35; }
+.flagrow small { display: block; color: var(--gold); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .15rem; }
+.flagrow button { flex: none; min-width: 36px; min-height: 36px; padding: 0; border-radius: 10px; }

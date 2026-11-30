@@ -97,8 +97,10 @@
       var go = K.btn('pr-go', s.amen ? 'Amen. Light the lantern' : s.settle ? 'We’re still' : 'Next', function () { if (s.amen) amen(); else { si++; render(); K.chime([392, 587.33], 0.18, 'sine'); } });
       if (s.settle) { go.disabled = true; setTimeout(function () { go.disabled = false; }, 12000); go.textContent = 'Breathe for a little first…'; setTimeout(function () { go.textContent = 'We’re still'; }, 12000); }
       ft.appendChild(go);
+      api.flagItem(s.settle || s.amen ? null : { g: 'Pray Together', t: s.t, n: s.k + (s.r ? ' · ' + s.r : '') });
     }
     function amen() {
+      api.flagItem(null);
       clearInterval(brTimer); K.bump('talked'); lit = 1; body.innerHTML = ''; ft.innerHTML = ''; api.status('Amen'); K.chime([392, 523.25, 659.25, 783.99, 1046.5], 0.22, 'sine');
       body.appendChild(K.el('div', 'pr-t', 'Amen.')); body.appendChild(K.el('div', 'pr-h', 'It’s in His hands. A lantern goes up over your oasis.'));
       ft.appendChild(K.btn('pr-go', 'Again another night', function () { first = other(first); lit = 0; si = 0; plan(); render(); })); ft.appendChild(K.btn('btn ghost', 'Home', api.close));

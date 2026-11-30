@@ -61,7 +61,7 @@
     function dots() { var h = ''; for (var i = 0; i < ROUNDS; i++) h += '<i class="' + (i < st.gaps.length ? 'done' : '') + (i === st.i && st.phase !== 'done' ? ' now' : '') + '"></i>'; ui.mid.innerHTML = h; }
 
     function round() {
-      st.v = { a: 5, b: 5 }; st.moved = { a: false, b: false }; st.lock = { a: false, b: false }; st.phase = 'pick'; api.status('Statement ' + (st.i + 1) + ' of ' + ROUNDS); dots();
+      st.v = { a: 5, b: 5 }; st.moved = { a: false, b: false }; st.lock = { a: false, b: false }; st.phase = 'pick'; api.status('Statement ' + (st.i + 1) + ' of ' + ROUNDS); dots(); api.flagItem({ g: 'Same Page', t: st.deck[st.i] });
       ['a', 'b'].forEach(function (s) {
         var h = ui.h[s]; h.innerHTML = ''; h.appendChild(K.el('div', 'sg-hd', esc(nm[s].name) + ' · slide to how true this is for you')); h.appendChild(K.el('div', 'sg-q', esc(st.deck[st.i])));
         var sl = K.el('div', 'sg-s', '<div class="sg-tr"></div><div class="sg-fl"></div><div class="sg-n">5</div><div class="sg-th"></div>'), en = K.el('div', 'sg-e', '<span>Not at all</span><span>Completely</span>'), lk = K.btn('sg-lk', 'Lock it in', function () { lock(s); });
@@ -96,7 +96,7 @@
     }
     function next() { if (st.phase !== 'rev') return; st.i++; if (st.i >= ROUNDS) finish(); else round(); }
     function finish() {
-      st.phase = 'done'; dots(); K.bump('played'); var same = st.gaps.filter(function (g) { return g <= 1; }).length, avg = st.gaps.reduce(function (x, y) { return x + y; }, 0) / ROUNDS, mx = 0, mi = 0;
+      st.phase = 'done'; api.flagItem(null); dots(); K.bump('played'); var same = st.gaps.filter(function (g) { return g <= 1; }).length, avg = st.gaps.reduce(function (x, y) { return x + y; }, 0) / ROUNDS, mx = 0, mi = 0;
       st.gaps.forEach(function (g, i) { if (g > mx) { mx = g; mi = i; } }); api.status(same + ' of ' + ROUNDS + ' on the same page');
       stopFx = braid(host, Math.max(0, 1 - avg / 5)); K.chime([392, 523.25, 659.25, 783.99, 1046.5], 0.16, 'sine');
       var talk = mx >= 3 ? 'The widest gap was: “' + st.deck[mi] + '” Worth a talk.' : 'No big gaps tonight. You’re remarkably close.';

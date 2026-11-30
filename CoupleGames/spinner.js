@@ -153,12 +153,13 @@
       if (w.pool) deeper.style.display = 'none';
       row.appendChild(another); row.appendChild(deeper); row.appendChild(K.btn('', 'Not tonight', close));
       card.appendChild(go); card.appendChild(row);
+      api.flagItem({ g: 'The Spinner', t: cur.q, n: w.title + (w.pool ? ' (wildcard)' : ' · ' + RUNG[cur.rung]) });
     }
     function land(i, t) {
       state = 'card'; landed = i; landT = t || 0; var w = W[i], rung = w.pool ? null : (Math.random() < 0.5 ? 'L' : 'C');
       K.chime([659.25, 987.77], 0.11, 'sine'); showCard(w, rung);
     }
-    function close() { card.classList.remove('on'); shade.classList.remove('on'); landed = -1; state = 'idle'; cur = null; }
+    function close() { api.flagItem(null); card.classList.remove('on'); shade.classList.remove('on'); landed = -1; state = 'idle'; cur = null; }
     function talked() {
       var s = K.bump('talked'); talkedNow++; api.status('Talked through tonight: ' + talkedNow); K.chime([523.25, 659.25, 783.99, 1046.5], 0.12, 'sine');
       var n = 3, i; for (i = 0; i < n; i++) {
