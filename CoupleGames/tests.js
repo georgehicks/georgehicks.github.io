@@ -43,6 +43,16 @@
   t('Same Page: no duplicates', !spd.length, spd.join(' | '));
   t('Same Page: first-person, short enough', !spl.length, spl.join(' | '));
 
+  // ---------- Stage ----------
+  var ST = CoupleContent.STAGE || [], SN = CoupleContent.STAGE_NOTES || [], std = ST.filter(function (x, i) { return ST.findIndex(function (y) { return y.t === x.t; }) !== i; });
+  t('Stage: 45+ scenes (' + ST.length + ')', ST.length >= 45, ST.length);
+  t('Stage: no duplicate titles', !std.length, std.map(function (x) { return x.t; }).join(' | '));
+  t('Stage: every scene has both parts, not too long for half a screen', ST.every(function (x) { return x.a && x.b && x.a.length < 190 && x.b.length < 190; }), ST.filter(function (x) { return !(x.a && x.b && x.a.length < 190 && x.b.length < 190); }).map(function (x) { return x.t; }).join(' | '));
+  t('Stage: 20+ director’s notes', SN.length >= 20, SN.length);
+
+  // ---------- Haul ----------
+  if (window.CoupleHaul) CoupleHaul.levels.forEach(function (lv, i) { var r = CoupleHaul.check(i, false, 2); t('Haul: ' + lv.title + ' is solvable with 2 units of clearance on every side', r.ok, r.why); });
+
   // ---------- the selection lock ----------
   var sc = document.getElementById('scratch'); sc.innerHTML = '<div><p>text</p><button>b</button><h2>h</h2><span>s</span><canvas></canvas><img alt=""></div><input type="text">';
   var bad = CoupleKit.audit(sc); t('every element is user-select:none (inputs excepted)', !bad.length, bad.map(function (e) { return e.tagName; }).join());

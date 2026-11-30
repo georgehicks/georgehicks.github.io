@@ -4,7 +4,7 @@ Two of you, one evening, a small collection of games that are *for the two of yo
 (Gottman-style Love Maps, bids, appreciation), some where you win or lose **together** (the zombie oasis), and a few quick
 rituals that just make you laugh or sync up. Same house style as Bloom Scroll, so it feels like one place, not a bag of mini-apps.
 
-Status (2026-11-29): the ten games below are **confirmed**; v1 of the shell, Our Oasis home and The Spinner is built (see NOTES.md). Decisions marked **OPEN** need George.
+Status (2026-11-29): the ten games below are **confirmed and all built** (v3, see NOTES.md); none has been played on an iPhone yet. Decisions marked **OPEN** need George.
 
 **The confirmed ten** (supersedes the first roster tables further down, which are kept for the reasoning):
 1. The Spinner (absorbs Deep Well, Fireflies, Date Night, Dream Draft as wedges and modes) 2. Mind Meld 3. Same Page 4. Pray Together

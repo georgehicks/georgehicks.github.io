@@ -15,12 +15,12 @@
     { id: 'mindmeld', room: 'hearth', title: 'Mind Meld', blurb: 'Guess each other in secret, then reveal together.', mod: 'CoupleMindMeld' },
     { id: 'samepage', room: 'hearth', title: 'Same Page', blurb: 'Slide at the same moment. Talk about the gap.', mod: 'CouplePage' },
     { id: 'pray', room: 'hearth', title: 'Pray Together', blurb: 'A short evening: thanks, a burden each, a blessing.', mod: 'CouplePray' },
-    { id: 'haul', room: 'watch', title: 'Haul', blurb: 'Carry a sofa up the stairs. One end each. Pivot!' },
-    { id: 'oasiswatch', room: 'watch', title: 'Oasis Watch', blurb: 'Hold the oasis against the horde, a gun each.' },
+    { id: 'haul', room: 'watch', title: 'Haul', blurb: 'Carry a sofa up the stairs. One end each. Pivot!', mod: 'CoupleHaul' },
+    { id: 'oasiswatch', room: 'watch', title: 'Oasis Watch', blurb: 'Hold the oasis against the horde, a gun each.', mod: 'CoupleWatch' },
     { id: 'heartbeat', room: 'watch', title: 'Heartbeat', blurb: 'Hold, drift together, let go on the same beat.', mod: 'CoupleHeartbeat' },
-    { id: 'callitout', room: 'watch', title: 'Call It Out', blurb: 'Your screen runs their controls. Shout it.' },
-    { id: 'stage', room: 'roam', title: 'Stage', blurb: 'The phone is the director. You do the acting.' },
-    { id: 'tilt', room: 'roam', title: 'Tilt Together', blurb: 'Hold the phone between you and steer as one.' }
+    { id: 'callitout', room: 'watch', title: 'Call It Out', blurb: 'Your screen runs their controls. Shout it.', mod: 'CoupleCall' },
+    { id: 'stage', room: 'roam', title: 'Stage', blurb: 'The phone is the director. You do the acting.', mod: 'CoupleStage' },
+    { id: 'tilt', room: 'roam', title: 'Tilt Together', blurb: 'Hold the phone between you and steer as one.', mod: 'CoupleTilt' }
   ];
   var app = document.getElementById('app'), oasis = null, homeEl = null, last = K.get('lastgame', '');
 

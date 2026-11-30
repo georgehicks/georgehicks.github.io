@@ -1,0 +1,63 @@
+/* Couple Games — Stage scenes, batch 1 (48) and director's notes (24). Each scene gives the two of you a part in secret (hold your half of the screen to read yours while the other looks away),
+   then ninety seconds to play it, with a Director's Note dropped in halfway. Roles are a and b; the game hands the first to whichever of you it likes and swaps them for the encore.
+   Original, silly on purpose, nothing here is about either of you. Edit or cut freely: anything cut just stops appearing. */
+(function (root) {
+  var C = root.CoupleContent = root.CoupleContent || {};
+  function s(g, t, a, b) { return { g: g, t: t, a: a, b: b }; }
+  C.STAGE = [
+    s('Heist', 'The Library Heist', 'You are a master thief disguised as a librarian. You need the rare book on the top shelf, without anyone noticing.', 'You are the real librarian, deeply suspicious of everyone, and also very lonely. Keep the new “colleague” talking.'),
+    s('Heist', 'The Cake Job', 'You are a getaway driver who must keep the engine running. Unfortunately you are also very hungry.', 'You are the safecracker, inside the safe, which turns out to be full of cake. You keep eating the evidence.'),
+    s('Rom-com', 'Meet-Cute at the Dentist', 'You are a patient in the chair, mouth full of cotton wool, falling for the dentist and unable to say so clearly.', 'You are the dentist. You have never been this attracted to anyone and you keep dropping instruments.'),
+    s('Rom-com', 'The Wrong Wedding', 'You crashed a wedding for the free food and are now giving the best man speech.', 'You are the bride’s sister, who has never seen you before in your life, and you are choosing to play along.'),
+    s('Western', 'High Noon at the Café', 'You are a gunslinger who has come to town to ask for the soup recipe. You mean business.', 'You are the café owner, who will absolutely not give up the recipe, and you are slowly polishing a glass.'),
+    s('Western', 'The Last Horse', 'You are a cowboy who has lost your horse and refuse to admit it.', 'You are the sheriff, who is holding the horse, and who wants a full confession.'),
+    s('Medieval', 'The King’s Dinner', 'You are the royal food taster. You are convinced everything is poisoned, including the water.', 'You are the king, who is very hungry and very patient, until suddenly you are not.'),
+    s('Medieval', 'The Dragon’s Landlord', 'You are a dragon who is behind on rent and trying to be charming.', 'You are the landlord, who is not afraid of fire, only of paperwork.'),
+    s('Space', 'Houston, We Have a Snack', 'You are an astronaut who has just discovered that someone ate the last freeze-dried ice cream.', 'You are mission control, who must keep the astronaut calm while quietly checking your own pockets.'),
+    s('Space', 'First Contact', 'You are an alien who is trying very hard to sound friendly and keeps getting human customs wrong.', 'You are a human diplomat who has had four coffees and is sure this is a test.'),
+    s('Cooking Show', 'The Secret Ingredient', 'You are a chef on live TV and the secret ingredient is a boot. You are going to make it work.', 'You are the judge, who wants to be fair, but is unable to look at the boot.'),
+    s('Cooking Show', 'Sous Chef Rebellion', 'You are the head chef, a tyrant with a soft heart, and you are about to cry about an onion.', 'You are the sous chef, who has had enough, and who is quitting in the nicest way possible.'),
+    s('Documentary', 'The Wild Couch', 'You are the narrator of a nature documentary, whispering about a rare creature on a couch (your partner).', 'You are the rare creature on the couch, who does not know they are being filmed, and who goes about your evening.'),
+    s('Documentary', 'The Great Migration to the Fridge', 'You are a breathless narrator following a lone traveller to the fridge at midnight.', 'You are the traveller, who knows you are being watched and is trying very hard to look casual.'),
+    s('Customer Service', 'Return Policy', 'You are returning a sandwich you have owned for three years. You have the receipt, kind of.', 'You are the shop assistant, trained to say yes, and about to learn the limits of yes.'),
+    s('Customer Service', 'The Hold Music', 'You are a customer who has been on hold for six hours and is now strangely calm.', 'You are the call-centre agent, who has just answered and who has no idea you are about to be befriended.'),
+    s('Detective', 'Who Ate the Last Biscuit?', 'You are a hard-boiled detective with a deep voice and a dark past with biscuits.', 'You are the prime suspect, innocent, with crumbs on your shirt, and absolutely sure no one will notice.'),
+    s('Detective', 'The Missing Sock', 'You are a detective investigating the disappearance of a sock. It’s personal.', 'You are the washing machine, which has seen things, and which will only talk to a lawyer.'),
+    s('Sports', 'Commentary Duo', 'You are a commentator calling a tense game of folding laundry, with great drama.', 'You are the colour commentator, giving expert analysis on the fold technique, with maximum seriousness.'),
+    s('Sports', 'The Final Round of Parking', 'You are a driver in the final round of the world parallel parking championship. You are sweating.', 'You are the judge, who is sitting very close, and who has strong views on mirrors.'),
+    s('Fairy Tale', 'The Third Little Pig', 'You are a pig who has built a house from the finest bricks and will not stop talking about them.', 'You are the wolf, who is exhausted, and who just wants to see the house.'),
+    s('Fairy Tale', 'Cinderella’s Shoe Fits Nobody', 'You are the prince, going door to door with a shoe, and it is not going well.', 'You are a very polite person who is clearly not Cinderella but who is quite enjoying the attention.'),
+    s('Superhero', 'The Day Job', 'You are a superhero who is trying to quit saving the day, because you have a dental appointment.', 'You are the city’s mayor, begging you to stay, and offering increasingly silly bribes.'),
+    s('Superhero', 'Secret Identity Crisis', 'You are a hero whose cape is stuck in a door. You are explaining this very casually.', 'You are a nosy neighbour who has noticed that you look exactly like a famous hero.'),
+    s('Soap Opera', 'The Reveal', 'You are about to reveal that you are the long-lost twin of the person across the table.', 'You are the person across the table, who is delighted, then horrified, then, somehow, bored.'),
+    s('Soap Opera', 'The Slap That Never Comes', 'You are furious and are about to slap your partner but cannot bring yourself to do it.', 'You are the one who deserves it, who has made a horrible mistake with a casserole.'),
+    s('Pirate', 'The Treasure Map', 'You are a pirate captain who has just realised the map is a kids’ placemat.', 'You are the first mate, who knew all along and who has been waiting to say “told you so.”'),
+    s('Pirate', 'Mutiny Over Lunch', 'You are the captain, who has declared that lunch is cancelled for reasons of morale.', 'You are the cook, who is starting a mutiny with a wooden spoon and a very calm voice.'),
+    s('Horror-Comedy', 'The Haunted Flat', 'You are a ghost who is trying to haunt a flat but the tenant keeps being very nice to you.', 'You are the tenant, who knows about the ghost, and who has decided to be a good host.'),
+    s('Horror-Comedy', 'Vampire Dinner Party', 'You are a vampire who is hosting a dinner and who has forgotten you cannot eat garlic bread.', 'You are the guest, who knows you are a vampire, and who is being extremely polite about the neck.'),
+    s('Job Interview', 'The Worst Interview', 'You are a candidate who has lied about every item on your CV and are improvising skilfully.', 'You are the interviewer, who is impressed in spite of yourself, and wants to know how you did the thing with the bears.'),
+    s('Job Interview', 'Reverse Interview', 'You are a candidate who interviews the interviewer, and who has some doubts about the company culture.', 'You are the interviewer, who is slowly losing control of the room.'),
+    s('Spy', 'The Handoff', 'You are a spy with a briefcase to hand over, and you can only speak in code that makes no sense.', 'You are the contact, who has also forgotten the code, but who is bluffing so well.'),
+    s('Spy', 'Undercover at the Book Club', 'You are an agent infiltrating a book club. You have not read the book.', 'You are the club’s fiercest member, who suspects a spy and who is asking pointed questions about chapter four.'),
+    s('Survival', 'Stranded', 'You are stranded on a desert island and are certain you can make a phone from coconuts.', 'You are the other castaway, who has gently stopped believing in the phone but loves you for trying.'),
+    s('Survival', 'The Last Two on the Lifeboat', 'You are the optimist on a lifeboat who is rating the view out of ten.', 'You are the pessimist, who is rating everything else out of ten, and the rating is low.'),
+    s('Everyday', 'The Surprise Party', 'You are trying to keep a surprise party secret and lying very badly about where you have been.', 'You are the guest of honour, who knows about the party, and who is enjoying watching you suffer.'),
+    s('Everyday', 'Assembling the Furniture', 'You are reading the instructions out loud, with total confidence, and they are in no language you know.', 'You are holding the shelf, and you are very quietly losing your mind.'),
+    s('Everyday', 'The Road Trip Argument', 'You are the driver, who is certain you know the way, and is now entering a field.', 'You are the navigator, who has opinions, a map, and a quiet, devastating patience.'),
+    s('Everyday', 'The Neighbours’ Fence', 'You are a neighbour who is very upset about two inches of hedge.', 'You are the other neighbour, who has been waiting years for this conversation and who has charts.'),
+    s('Opera', 'The Opera of Leftovers', 'You are an opera singer, singing about what is in the fridge, with huge emotion.', 'You are the audience, a single critic, who is trying not to be moved, and failing.'),
+    s('Opera', 'The Duet in the Lift', 'You are stuck in a lift and are sure it is the perfect moment for a love song.', 'You are also stuck in the lift, and are making an angry harmony.'),
+    s('Fantasy', 'The Wizard’s Wi-Fi', 'You are a wizard whose spell has turned off all the Wi-Fi in the kingdom, and you are trying to sound calm.', 'You are the king’s steward, who has been sent to explain the problem and who is out of patience.'),
+    s('Fantasy', 'The Hobbit Mortgage', 'You are a hobbit applying for a mortgage on a hole in the ground.', 'You are the banker, who is very kind and very confused about the hole.'),
+    s('Talk Show', 'The Big Reveal', 'You are the host of a talk show, about to reveal the biggest secret in the history of daytime TV. It is about toast.', 'You are the guest, who is crying, and who is not sure whether this is real or not.'),
+    s('Talk Show', 'Celebrity Plumber', 'You are a famous plumber being interviewed about your new memoir, and you are quite full of yourself.', 'You are the interviewer, a huge fan, who has to keep from asking about the pipes in your own house.'),
+    s('Western', 'The Duel of Politeness', 'You are a gunslinger in a duel where the only weapon is being slightly too nice.', 'You are your opponent, who is losing, and who simply cannot stop saying thank you.')
+  ];
+  C.STAGE_NOTES = [
+    'From now on, speak only in questions.', 'Switch accents: now you each speak with the other one’s favourite accent.', 'Speak in rhyme from here on.', 'Start whispering. You have a secret.', 'Speak twice as slowly, like it’s a dream.',
+    'Add a sound effect to every sentence.', 'Every sentence must begin with “Actually…”', 'Fall deeply, dramatically in love, right now.', 'Swap parts. Keep going exactly where you were.', 'You both realise you are in a musical. Sing the next line.',
+    'Speak as though the room is very, very cold.', 'Speak like Shakespeare.', 'Someone is listening at the door. Whisper, then pretend nothing is wrong.', 'Move in slow motion until you say “cut.”', 'Pretend to be extremely tired.',
+    'You each reveal that you are secretly the other character.', 'Pretend the floor is lava.', 'The phone rings. It is the director, and they hate it. Take the note.', 'Every other word must be “banana.”', 'Add a very long dramatic pause before each line.',
+    'Whisper-shout everything.', 'Your characters suddenly need to leave in a hurry, but not say why.', 'One of you must start crying with joy.', 'You are both now being filmed in slow, sweeping, wide shots.'
+  ];
+})(window);
