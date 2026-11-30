@@ -12,12 +12,12 @@
   ];
   var GAMES = [
     { id: 'spinner', room: 'hearth', title: 'The Spinner', blurb: 'Flick the wheel. Land on a question.', mod: 'CoupleSpinner' },
-    { id: 'mindmeld', room: 'hearth', title: 'Mind Meld', blurb: 'Guess each other in secret, then reveal together.' },
-    { id: 'samepage', room: 'hearth', title: 'Same Page', blurb: 'Slide at the same moment. Talk about the gap.' },
-    { id: 'pray', room: 'hearth', title: 'Pray Together', blurb: 'A short evening: thanks, a burden each, a blessing.' },
+    { id: 'mindmeld', room: 'hearth', title: 'Mind Meld', blurb: 'Guess each other in secret, then reveal together.', mod: 'CoupleMindMeld' },
+    { id: 'samepage', room: 'hearth', title: 'Same Page', blurb: 'Slide at the same moment. Talk about the gap.', mod: 'CouplePage' },
+    { id: 'pray', room: 'hearth', title: 'Pray Together', blurb: 'A short evening: thanks, a burden each, a blessing.', mod: 'CouplePray' },
     { id: 'haul', room: 'watch', title: 'Haul', blurb: 'Carry a sofa up the stairs. One end each. Pivot!' },
     { id: 'oasiswatch', room: 'watch', title: 'Oasis Watch', blurb: 'Hold the oasis against the horde, a gun each.' },
-    { id: 'heartbeat', room: 'watch', title: 'Heartbeat', blurb: 'Hold, drift together, let go on the same beat.' },
+    { id: 'heartbeat', room: 'watch', title: 'Heartbeat', blurb: 'Hold, drift together, let go on the same beat.', mod: 'CoupleHeartbeat' },
     { id: 'callitout', room: 'watch', title: 'Call It Out', blurb: 'Your screen runs their controls. Shout it.' },
     { id: 'stage', room: 'roam', title: 'Stage', blurb: 'The phone is the director. You do the acting.' },
     { id: 'tilt', room: 'roam', title: 'Tilt Together', blurb: 'Hold the phone between you and steer as one.' }
@@ -32,7 +32,7 @@
   }
 
   function evenings(s) { var e = K.evenings(s); return e ? e + (e === 1 ? ' evening' : ' evenings') + ' together' : 'A place for the two of you'; }
-  function refresh() { var s = K.stats(); if (!homeEl) return; homeEl.querySelector('.hero-t p').textContent = evenings(s) + (s.talked ? ' · ' + s.talked + ' talked through' : ''); if (oasis) oasis.refresh(s); }
+  function refresh() { var s = K.stats(); if (!homeEl) return; homeEl.querySelector('.hero-t p').textContent = evenings(s) + (s.talked ? ' · ' + s.talked + ' talked through' : '') + (s.played ? ' · ' + s.played + ' won together' : ''); if (oasis) oasis.refresh(s); }
 
   function home() {
     app.innerHTML = ''; var s = K.stats(), nm = K.names();
@@ -84,7 +84,19 @@
       d.innerHTML = 'version ' + v + '<br>selection lock: ' + (bad ? bad + ' selectable element(s)' : 'on, nothing selectable') + '<br>audio: ' + K.audioState() + '<br>questions seen: ' + (K.get('spin.seen', []).length) +
         '<br>talked through: ' + s.talked + ' · spins: ' + s.spins + ' · evenings: ' + K.evenings(s) + '<br>last error: ' + (K.get('lasterr', '') || 'none');
     }
-    diag('…'); fetch('sw.js', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) { var m = /CACHE = 'couplegames-v(\d+)'/.exec(t); diag(m ? 'v' + m[1] : 'unknown'); }).catch(function () { diag('offline'); });
+    function ver() { var r = K.version.running; return r == null ? 'unknown' : 'v' + r; }
+    diag(ver()); K.version.ready.then(function () { diag(ver()); });
+    var chk = K.btn('btn', 'Check for a new version', function () {
+      chk.textContent = 'Checking…';
+      checkNow().then(function (v) {
+        if (v == null) chk.textContent = 'Couldn’t reach the server. Try again online';
+        else if (v !== K.version.running) { chk.textContent = 'Version v' + v + ' is ready'; showUpd(); }
+        else chk.textContent = 'You have the latest (v' + v + ')';
+        setTimeout(function () { chk.textContent = 'Check for a new version'; }, 4000);
+      });
+    });
+    chk.style.cssText = 'margin-top:.9rem;width:100%'; sc.appendChild(chk);
+    var rl = K.btn('btn ghost', 'Reload the app', K.reload); rl.style.cssText = 'margin-top:.5rem;width:100%'; sc.appendChild(rl);
     var reset = K.btn('btn ghost', 'Start the oasis over', function () {
       if (reset._armed) { K.reset(); ov.remove(); home(); return; } reset._armed = true; reset.textContent = 'Tap again to erase the oasis and your names'; setTimeout(function () { reset._armed = false; reset.textContent = 'Start the oasis over'; }, 4000);
     });
@@ -104,6 +116,10 @@
     done.style.marginTop = '1.6rem'; sc.appendChild(done);
   }
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  // ---------- a new version is ready ----------
+  var updBar = K.el('div', 'updbar', '<span>A new version is ready.</span>'); updBar.appendChild(K.btn('', 'Reload', K.reload)); document.body.appendChild(updBar);
+  function showUpd() { updBar.classList.add('show'); }
+  var checkNow = K.watchUpdates(showUpd);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
   home(); if (!K.get('named', false)) names();
 })();

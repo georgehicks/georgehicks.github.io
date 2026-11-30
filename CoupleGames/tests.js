@@ -21,6 +21,28 @@
   var plain = all.filter(function (q) { return /[“”"]/.test(q) || /  /.test(q); }); t('no straight quotes or double spaces', !plain.length, plain.join(' | '));
   var yes = all.filter(function (q) { return /^(Do|Are|Is|Have|Has|Would|Can|Did|Will) you\b/.test(q); }); t('no plain yes/no openers', !yes.length, yes.join(' | '));
 
+  // ---------- Mind Meld ----------
+  var M = CoupleContent.MIND || [], mh = {}, mdup = [], mbad = [], mlong = [], mtok = [];
+  M.forEach(function (c) {
+    var k = c.q.toLowerCase(); if (mh[k]) mdup.push(c.q); mh[k] = 1;
+    if (!c.o || c.o.length !== 4 || new Set(c.o).size !== 4) mbad.push(c.q);
+    if (c.q.length > 120 || c.o.some(function (o) { return o.length > 40; })) mlong.push(c.q);
+    var left = c.q.replace(/\{(S’s|S|is|has|does|es|s|their|they)\}/g, ''); if (/[{}]/.test(left) || /\{/.test(c.o.join(''))) mtok.push(c.q);
+  });
+  t('Mind Meld: 100+ prompts (' + M.length + ')', M.length >= 100, M.length);
+  t('Mind Meld: no duplicate prompts', !mdup.length, mdup.join(' | '));
+  t('Mind Meld: every prompt has four different options', !mbad.length, mbad.join(' | '));
+  t('Mind Meld: prompts and options fit half a phone', !mlong.length, mlong.join(' | '));
+  t('Mind Meld: only known grammar tokens', !mtok.length, mtok.join(' | '));
+  var odd = M.filter(function (c) { return /you (is|has|does|wakes|reaches)\b/i.test(c.q.replace(/\{S\}/g, 'you').replace(/\{is\}/g, 'are').replace(/\{has\}/g, 'have').replace(/\{does\}/g, 'do')); });
+  t('Mind Meld: second-person grammar reads right', !odd.length, odd.map(function (c) { return c.q; }).join(' | '));
+
+  // ---------- Same Page ----------
+  var SP = CoupleContent.PAGE || [], spd = SP.filter(function (q, i) { return SP.indexOf(q) !== i; }), spl = SP.filter(function (q) { return q.length > 80 || !/^I\b|^We\b|^Our\b/.test(q); });
+  t('Same Page: 60+ statements (' + SP.length + ')', SP.length >= 60, SP.length);
+  t('Same Page: no duplicates', !spd.length, spd.join(' | '));
+  t('Same Page: first-person, short enough', !spl.length, spl.join(' | '));
+
   // ---------- the selection lock ----------
   var sc = document.getElementById('scratch'); sc.innerHTML = '<div><p>text</p><button>b</button><h2>h</h2><span>s</span><canvas></canvas><img alt=""></div><input type="text">';
   var bad = CoupleKit.audit(sc); t('every element is user-select:none (inputs excepted)', !bad.length, bad.map(function (e) { return e.tagName; }).join());

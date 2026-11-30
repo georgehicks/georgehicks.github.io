@@ -72,4 +72,8 @@ h1, h2, h3 { font-family:var(--serif); font-weight:normal; margin:0; }
 .field { display:flex; align-items:center; gap:.7rem; margin:.7rem 0; }
 .field input { flex:1; min-height:46px; border-radius:12px; border:1px solid var(--border); background:var(--surface); padding:.5rem .8rem; }
 .diag { font-family:ui-monospace, Menlo, monospace; font-size:.78rem; color:var(--ink-faint); line-height:1.6; }
+.updbar { position:fixed; left:.7rem; right:.7rem; top:calc(var(--top) + .6rem); z-index:90; display:none; align-items:center; gap:.8rem; padding:.55rem .6rem .55rem 1rem; border-radius:16px; background:rgba(31,36,64,.97); border:1px solid var(--gold); box-shadow:0 8px 30px rgba(0,0,0,.6); }
+.updbar.show { display:flex; }
+.updbar span { flex:1; font-size:.95rem; }
+.updbar button { min-height:40px; border:none; border-radius:11px; padding:0 1rem; background:linear-gradient(180deg,#f6d38e,#e8b85c); color:#241a06; font-weight:600; font-size:.95rem; }
 .toast { position:fixed; left:50%; bottom:calc(var(--bot) + 1.4rem); transform:translateX(-50%); z-index:60; background:rgba(31,36,64,.96); border:1px solid var(--border); color:var(--ink); border-radius:999px; padding:.55rem 1.1rem; font-size:.9rem; pointer-events:none; }

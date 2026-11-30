@@ -11,7 +11,7 @@
 
     function layout() {
       c.size(); W = c.W; H = c.H; hz = H * 0.56;
-      var r = seeded(7), n = 60 + Math.min((st.talked || 0) * 3, 100); stars = [];
+      var r = seeded(7), n = 60 + Math.min(((st.talked || 0) + (st.played || 0)) * 3, 100); stars = [];
       for (var i = 0; i < n; i++) stars.push({ x: r() * W, y: r() * hz * 0.92, r: 0.4 + r() * 1.1, p: r() * 6.28, gold: i >= 60 });
       var f = 5 + Math.min(Math.floor((st.spins || 0) / 3), 22); flies = [];
       for (var j = 0; j < f; j++) flies.push({ cx: W * (0.2 + r() * 0.6), cy: H * (0.68 + r() * 0.2), ax: 18 + r() * 50, ay: 8 + r() * 24, sp: 0.2 + r() * 0.4, ph: r() * 6.28 });

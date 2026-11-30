@@ -17,7 +17,8 @@
   };
   function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   K.stats = function () { var s = K.get('oasis', null) || {}; s.talked = s.talked || 0; s.spins = s.spins || 0; s.days = s.days || {}; return s; };
-  K.bump = function (what) { var s = K.stats(); s[what] = (s[what] || 0) + 1; if (what === 'talked') { var d = today(); s.days[d] = (s.days[d] || 0) + 1; } K.set('oasis', s); return s; };
+  // 'talked' = a question talked through; 'played' = a game won or finished together. Either one makes today an evening together.
+  K.bump = function (what) { var s = K.stats(); s[what] = (s[what] || 0) + 1; if (what === 'talked' || what === 'played') { var d = today(); s.days[d] = (s.days[d] || 0) + 1; } K.set('oasis', s); return s; };
   K.evenings = function (s) { return Object.keys((s || K.stats()).days).length; };
 
   // ---------- small helpers ----------
@@ -118,8 +119,110 @@
     var mode = K.get('music', 'action'), want = mode === 'always' ? (def.music || 'calm') : mode === 'action' && def.music === 'play' ? 'play' : null;
     if (want && root.CoupleMusic) { try { root.CoupleMusic.start(want); } catch (e) {} }
     inst = def.make(host, api) || {};
+    K.inst = inst;
     if (root.ResizeObserver) { var t = 0; ro = new ResizeObserver(function () { clearTimeout(t); t = setTimeout(function () { if (!closed && inst.resize) inst.resize(); }, 60); }); ro.observe(host); }
     return { close: close, api: api };
+  };
+
+  // ---------- version detection and reload ----------
+  // The one place the version lives is sw.js (CACHE = 'couplegames-vN'). The running version is read at load; later fetches of sw.js (no cache)
+  // that say something newer, or a new service worker taking over, call onNew. A Home Screen app can stay open for days, so it is also checked
+  // when the app comes back to the front and every five minutes while it is showing.
+  K.version = { running: null, latest: null };
+  K.fetchVersion = function () {
+    return fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('sw'); return r.text(); })
+      .then(function (t) { var m = /CACHE = 'couplegames-v(\d+)'/.exec(t); return m ? +m[1] : null; });
+  };
+  K.version.ready = K.fetchVersion().then(function (v) { K.version.running = v; K.version.latest = v; return v; }).catch(function () { return null; });
+  K.watchUpdates = function (onNew) {
+    var told = false;
+    function fire(v) { if (told) return; told = true; onNew(v); }
+    function check() {
+      return K.version.ready.then(function () { return K.fetchVersion(); }).then(function (v) {
+        if (v == null) return null; K.version.latest = v;
+        if (K.version.running == null) K.version.running = v; else if (v !== K.version.running) fire(v);
+        return v;
+      }).catch(function () { return null; });
+    }
+    check();
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
+    setInterval(function () { if (document.visibilityState === 'visible') check(); }, 5 * 60 * 1000);
+    if ('serviceWorker' in navigator) {
+      // A new worker taking over proves nothing by itself (a fresh reload also triggers it), so ask sw.js what the latest is and compare.
+      navigator.serviceWorker.addEventListener('controllerchange', function () { check(); });
+    }
+    return check;
+  };
+  K.reload = function () {
+    function go() { location.reload(); }
+    try {
+      navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.update().catch(function () {}); })); })
+        .then(function () { return caches.keys(); }).then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('couplegames-') === 0; }).map(function (k) { return caches.delete(k); })); }).then(go, go);
+    } catch (e) { go(); }
+  };
+
+  // ---------- shared pieces for the games ----------
+  // A card over the game: title, a line, optional stars, buttons [{ label, fn, pri }]. One look for every game (each game's own celebration is its own).
+  K.css('card',
+    '.gc-shade{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(30,26,12,.5),rgba(4,6,14,.82));animation:gcIn .6s ease-out both;animation-delay:var(--wd,0s)}' +
+    '@keyframes gcIn{from{opacity:0;transform:translateY(14px) scale(.96);visibility:hidden}1%{visibility:visible}to{opacity:1;transform:none;visibility:visible}}' +
+    '@keyframes gcStar{from{opacity:0;transform:scale(.2) rotate(-40deg)}to{opacity:1;transform:none}}' +
+    '.gc{width:min(88%,350px);display:flex;flex-direction:column;gap:.55rem;text-align:center;padding:1.25rem 1.05rem;border-radius:22px;border:1px solid var(--gc,#F2C879);background:rgba(14,18,34,.95);box-shadow:0 12px 44px rgba(0,0,0,.65)}' +
+    '.gc h3{margin:0;font-size:1.65rem;color:var(--gc,#F2C879)}.gc p{margin:0;color:var(--ink-muted);font-family:var(--serif);font-style:italic;line-height:1.45}' +
+    '.gc-stars{font-size:2rem;letter-spacing:.2em;color:#F2C879}.gc-stars b{display:inline-block;font-weight:normal;animation:gcStar .5s ease-out both}.gc-stars i{font-style:normal;opacity:.25}' +
+    '.gc button{min-height:48px;border-radius:13px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:1rem}' +
+    '.gc button.pri{border:none;background:linear-gradient(180deg,#f6d38e,#e8b85c);color:#241a06;font-weight:600}.gc button.quiet{border-color:transparent;background:none;color:var(--ink-muted);min-height:40px;font-size:.92rem}');
+  K.card = function (host, o) {
+    var old = host.querySelector('.gc-shade'); if (old) old.remove();
+    var sh = K.el('div', 'gc-shade'), c = K.el('div', 'gc'); sh.style.setProperty('--wd', (o.delay || 0) + 's'); if (o.color) c.style.setProperty('--gc', o.color);
+    c.appendChild(K.el('h3', '', o.title || ''));
+    if (o.stars != null) { var s = '', i; for (i = 0; i < 3; i++) s += i < o.stars ? '<b style="animation-delay:' + (0.25 + i * 0.22) + 's">★</b>' : '<i>★</i>'; c.appendChild(K.el('div', 'gc-stars', s)); }
+    if (o.sub) c.appendChild(K.el('p', '', o.sub));
+    (o.buttons || []).forEach(function (b) { c.appendChild(K.btn(b.pri ? 'pri' : b.quiet ? 'quiet' : '', b.label, function () { sh.remove(); if (b.fn) b.fn(); })); });
+    sh.appendChild(c); host.appendChild(sh); return sh;
+  };
+  // A picker of a few choices before a game starts: opts [{ id, title, sub }].
+  K.css('pick', '.pk{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:.7rem;padding:1.2rem 1.3rem;overflow:auto;background:var(--bg);z-index:25}' +
+    '.pk h2{text-align:center;font-size:1.7rem;color:var(--gold)}.pk>p{text-align:center;color:var(--ink-muted);font-family:var(--serif);font-style:italic;margin:0 0 .4rem}' +
+    '.pk-o{display:block;width:100%;text-align:left;padding:.85rem 1.05rem;border-radius:16px;border:1px solid var(--border);background:var(--surface);color:var(--ink)}.pk-o:active{background:var(--surface-2);border-color:var(--gold)}' +
+    '.pk-o b{display:block;font-family:var(--serif);font-weight:normal;font-size:1.15rem}.pk-o span{display:block;color:var(--ink-muted);font-size:.88rem;margin-top:.1rem}');
+  K.picker = function (host, o, cb) {
+    var p = K.el('div', 'pk'); p.appendChild(K.el('h2', '', o.title)); if (o.sub) p.appendChild(K.el('p', '', o.sub));
+    o.opts.forEach(function (x) { var b = K.btn('pk-o', '<b>' + x.title + '</b><span>' + (x.sub || '') + '</span>', function () { p.remove(); cb(x.id); }); p.appendChild(b); });
+    host.appendChild(p); return p;
+  };
+  // Two thumbs, two halves. Each pointer belongs to the seat whose half it first touched (a = left or top, b = right or bottom) until it lifts.
+  // h(seat, type, x, y, e): type is 'down' | 'move' | 'up'; x, y are in the element's own pixels. axis = 'x' (left/right, the default) or 'y' (top/bottom).
+  K.seats = function (el, h, axis) {
+    var own = {};
+    function pos(e) { var r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, r: r }; }
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', function (e) {
+      var p = pos(e), seat = (axis === 'y' ? p.y < p.r.height / 2 : p.x < p.r.width / 2) ? 'a' : 'b';
+      e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} own[e.pointerId] = seat; h(seat, 'down', p.x, p.y, e);
+    });
+    el.addEventListener('pointermove', function (e) { var s = own[e.pointerId]; if (!s) return; var p = pos(e); h(s, 'move', p.x, p.y, e); });
+    function up(e) { var s = own[e.pointerId]; if (!s) return; delete own[e.pointerId]; var p = pos(e); h(s, 'up', p.x, p.y, e); }
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    return { reset: function () { own = {}; } };
+  };
+  // soft sounds shared by games: a low thump (a heartbeat, a thud) and a pop
+  K.thump = function (v, f) {
+    if (!ac || ac.state !== 'running' || !K.soundOn()) return; var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f || 90, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.16); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35 * (v || 1), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.32);
+  };
+  K.blip = function (f, d, type, v) {
+    if (!ac || ac.state !== 'running' || !K.soundOn()) return; var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'square'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07 * (v || 1), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + (d || 0.08));
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + (d || 0.08) + 0.02);
+  };
+  // a burst of filtered noise: applause, dust, a shot
+  K.noise = function (dur, lo, hi, v) {
+    if (!ac || ac.state !== 'running' || !K.soundOn()) return; var n = Math.floor(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), i;
+    for (i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+    var s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = (lo + hi) / 2; f.Q.value = (lo + hi) / 2 / Math.max(50, hi - lo); g.gain.value = 0.3 * (v || 1);
+    s.connect(f); f.connect(g); g.connect(ac.destination); s.start();
   };
 
   root.CoupleKit = K;
