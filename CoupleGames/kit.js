@@ -8,7 +8,7 @@
   // ---------- saved things ----------
   K.get = function (k, d) { try { var v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   K.set = function (k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} };
-  K.KEYS = ['names', 'named', 'sound', 'music', 'oasis', 'spin.seen', 'spin.turn', 'spin.hint', 'lasterr'];
+  K.KEYS = ['how.connect4', 'how.memory', 'how.slap', 'how.blackjack', 'how.pong', 'how.darts', 'how.race', 'how.cannon', 'how.tanks', 'how.fight', 'how.jenga', 'names', 'named', 'sound', 'music', 'oasis', 'spin.seen', 'spin.turn', 'spin.hint', 'lasterr'];
   K.reset = function () { K.KEYS.forEach(function (k) { try { localStorage.removeItem(P + k); } catch (e) {} }); };
 
   K.names = function () {
@@ -119,6 +119,12 @@
     var mode = K.get('music', 'action'), want = mode === 'always' ? (def.music || 'calm') : mode === 'action' && def.music === 'play' ? 'play' : null;
     if (want && root.CoupleMusic) { try { root.CoupleMusic.start(want); } catch (e) {} }
     inst = def.make(host, api) || {};
+    // a first-play lesson, and a ? in the bar to see it again
+    if (def.how) {
+      var showHow = function (first) { K.card(host, { title: 'How to play', sub: def.how.join('<br><br>'), color: '#F2C879', buttons: [{ label: first ? 'Got it. Let’s play' : 'Back to the game', pri: 1, fn: function () { K.set('how.' + def.id, 1); } }] }); };
+      var hb = K.btn('', '?', function () { showHow(false); }); hb.setAttribute('aria-label', 'How to play'); hb.style.cssText = 'min-width:40px;padding:0'; bar.insertBefore(hb, mid);
+      if (!K.get('how.' + def.id, 0)) showHow(true);
+    }
     K.inst = inst;
     if (root.ResizeObserver) { var t = 0; ro = new ResizeObserver(function () { clearTimeout(t); t = setTimeout(function () { if (!closed && inst.resize) inst.resize(); }, 60); }); ro.observe(host); }
     return { close: close, api: api };
