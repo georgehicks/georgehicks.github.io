@@ -25,7 +25,7 @@
     '@keyframes bjRain{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}.bj-rain{position:absolute;top:0;pointer-events:none;z-index:40;animation:bjRain var(--d) linear forwards;font-size:var(--s)}');
 
   K.css('blackjack-art',
-    '.bj{box-sizing:border-box;padding-top:50px;box-shadow:inset 0 0 0 9px #4a2d18,inset 0 0 0 11px #1b0f08,inset 0 0 0 12px rgba(242,200,121,.5),inset 0 0 60px rgba(0,0,0,.7)}' +
+    '.bj{box-sizing:border-box;padding-bottom:var(--bot);box-shadow:inset 0 0 0 9px #4a2d18,inset 0 0 0 11px #1b0f08,inset 0 0 0 12px rgba(242,200,121,.5),inset 0 0 60px rgba(0,0,0,.7)}' +
     '.bj-h{padding:1.25rem 1rem .5rem;gap:.3rem;align-items:stretch;justify-content:center}.bj-h:before{content:"";position:absolute;left:7%;right:7%;top:5%;bottom:5%;border:1.5px solid rgba(242,200,121,.16);border-radius:50% / 22%;pointer-events:none}' +
     '.bj-hd{align-self:center;gap:.9rem;align-items:center;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:.15rem .5rem .15rem .75rem;font-size:.74rem;letter-spacing:.08em}.bj-hd b{font-size:1.1rem}.bj-hd small{font-size:.7rem;opacity:.7;font-family:var(--sans,sans-serif)}' +
     '.bj-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.45rem;background:currentColor}' +
