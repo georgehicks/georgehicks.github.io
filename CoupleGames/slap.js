@@ -30,7 +30,7 @@
       var d = def(), a = S.att, pt = hands(d);
       if (safe(S.swing.tc, S.pull)) { // missed: swap
         S.whiff = 1; K.blip(330, 0.14, 'triangle', 0.7); K.noise(0.18, 400, 1800, 0.4); burst(W / 2, pt.y - (a === 'a' ? -1 : 1) * 6 * u, 10, [255, 255, 255], 110);
-        S.att = d; S.phase = 'recover'; S.rec = 1.0; say('Missed!  ' + nm[d].name + ' slaps now', 1.2);
+        S.att = d; S.phase = 'recover'; S.rec = 0.85; say('Missed!  ' + nm[d].name + ' slaps now', 1.2);
       } else {
         S.score[a]++; S.hit = 1; S.flash = 0.35; K.thump(1, 110); K.noise(0.1, 2000, 6000, 0.9); burst(W / 2, pt.y - (a === 'a' ? -1 : 1) * 14 * u, 22, [255, 220, 120], 260); burst(W / 2, pt.y, 10, [233, 80, 80], 160);
         say('SMACK!', 0.8); status();
@@ -42,10 +42,11 @@
       S.over = true; S.phase = 'over'; K.bump('played'); api.status(nm[w].name + ' wins'); K.chime([523.25, 659.25, 783.99, 1046.5], 0.12, 'sine'); burst(W / 2, H / 2, 60, [255, 220, 120], 320); var l = w === 'a' ? 'b' : 'a';
       setTimeout(function () { K.card(host, { title: nm[w].name + ' wins!', sub: nm[w].name + ' ' + S.score[w] + ', ' + nm[l].name + ' ' + S.score[l] + '. Red hands all round.', color: 'rgb(' + COL[w] + ')', buttons: [{ label: 'Claim a favour', pri: 1, fn: function () { K.favour(host, w, nm, function () { again(l); }); } }, { label: 'Rematch', fn: function () { again(l); } }, { label: 'Home', quiet: 1, fn: api.close }] }); }, 1300);
     }
-    function again(first) { S = fresh(first); ps = []; status(); }
+    function again(first) { S = fresh(first); initHands(); ps = []; status(); }
     function step(dt) {
       tt += dt; S.t += dt; S.hit = Math.max(0, S.hit - dt * 2.2); S.flash = Math.max(0, S.flash - dt * 2.5); S.whiff = Math.max(0, S.whiff - dt * 2); S.shown = Math.max(0, S.shown - dt); if (S.msgT > 0) S.msgT -= dt;
       ps = ps.filter(function (p) { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; return p.l > 0; });
+      moveHands(dt);
       if (S.over) return;
       if (S.phase === 'banner') { S.rec -= dt; if (S.rec <= 0) ready(); }
       else if (S.phase === 'ready') { S.clk -= dt; if (S.clk <= 0) { var d = def(); S.att = d; S.phase = 'recover'; S.rec = 0.9; say('Too slow!  ' + nm[d].name + ' slaps now', 1.2); K.blip(200, 0.2, 'sawtooth', 0.6); } }
@@ -56,10 +57,19 @@
     // ----- drawing -----
     function geoDir(seat) { return seat === 'b' ? 1 : -1; } // b sits at the bottom
     function hands(d) { var dir = geoDir(d), mid = H * 0.5; return { y: mid + dir * H * 0.12, x: W / 2, dir: dir }; }
-    function attY() { var d = def(), dir = geoDir(d), hy = hands(d).y, rest = H * 0.5 - dir * H * 0.2, contactY = hy - dir * 26 * u, bob = Math.sin(tt * 3) * 4 * u;
-      if (S.phase === 'swing' && S.swing) { var p = Math.min(1, (S.t - S.swing.t0) / SLAP_T); return rest + (contactY - rest) * p * p; }
-      if (S.phase === 'recover') { var q = Math.max(0, Math.min(1, S.rec / 0.9)); return rest + (contactY - rest) * q; }
-      return rest + bob; }
+    // Each seat's hand has its own position that glides to where its role needs it, so a hit, a dodge or a swap never teleports a hand.
+    function geoRest(att) { var d = att === 'a' ? 'b' : 'a', dir = geoDir(d), hy = hands(d).y; return { d: d, dir: dir, rest: H * 0.5 - dir * H * 0.2, hand: hy, contact: hy - dir * 26 * u }; }
+    function initHands() { S.hy = {}; var g = geoRest(S.att); ['a', 'b'].forEach(function (q) { S.hy[q] = { y: S.att === q ? g.rest : g.hand, x: 0, rt: 0, v: 0 }; }); }
+    function moveHands(dt) {
+      if (!S.hy) return; var g = geoRest(S.att), bob = Math.sin(tt * 3) * 4 * u;
+      ['a', 'b'].forEach(function (q) {
+        var h = S.hy[q], isAtt = S.att === q, ty;
+        if (isAtt && S.phase === 'swing' && S.swing) { var p = Math.min(1, (S.t - S.swing.t0) / SLAP_T); h.y = g.rest + (g.contact - g.rest) * p * p; h.v = 0; h.x = 0; h.rt = 0; return; }
+        ty = isAtt ? g.rest + (S.phase === 'ready' || S.phase === 'banner' ? bob : 0) : g.hand; var dist = ty - h.y, K2 = isAtt && S.phase === 'recover' ? 150 : 240, C2 = 2 * Math.sqrt(K2); h.v += (dist * K2 - h.v * C2) * dt; h.v = Math.max(-1400 * u, Math.min(1400 * u, h.v)); h.y += h.v * dt;
+        var bulge = (q === 'a' ? -1 : 1) * Math.min(34 * u, Math.abs(dist) * 0.22); h.x += (bulge - h.x) * (1 - Math.exp(-16 * dt));
+        var rtT = !isAtt && S.pull >= 0 ? ret(S.t - S.pull) : 0; h.rt += (rtT - h.rt) * (1 - Math.exp(-40 * dt));
+      });
+    }
     function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
     function hand(x, y, seat, sc, tint, tilt) {
       var sk = SKIN[seat], r = Math.round(sk[0] + (225 - sk[0]) * tint), g = Math.round(sk[1] + (70 - sk[1]) * tint), b = Math.round(sk[2] + (70 - sk[2]) * tint), fill = 'rgb(' + r + ',' + g + ',' + b + ')', edge = 'rgba(110,60,30,.55)';
@@ -75,10 +85,10 @@
       var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2a1d2e'); bg.addColorStop(0.5, '#3b2a38'); bg.addColorStop(1, '#2a1d2e'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
       for (var x = 0; x < W; x += 30 * u) { ctx.fillStyle = ((x / (30 * u)) | 0) % 2 ? 'rgba(255,200,150,.035)' : 'rgba(0,0,0,.08)'; ctx.fillRect(x, 0, 30 * u, H); }
       var lg = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, H * 0.7); lg.addColorStop(0, 'rgba(255,214,150,.22)'); lg.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
-      var d = def(), a = S.att, hp = hands(d), sc = 1.3 * u, e = S.t - S.pull, rt = S.pull >= 0 ? ret(e) : 0, shake = S.hit * Math.sin(tt * 60) * 4 * u, off = hp.dir * rt * 78 * u, hs = sc * (1 - 0.14 * rt), tint = S.hit * 0.85;
-      arm(W / 2 + shake, hp.y + off, d, hs); hand(W / 2 + shake, hp.y + off, d, hs, tint, 0);
-      var ay = attY(); arm(W / 2, ay, a, sc); hand(W / 2, ay, a, sc * (S.phase === 'swing' ? 1.12 : 1), 0, S.phase === 'swing' ? 0 : Math.sin(tt * 3) * 0.05);
-      if (S.phase === 'swing') { var dirA = geoDir(d), p = Math.min(1, (S.t - S.swing.t0) / SLAP_T); ctx.strokeStyle = 'rgba(255,255,255,' + 0.4 * p + ')'; ctx.lineWidth = 3 * u; for (var k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(W / 2 + k * 18 * u, ay - dirA * 40 * u); ctx.lineTo(W / 2 + k * 18 * u, ay - dirA * (70 + 40 * p) * u); ctx.stroke(); } }
+      var d = def(), a = S.att, sc = 1.3 * u, shake = S.hit * Math.sin(tt * 60) * 4 * u, tint = S.hit * 0.85;
+      [d, a].forEach(function (q) { var h = S.hy[q], isAtt = q === a, off = geoDir(q) * h.rt * 78 * u, hs = sc * (1 - 0.14 * h.rt) * (isAtt && S.phase === 'swing' ? 1.12 : 1), x = W / 2 + h.x + (isAtt ? 0 : shake);
+        arm(x, h.y + off, q, hs); hand(x, h.y + off, q, hs, isAtt ? 0 : tint, isAtt && S.phase !== 'swing' ? Math.sin(tt * 3) * 0.05 : 0); });
+      if (S.phase === 'swing') { var dirA = geoDir(d), p = Math.min(1, (S.t - S.swing.t0) / SLAP_T), ay = S.hy[a].y; ctx.strokeStyle = 'rgba(255,255,255,' + 0.4 * p + ')'; ctx.lineWidth = 3 * u; for (var k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(W / 2 + k * 18 * u, ay - dirA * 40 * u); ctx.lineTo(W / 2 + k * 18 * u, ay - dirA * (70 + 40 * p) * u); ctx.stroke(); } }
       ps.forEach(function (q) { ctx.fillStyle = 'rgba(' + q.c + ',' + Math.max(0, q.l / q.m) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, TAU); ctx.fill(); });
       if (S.flash > 0) { ctx.fillStyle = 'rgba(255,240,200,' + S.flash * 0.5 + ')'; ctx.fillRect(0, 0, W, H); }
       // the two sides: name, points, and what a tap does for you now
@@ -92,7 +102,7 @@
     }
     function down(e) { e.preventDefault(); if (!S) return; var r = c.cv.getBoundingClientRect(), y = e.clientY - r.top, seat = y < r.height / 2 ? 'a' : 'b'; if (seat === S.att) slap(); else pullAway(); }
     c.cv.style.touchAction = 'none'; c.cv.addEventListener('pointerdown', down);
-    lay(); S = fresh(Math.random() < 0.5 ? 'a' : 'b'); status(); stop = K.loop(function (dt) { step(dt); draw(); });
+    lay(); S = fresh(Math.random() < 0.5 ? 'a' : 'b'); initHands(); status(); stop = K.loop(function (dt) { step(dt); draw(); });
     return { stop: function () { if (stop) stop(); }, resize: function () { lay(); }, peek: function () { return { S: function () { return S; }, step: step, slap: slap, pull: pullAway, again: again, def: def, safe: safe, ready: ready }; } };
   }
 
