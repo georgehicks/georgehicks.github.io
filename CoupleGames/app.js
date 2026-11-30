@@ -27,7 +27,7 @@
     { id: 'slap', m: 2, room: 'duel', title: 'Hand Slap', blurb: 'Quick draw and snap. Fastest hand wins.', mod: 'CoupleSlap' },
     { id: 'blackjack', m: 3, room: 'duel', title: 'Blackjack', blurb: 'Two of you against the dealer, chips only.', mod: 'CoupleBlackjack' },
     { id: 'pong', m: 2, room: 'duel', title: 'Ping Pong', blurb: 'A thumb each. First to seven.', mod: 'CouplePong' },
-    { id: 'darts', m: 4, room: 'duel', title: 'Darts', blurb: 'Two-oh-one down to exactly zero.', mod: 'CoupleDarts' },
+    { id: 'darts', m: 4, room: 'duel', title: 'Darts', blurb: 'Count down to zero, or around the clock.', mod: 'CoupleDarts' },
     { id: 'race', m: 1, room: 'duel', title: 'Car Race', blurb: 'Two lanes, one finish line, oil slicks.', mod: 'CoupleRace' },
     { id: 'cannon', m: 4, room: 'duel', title: 'Cannon Duel', blurb: 'Different shells, shifting wind, wrecked ground.', mod: 'CoupleCannon' },
     { id: 'tanks', m: 3, room: 'duel', title: 'Tanks', blurb: 'Ricochets, walls and a duel in the maze.', mod: 'CoupleTanks' },
