@@ -1,6 +1,6 @@
-/* Couple Games — Hand Slap (Duel room), the real game. One of you is the slapper, the other holds their hands out and tries not to get slapped. The only control is a tap on your own half of the screen.
-   Slapper: tap to slap. The hand takes a moment to land and cannot be called back. Defender: tap to pull your hands away. They are safe for a third of a second, then come back, and you are tired for a little longer before you can pull again.
-   So the whole game is nerve: pull too early and a patient slapper waits for your hands to come back; wait too long and you get smacked. Hit and the slapper scores and slaps again. Miss, and you swap places. First to five. A slapper who dithers for four seconds swaps too. */
+/* Couple Games — Hand Slap (Duel room), the real game. One of you is the slapper, the other holds out a hand, palm down, and tries not to get slapped. The only control is a tap on your own half of the screen.
+   Slapper: tap to slap. The hand takes a moment to land and cannot be called back. Defender: tap to pull your hand away. They are safe for a third of a second, then come back, and you are tired for a little longer before you can pull again.
+   So the whole game is nerve: pull too early and a patient slapper waits for your hand to come back; wait too long and you get smacked. Hit and the slapper scores and slaps again. Miss, and you swap places. First to five. A slapper who dithers for four seconds swaps too. */
 (function (root) {
   'use strict';
   var K = root.CoupleKit, TAU = Math.PI * 2, TARGET = 5, SLAP_T = 0.17, SAFE0 = 0.04, SAFE1 = 0.34, LOCK = 0.65, CLOCK = 4;
@@ -67,7 +67,8 @@
       [[-18, 22], [-6, 29], [6, 27], [18, 20]].forEach(function (f) { rrect(f[0] - 5.2, -4 - f[1], 10.4, f[1] + 10, 5.2); ctx.fill(); ctx.stroke(); });
       ctx.save(); ctx.translate(-24, 20); ctx.rotate(-0.95); rrect(-5.5, -22, 11, 28, 5.5); ctx.fill(); ctx.stroke(); ctx.restore();
       rrect(-23, -6, 46, 48, 14); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = 'rgba(130,70,40,.35)'; ctx.beginPath(); ctx.moveTo(-12, 12); ctx.quadraticCurveTo(0, 20, 12, 10); ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = 'rgba(130,70,40,.3)'; ctx.lineWidth = 1.2; [-18, -6, 6, 18].forEach(function (fx) { ctx.beginPath(); ctx.arc(fx, -2, 4.2, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.beginPath(); ctx.moveTo(fx * 0.8, 4); ctx.lineTo(fx * 0.6, 28); ctx.stroke(); });
+      ctx.fillStyle = 'rgba(255,240,230,.55)'; [[-18, 22], [-6, 29], [6, 27], [18, 20]].forEach(function (f) { ctx.beginPath(); ctx.ellipse(f[0], -4 - f[1] + 5.5, 3.6, 4.6, 0, 0, TAU); ctx.fill(); }); ctx.restore();
     }
     function arm(x, y, seat, sc) { var dir = seat === 'a' ? -1 : 1, base = y + dir * 38 * sc, w = 36 * u, g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0), col = COL[seat]; g.addColorStop(0, 'rgb(' + col.map(function (v) { return Math.round(v * 0.55); }) + ')'); g.addColorStop(0.5, 'rgb(' + col + ')'); g.addColorStop(1, 'rgb(' + col.map(function (v) { return Math.round(v * 0.55); }) + ')'); ctx.fillStyle = g; var y2 = dir > 0 ? H + 20 : -20; ctx.fillRect(x - w / 2, Math.min(base, y2), w, Math.abs(y2 - base)); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - w / 2, base - (dir > 0 ? 0 : 5 * u), w, 5 * u); }
     function draw() {
@@ -75,8 +76,7 @@
       for (var x = 0; x < W; x += 30 * u) { ctx.fillStyle = ((x / (30 * u)) | 0) % 2 ? 'rgba(255,200,150,.035)' : 'rgba(0,0,0,.08)'; ctx.fillRect(x, 0, 30 * u, H); }
       var lg = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, H * 0.7); lg.addColorStop(0, 'rgba(255,214,150,.22)'); lg.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
       var d = def(), a = S.att, hp = hands(d), sc = 1.3 * u, e = S.t - S.pull, rt = S.pull >= 0 ? ret(e) : 0, shake = S.hit * Math.sin(tt * 60) * 4 * u, off = hp.dir * rt * 78 * u, hs = sc * (1 - 0.14 * rt), tint = S.hit * 0.85;
-      [-1, 1].forEach(function (sd) { arm(W / 2 + sd * 30 * u + shake, hp.y + off, d, hs); });
-      [-1, 1].forEach(function (sd) { hand(W / 2 + sd * 30 * u + shake, hp.y + off, d, hs, tint, 0.18 * sd * (d === 'a' ? -1 : 1)); });
+      arm(W / 2 + shake, hp.y + off, d, hs); hand(W / 2 + shake, hp.y + off, d, hs, tint, 0);
       var ay = attY(); arm(W / 2, ay, a, sc); hand(W / 2, ay, a, sc * (S.phase === 'swing' ? 1.12 : 1), 0, S.phase === 'swing' ? 0 : Math.sin(tt * 3) * 0.05);
       if (S.phase === 'swing') { var dirA = geoDir(d), p = Math.min(1, (S.t - S.swing.t0) / SLAP_T); ctx.strokeStyle = 'rgba(255,255,255,' + 0.4 * p + ')'; ctx.lineWidth = 3 * u; for (var k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(W / 2 + k * 18 * u, ay - dirA * 40 * u); ctx.lineTo(W / 2 + k * 18 * u, ay - dirA * (70 + 40 * p) * u); ctx.stroke(); } }
       ps.forEach(function (q) { ctx.fillStyle = 'rgba(' + q.c + ',' + Math.max(0, q.l / q.m) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, TAU); ctx.fill(); });
@@ -96,6 +96,6 @@
     return { stop: function () { if (stop) stop(); }, resize: function () { lay(); }, peek: function () { return { S: function () { return S; }, step: step, slap: slap, pull: pullAway, again: again, def: def, safe: safe, ready: ready }; } };
   }
 
-  root.CoupleSlap = { id: 'slap', title: 'Hand Slap', blurb: 'Slap the hands. Miss, and you swap.', music: null, make: make,
-    how: ['One of you slaps, the other holds out their hands and tries to pull them away. <b>The only control is a tap on your half of the screen.</b>', '<b>Slapper:</b> tap to slap. It lands a moment later and cannot be called back. <b>Defender:</b> tap to pull your hands away. You are safe for a moment, then you are tired for a little while, so do not pull too early.', 'A hit scores and the slapper slaps again. <b>A miss swaps you.</b> First to five. Dither for four seconds and you swap too.'] };
+  root.CoupleSlap = { id: 'slap', title: 'Hand Slap', blurb: 'Slap the hand. Miss, and you swap.', music: null, make: make,
+    how: ['One of you slaps, the other holds out a hand and tries to pull it away. <b>The only control is a tap on your half of the screen.</b>', '<b>Slapper:</b> tap to slap. It lands a moment later and cannot be called back. <b>Defender:</b> tap to pull your hand away. You are safe for a moment, then you are tired for a little while, so do not pull too early.', 'A hit scores and the slapper slaps again. <b>A miss swaps you.</b> First to five. Dither for four seconds and you swap too.'] };
 })(window);
