@@ -24,7 +24,7 @@ Every game feeds it, so the games are *chapters of one world* rather than a menu
   (Palette is Bloom Scroll's: bg #0E1120, surface #171B2E, ink #EDE8DC, gold #F2C879, rose #E9788A, sky #8FD3FF, sage #9BE8B5; serif headings, system sans body.)
 
 ## House rules (carried over from Bloom Scroll and your feedback)
-1. **Always shared fate.** There is no versus score. Even the guessing games score *the pair* ("you read each other 7 of 10") and the interesting
+1. **Shared fate, except in the Duel room.** (Added 2026-11-29 when George asked for competitive games: Connect Four, Memory, Hand Slap, Blackjack, Ping Pong, Darts, Car Race, Cannon Duel, Tanks, Street Fight, Block Tower.) Duel games are properly competitive but stay friendly: no scores kept between sessions, no sting when you lose, both of you count as having played, and the winner may Claim a Favour (a loving or silly forfeit from `K.FAVOURS`). Everywhere else: There is no versus score. Even the guessing games score *the pair* ("you read each other 7 of 10") and the interesting
    part is the gap, not who won. Nobody loses alone.
 2. **Tap-first, no keyboard** anywhere in play. Questions are answered by picking or by saying it out loud to each other. Typing is only
    ever an optional "add your own" at the end of a deck.

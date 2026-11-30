@@ -182,6 +182,16 @@
     sh.appendChild(c); host.appendChild(sh); return sh;
   };
   // A picker of a few choices before a game starts: opts [{ id, title, sub }].
+  // Versus games (the Duel room) stay friendly: nothing is kept between sessions, the loser never sees a sting, and the winner may claim a favour.
+  K.FAVOURS = ['gives {W} a two-minute shoulder rub', 'makes {W}’s next hot drink', 'says three things they admire about {W}, out loud, looking at them', 'lets {W} pick the music for the next hour', 'does the dishes tonight', 'plays {W}’s favourite song and dances to it, with commitment',
+    'tells {W} something they have never said', 'writes {W} a two-line poem, right now', 'gives {W} a slow, proper hug, ten full seconds', 'takes {W}’s next boring chore', 'lets {W} choose dinner', 'gives {W} the best bite on their plate', 'does their best impression of {W} for a whole minute',
+    'gives {W} a five-minute foot rub', 'calls {W} their favourite nickname all evening', 'plans the next date night', 'brings {W} breakfast in bed tomorrow', 'carries {W} to the next room (or tries to)', 'lets {W} have the good blanket tonight', 'gives {W} a compliment about something nobody else would notice',
+    'sings {W} one verse of any song, badly, on purpose', 'lets {W} choose the film tonight', 'writes {W} a note to find tomorrow', 'does a full minute of silly dancing for {W}', 'lets {W} win the next argument about something small'];
+  K.favour = function (host, win, names, again) {
+    var w = names[win], l = names[win === 'a' ? 'b' : 'a'], f = K.FAVOURS[K.ri(0, K.FAVOURS.length - 1)].replace(/\{W\}/g, w.name);
+    return K.card(host, { title: l.name + ' owes…', sub: l.name + ' ' + f + '.', color: win === 'a' ? '#E9788A' : '#8FD3FF', buttons: [{ label: 'Done', pri: 1, fn: again }, { label: 'Pick another', fn: function () { K.favour(host, win, names, again); } }] });
+  };
+
   K.css('pick', '.pk{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:.7rem;padding:1.2rem 1.3rem;overflow:auto;background:var(--bg);z-index:25}' +
     '.pk h2{text-align:center;font-size:1.7rem;color:var(--gold)}.pk>p{text-align:center;color:var(--ink-muted);font-family:var(--serif);font-style:italic;margin:0 0 .4rem}' +
     '.pk-o{display:block;width:100%;text-align:left;padding:.85rem 1.05rem;border-radius:16px;border:1px solid var(--border);background:var(--surface);color:var(--ink)}.pk-o:active{background:var(--surface-2);border-color:var(--gold)}' +

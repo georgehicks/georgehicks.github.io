@@ -8,7 +8,8 @@
   var ROOMS = [
     { id: 'hearth', title: 'Hearth', sub: 'Get to know each other' },
     { id: 'watch', title: 'Watch', sub: 'Win or lose together' },
-    { id: 'roam', title: 'Roam', sub: 'Eyes up, phone down' }
+    { id: 'roam', title: 'Roam', sub: 'Eyes up, phone down' },
+    { id: 'duel', title: 'Duel', sub: 'A friendly rivalry. Winner claims a favour' }
   ];
   var GAMES = [
     { id: 'spinner', room: 'hearth', title: 'The Spinner', blurb: 'Flick the wheel. Land on a question.', mod: 'CoupleSpinner' },
@@ -20,7 +21,18 @@
     { id: 'heartbeat', room: 'watch', title: 'Heartbeat', blurb: 'Hold, drift together, let go on the same beat.', mod: 'CoupleHeartbeat' },
     { id: 'callitout', room: 'watch', title: 'Call It Out', blurb: 'Your screen runs their controls. Shout it.', mod: 'CoupleCall' },
     { id: 'stage', room: 'roam', title: 'Stage', blurb: 'The phone is the director. You do the acting.', mod: 'CoupleStage' },
-    { id: 'tilt', room: 'roam', title: 'Tilt Together', blurb: 'Hold the phone between you and steer as one.', mod: 'CoupleTilt' }
+    { id: 'tilt', room: 'roam', title: 'Tilt Together', blurb: 'Hold the phone between you and steer as one.', mod: 'CoupleTilt' },
+    { id: 'connect4', room: 'duel', title: 'Connect Four', blurb: 'Drop discs. Four in a row wins.', mod: 'CoupleConnect' },
+    { id: 'memory', room: 'duel', title: 'Memory Cards', blurb: 'Flip pairs, or beat the clock together.', mod: 'CoupleMemory' },
+    { id: 'slap', room: 'duel', title: 'Hand Slap', blurb: 'Quick draw and snap. Fastest hand wins.', mod: 'CoupleSlap' },
+    { id: 'blackjack', room: 'duel', title: 'Blackjack', blurb: 'Two of you against the dealer, chips only.', mod: 'CoupleBlackjack' },
+    { id: 'pong', room: 'duel', title: 'Ping Pong', blurb: 'A thumb each. First to seven.' },
+    { id: 'darts', room: 'duel', title: 'Darts', blurb: 'Three-oh-one down to exactly zero.' },
+    { id: 'race', room: 'duel', title: 'Car Race', blurb: 'Two lanes, one finish line, oil slicks.' },
+    { id: 'cannon', room: 'duel', title: 'Cannon Duel', blurb: 'Different shells, shifting wind, wrecked ground.' },
+    { id: 'tanks', room: 'duel', title: 'Tanks', blurb: 'Ricochets, walls and a duel in the maze.' },
+    { id: 'fight', room: 'duel', title: 'Street Fight', blurb: 'Punch, kick, block, fireball.' },
+    { id: 'jenga', room: 'duel', title: 'Block Tower', blurb: 'Pull a block. Do not be the one it falls on.' }
   ];
   var app = document.getElementById('app'), oasis = null, homeEl = null, last = K.get('lastgame', '');
 
