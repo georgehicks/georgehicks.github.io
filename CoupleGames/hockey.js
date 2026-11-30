@@ -7,7 +7,7 @@
 
   function make(host, api) {
     var nm = api.names, c = null, ctx = null, W = 0, H = 0, u = 1, L = 0, R = 0, T = 0, B = 0, MID = 0, GW = 0, PR = 14, MR = 28, S = null, stop = null, mode = 'classic', ps = [], tt = 0, tex = null, ids = { a: null, b: null };
-    function lay() { c.size(); W = c.W; H = c.H; u = W / 393; L = 12 * u; R = W - 12 * u; T = 66; B = H - 16; MID = (T + B) / 2; GW = (R - L) * 0.38; PR = 14 * u; MR = 28 * u; tex = null; }
+    function lay() { c.size(); W = c.W; H = c.H; u = W / 393; L = 12 * u; R = W - 12 * u; T = 66; B = H - 16; MID = (T + B) / 2; GW = (R - L) * 0.38; PR = 19 * u; MR = 30 * u; tex = null; }
     function puck(y) { return { x: W / 2, y: y === undefined ? MID : y, vx: 0, vy: 0, hot: 0, trail: [] }; }
     function fresh() { var m = function (s) { var y = s === 'a' ? T + (MID - T) * 0.42 : B - (B - MID) * 0.42; return { x: W / 2, y: y, tx: W / 2, ty: y, vx: 0, vy: 0 }; };
       return { score: { a: 0, b: 0 }, pucks: mode === 'two' ? [puck(MID - 40 * u), puck(MID + 40 * u)] : [puck()], m: { a: m('a'), b: m('b') }, freeze: 1.0, over: false, msg: '', msgT: 0, flash: 0, flashSeat: null, t: 0 }; }
@@ -30,15 +30,15 @@
     function sub(h) {
       ['a', 'b'].forEach(function (s) { var m = S.m[s], dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy), mv = Math.min(d, 2800 * u * h); if (d > 0.01) { m.x += dx / d * mv; m.y += dy / d * mv; } m.vx = d > 0.01 ? dx / d * mv / h : 0; m.vy = d > 0.01 ? dy / d * mv / h : 0; });
       S.pucks.forEach(function (p, idx) {
-        if (S.freeze > 0) return; p.x += p.vx * h; p.y += p.vy * h; var damp = 1 - 0.22 * h; p.vx *= damp; p.vy *= damp;
+        if (S.freeze > 0) return; p.x += p.vx * h; p.y += p.vy * h; var damp = 1 - 0.3 * h; p.vx *= damp; p.vy *= damp;
         if (p.x < L + PR) { p.x = L + PR; p.vx = Math.abs(p.vx) * 0.95; wall(p); } if (p.x > R - PR) { p.x = R - PR; p.vx = -Math.abs(p.vx) * 0.95; wall(p); }
         var gl = W / 2 - GW / 2, gr = W / 2 + GW / 2;
         [[T, 1], [B, -1]].forEach(function (e) { var edge = e[0], dir = e[1], top = dir > 0, inGap = p.x > gl + PR * 0.2 && p.x < gr - PR * 0.2;
           if (top ? p.y < edge + PR : p.y > edge - PR) { if (!inGap) { p.y = edge + dir * PR; p.vy = dir * Math.abs(p.vy) * 0.95; wall(p); } else if (top ? p.y < edge - PR : p.y > edge + PR) { goal(p, top ? 'b' : 'a'); } }
           [gl, gr].forEach(function (px) { var dx = p.x - px, dy = p.y - edge, d = Math.hypot(dx, dy); if (d < PR && d > 0.001) { var nx = dx / d, ny = dy / d, vn = p.vx * nx + p.vy * ny; p.x = px + nx * PR; p.y = edge + ny * PR; if (vn < 0) { p.vx -= 1.9 * vn * nx; p.vy -= 1.9 * vn * ny; K.thump(0.25, 260); sparks(p.x, p.y, 4, [255, 255, 255], 120); } } }); });
         ['a', 'b'].forEach(function (s) { var m = S.m[s], dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy), rr = MR + PR; if (d < rr && d > 0.001) { var nx = dx / d, ny = dy / d, rvx = p.vx - m.vx, rvy = p.vy - m.vy, vn = rvx * nx + rvy * ny; p.x = m.x + nx * rr; p.y = m.y + ny * rr;
-            if (vn < 0) { p.vx -= 1.9 * vn * nx; p.vy -= 1.9 * vn * ny; var sp = Math.hypot(p.vx, p.vy); if (sp < 260 * u) { p.vx = nx * 260 * u; p.vy = ny * 260 * u; sp = 260 * u; } var cap = 1500 * u; if (sp > cap) { p.vx *= cap / sp; p.vy *= cap / sp; sp = cap; } p.hot = Math.min(1, sp / (1100 * u)); var st = Math.min(1, -vn / (900 * u)); K.thump(0.25 + st * 0.7, 190 - st * 50); sparks(p.x - nx * PR, p.y - ny * PR, 4 + Math.round(st * 10), COL[s], 140 + st * 220); } } });
-        var sp2 = Math.hypot(p.vx, p.vy), cap2 = 1500 * u; if (sp2 > cap2) { p.vx *= cap2 / sp2; p.vy *= cap2 / sp2; }
+            if (vn < 0) { p.vx -= 1.9 * vn * nx; p.vy -= 1.9 * vn * ny; var sp = Math.hypot(p.vx, p.vy); if (sp < 260 * u) { p.vx = nx * 260 * u; p.vy = ny * 260 * u; sp = 260 * u; } var cap = 1000 * u; if (sp > cap) { p.vx *= cap / sp; p.vy *= cap / sp; sp = cap; } p.hot = Math.min(1, sp / (760 * u)); var st = Math.min(1, -vn / (650 * u)); K.thump(0.25 + st * 0.7, 190 - st * 50); sparks(p.x - nx * PR, p.y - ny * PR, 4 + Math.round(st * 10), COL[s], 140 + st * 220); } } });
+        var sp2 = Math.hypot(p.vx, p.vy), cap2 = 1000 * u; if (sp2 > cap2) { p.vx *= cap2 / sp2; p.vy *= cap2 / sp2; }
       });
     }
     function wall(p) { var sp = Math.hypot(p.vx, p.vy); if (sp > 160 * u) { K.tick(1 + Math.min(1, sp / (900 * u))); sparks(p.x, p.y, 3, [220, 235, 255], 90); } }
