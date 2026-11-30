@@ -6,7 +6,7 @@
   var K = root.CoupleKit, HANDS = 5, START = 200, SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   function total(cards) { var t = 0, aces = 0; cards.forEach(function (c) { var r = c.r; if (r === 'A') { aces++; t += 11; } else if (r === 'J' || r === 'Q' || r === 'K') t += 10; else t += +r; }); while (t > 21 && aces) { t -= 10; aces--; } return t; }
   function isBJ(cards) { return cards.length === 2 && total(cards) === 21; }
-  function cardHTML(c, hidden) { if (hidden) { c.h2 = 1; return '<div class="bj-c bk' + (c.hs ? '' : ' new') + '"></div>'; } c.h2 = 0; var red = c.s === '♥' || c.s === '♦', fx = c.shown ? '' : c.hs ? ' flip' : ' new'; return '<div class="bj-c' + (red ? ' rd' : '') + fx + '"><i>' + c.r + c.s + '</i><b>' + c.r + '</b><span>' + c.s + '</span><i class="z">' + c.r + c.s + '</i></div>'; }
+  function cardHTML(c, hidden) { if (hidden) { c.h2 = 1; return '<div class="bj-c bk' + (c.hs ? '' : ' new') + '"></div>'; } c.h2 = 0; var red = c.s === '♥' || c.s === '♦', fx = c.shown ? '' : c.hs ? ' flip' : ' new', kind = (c.r === 'J' || c.r === 'Q' || c.r === 'K') ? ' fc' : c.r === 'A' ? ' ac' : ''; return '<div class="bj-c' + (red ? ' rd' : '') + kind + fx + '"><i>' + c.r + c.s + '</i><b>' + c.r + '</b><span>' + c.s + '</span><i class="z">' + c.r + c.s + '</i></div>'; }
   function stackHTML(b) { var out = [], cs = [[50, '#2f4f9f'], [25, '#2e8b57'], [10, '#c0392b']]; cs.forEach(function (q) { while (b >= q[0] && out.length < 14) { out.push('<i style="--cc:' + q[1] + '"></i>'); b -= q[0]; } }); return '<div class="bj-stk">' + out.join('') + '</div>'; }
 
   K.css('blackjack',
@@ -23,6 +23,21 @@
     '.bj-ac{display:flex;gap:.35rem}.bj-ac button{min-width:0;padding:0 .35rem!important;font-size:.9rem!important}.bj-ac button.pri{border:none;background:linear-gradient(180deg,#f6d38e,#e8b85c);color:#241a06;font-weight:600}' +
     '.bj-res{font-family:var(--serif);font-size:1.35rem;text-align:center}.bj-res.w{color:#9BE8B5}.bj-res.l{color:#f4a0ae}.bj-res.p{color:var(--gold)}.bj-bet{font-size:.95rem;color:var(--ink-muted)}' +
     '@keyframes bjRain{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}.bj-rain{position:absolute;top:0;pointer-events:none;z-index:40;animation:bjRain var(--d) linear forwards;font-size:var(--s)}');
+
+  K.css('blackjack-art',
+    '.bj{box-sizing:border-box;padding-top:50px;box-shadow:inset 0 0 0 9px #4a2d18,inset 0 0 0 11px #1b0f08,inset 0 0 0 12px rgba(242,200,121,.5),inset 0 0 60px rgba(0,0,0,.7)}' +
+    '.bj-h{padding:1.25rem 1rem .5rem;gap:.3rem;align-items:stretch;justify-content:center}.bj-h:before{content:"";position:absolute;left:7%;right:7%;top:5%;bottom:5%;border:1.5px solid rgba(242,200,121,.16);border-radius:50% / 22%;pointer-events:none}' +
+    '.bj-hd{align-self:center;gap:.9rem;align-items:center;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:.15rem .5rem .15rem .75rem;font-size:.74rem;letter-spacing:.08em}.bj-hd b{font-size:1.1rem}.bj-hd small{font-size:.7rem;opacity:.7;font-family:var(--sans,sans-serif)}' +
+    '.bj-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.45rem;background:currentColor}' +
+    '.bj-blk{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.2rem .2rem;border-radius:18px;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.22),transparent 72%)}' +
+    '.bj-l{width:auto;margin:0;text-align:center;font-size:.68rem;letter-spacing:.14em;color:rgba(242,200,121,.85)}.bj-l b{color:#fff;font-size:.95rem;letter-spacing:0}' +
+    '.bj-row{justify-content:center;flex-wrap:nowrap;min-height:76px;gap:0;position:relative;width:100%}' +
+    '.bj-c{width:50px;height:72px;border-radius:9px;flex:none;box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.12)}.bj-row .bj-c+.bj-c{margin-left:-14px}.bj-row .bj-c:nth-child(2){transform:rotate(2.5deg) translateY(1px)}.bj-row .bj-c:nth-child(3){transform:rotate(-2deg)}.bj-row .bj-c:nth-child(4){transform:rotate(3deg) translateY(2px)}' +
+    '.bj-c b{font-size:1.05rem;margin-top:0;order:1}.bj-c span{font-size:1.5rem;order:2;margin-top:.1rem}.bj-c i{font-size:.66rem;top:4px;left:5px;font-weight:700;line-height:1}.bj-c i.z{bottom:4px;right:5px}' +
+    '.bj-c.ac span{font-size:2.1rem}.bj-c.fc{background:linear-gradient(160deg,#fffaee,#efe0bd)}.bj-c.fc:after{content:"";position:absolute;inset:9px 8px;border:1.5px solid currentColor;opacity:.3;border-radius:5px}' +
+    '.bj-c.bk{background:radial-gradient(circle at 50% 50%,rgba(242,200,121,.35) 0 14%,transparent 15%),repeating-linear-gradient(45deg,#2c3678 0 5px,#252d68 5px 10px)}.bj-c.bk:after{content:"";position:absolute;inset:6px;border:1.5px solid rgba(242,200,121,.55);border-radius:5px}' +
+    '.bj-t{font-family:var(--serif);color:#fff;font-size:.95rem;background:rgba(0,0,0,.45);border:1.5px solid var(--gold);border-radius:999px;padding:.1rem .55rem;margin-left:.55rem;white-space:nowrap}' +
+    '.bj-stk{margin-left:.7rem}.bj-ac button{min-height:44px;border-radius:999px;font-size:1rem;letter-spacing:.03em;box-shadow:0 3px 8px rgba(0,0,0,.4)}.bj-res{text-shadow:0 2px 8px rgba(0,0,0,.7)}.bj-bet{text-align:center}');
 
   function make(host, api) {
     var nm = api.names, layout = null, st = null, ui = null, shoe = [];
@@ -67,14 +82,14 @@
     function render() {
       ['a', 'b'].forEach(function (s) {
         var h = ui.h[s], hiddenHole = st.phase === 'play' || st.phase === 'bet'; h.innerHTML = '';
-        h.appendChild(K.el('div', 'bj-hd', '<span>' + nm[s].name + '</span><b>' + st.chips[s] + ' chips</b>'));
-        if (st.phase !== 'bet') { h.appendChild(K.el('div', 'bj-row', '<div class="bj-l">Dealer ' + (hiddenHole ? '' : '· ' + total(st.dealer)) + '</div>' + st.dealer.map(function (c, i) { return cardHTML(c, hiddenHole && i === 1); }).join(''))); }
+        h.appendChild(K.el('div', 'bj-hd', '<span><i class="bj-dot"></i>' + nm[s].name + '</span><b>' + st.chips[s] + '<small> chips</small></b>'));
+        if (st.phase !== 'bet') { h.appendChild(K.el('div', 'bj-blk', '<div class="bj-l">Dealer ' + (hiddenHole ? '' : '· <b>' + total(st.dealer) + '</b>') + '</div><div class="bj-row">' + st.dealer.map(function (c, i) { return cardHTML(c, hiddenHole && i === 1); }).join('') + '</div>')); }
         if (st.phase === 'bet') {
           h.appendChild(K.el('div', 'bj-bet', st.hand === HANDS ? '<span class="bj-fin">Final hand · wins and losses count double</span>' : 'Place your bet'));
           var ch = K.el('div', 'bj-ch'); [[10, '#c0392b'], [25, '#2e8b57'], [50, '#2f4f9f']].forEach(function (q) { var cb = K.btn('chip', q[0], function () { addBet(s, q[0]); }); cb.style.setProperty('--cc', q[1]); ch.appendChild(cb); }); h.appendChild(ch);
           h.appendChild(K.el('div', 'bj-bt', '<div class="bj-res p">Bet: ' + st.bet[s] + '</div>' + (st.bet[s] ? stackHTML(st.bet[s]) : ''))); var ac = K.el('div', 'bj-ac'); ac.appendChild(K.btn('', 'Clear', function () { if (!st.ready[s]) { st.bet[s] = 0; render(); } })); var rd = K.btn('pri', st.ready[s] ? 'Ready ✓' : 'Deal me in', function () { ready(s); }); rd.disabled = st.ready[s] || st.bet[s] < 10; ac.appendChild(rd); h.appendChild(ac);
         } else {
-          h.appendChild(K.el('div', 'bj-row', '<div class="bj-l">' + esc(nm[s].name) + ' · bet ' + st.bet[s] + (st.dbl[s] ? ' (doubled)' : '') + '</div>' + st.cards[s].map(function (c) { return cardHTML(c); }).join('') + '<span class="bj-t">' + total(st.cards[s]) + (isBJ(st.cards[s]) ? ' · blackjack' : total(st.cards[s]) > 21 ? ' · bust' : '') + '</span>' + stackHTML(st.bet[s])));
+          h.appendChild(K.el('div', 'bj-blk', '<div class="bj-l">' + esc(nm[s].name) + ' · bet ' + st.bet[s] + (st.dbl[s] ? ' (doubled)' : '') + '</div><div class="bj-row">' + st.cards[s].map(function (c) { return cardHTML(c); }).join('') + '<span class="bj-t">' + total(st.cards[s]) + (isBJ(st.cards[s]) ? ' · blackjack' : total(st.cards[s]) > 21 ? ' · bust' : '') + '</span>' + stackHTML(st.bet[s]) + '</div>'));
           if (st.phase === 'play') { var ac2 = K.el('div', 'bj-ac'); if (st.done[s]) ac2.appendChild(K.el('div', 'bj-res p', 'Waiting for ' + esc(nm[s === 'a' ? 'b' : 'a'].name) + '…')); else { ac2.appendChild(K.btn('pri', 'Hit', function () { hit(s); })); ac2.appendChild(K.btn('', 'Stand', function () { stand(s); })); var db = K.btn('', 'Double', function () { dbl(s); }); db.disabled = st.cards[s].length !== 2 || st.chips[s] < st.bet[s] * 2; ac2.appendChild(db); } h.appendChild(ac2); }
           else if (st.phase === 'dealer') h.appendChild(K.el('div', 'bj-res p', 'Dealer plays…'));
           else if (st.phase === 'result') { var r = st.res[s]; h.appendChild(K.el('div', 'bj-res ' + r.c, r.t + (r.d ? ' · ' + (r.d > 0 ? '+' : '') + r.d : ''))); h.appendChild(K.btn('btn', st.hand >= HANDS ? 'See the result' : 'Next hand', nextHand)); }
