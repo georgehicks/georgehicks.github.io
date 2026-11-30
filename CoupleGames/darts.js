@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   var K = root.CoupleKit, TAU = Math.PI * 2, ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], START = 201, LEGS = 1, ATC_TO = 10;
-  var RB = 0.037, RO = 0.094, TI = 0.582, TO = 0.629, DI = 0.953;
+  var RB = 0.055, RO = 0.125, TI = 0.55, TO = 0.66, DI = 0.9; // generous rings: the treble and double bands are about a tenth of the radius wide, the bull is easy to see
   var COL = { a: [233, 120, 138], b: [143, 211, 255] };
   function score(dx, dy, R) {
     var r = Math.hypot(dx, dy) / R; if (r > 1) return { pts: 0, label: 'miss' }; if (r <= RB) return { pts: 50, label: 'Bullseye', bull: 1 }; if (r <= RO) return { pts: 25, label: 'Outer bull', bull: 1 };
@@ -19,11 +19,13 @@
 
   function make(host, api) {
     var nm = api.names, c = null, ctx = null, W = 0, H = 0, u = 1, bx = 0, by = 0, R = 100, boardImg = null, wallImg = null, stop = null, S = null, aim = null, ps = [], mode = 'x01', clock = 0, announce = null;
-    function lay() { c.size(); W = c.W; H = c.H; u = W / 393; R = Math.min(W * 0.43, H * 0.29); bx = W / 2; by = H * 0.46; paint(); }
+    function lay() { c.size(); W = c.W; H = c.H; u = W / 393; R = Math.min(W * 0.39, H * 0.27); bx = W / 2; by = H * 0.46; paint(); }
     function paint() {
       var d = c.d, w = document.createElement('canvas'); w.width = Math.round(W * d); w.height = Math.round(H * d); var g = w.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
       g.fillStyle = '#1a1210'; g.fillRect(0, 0, W, H); for (var x = 0; x < W; x += 34 * u) { var tone = (x / (34 * u)) % 2 ? '#2a1c14' : '#231812'; g.fillStyle = tone; g.fillRect(x, 0, 34 * u, H); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, 0, 2, H); g.fillStyle = 'rgba(255,200,140,.05)'; g.fillRect(x + 3, 0, 3, H); }
-      g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, H * 0.9, W, H * 0.1); g.fillStyle = '#3a2418'; g.fillRect(0, H * 0.905, W, 5); g.fillStyle = 'rgba(255,255,255,.03)'; for (var i = 0; i < 40; i++) g.fillRect(Math.random() * W, Math.random() * H, 2, 14 + Math.random() * 40);
+      var fy = by + R * 1.3; g.fillStyle = '#4a2f1d'; g.fillRect(0, fy, W, H - fy); var fl = g.createLinearGradient(0, fy, 0, H); fl.addColorStop(0, 'rgba(0,0,0,.55)'); fl.addColorStop(1, 'rgba(0,0,0,.05)'); g.fillStyle = fl; g.fillRect(0, fy, W, H - fy); g.fillStyle = '#2a1a10'; g.fillRect(0, fy - 4, W, 6);
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; for (var pl = -8; pl <= 8; pl++) { g.beginPath(); g.moveTo(bx + pl * 14 * u, fy); g.lineTo(bx + pl * 90 * u, H); g.stroke(); } for (var ln = 1; ln < 6; ln++) { var yy = fy + (H - fy) * (ln * ln / 36); g.beginPath(); g.moveTo(0, yy); g.lineTo(W, yy); g.stroke(); }
+      g.fillStyle = 'rgba(237,232,220,.55)'; g.fillRect(W * 0.18, H - 34 * u, W * 0.64, 4 * u); // the oche you throw from g.fillStyle = 'rgba(255,255,255,.03)'; for (var i = 0; i < 40; i++) g.fillRect(Math.random() * W, Math.random() * H, 2, 14 + Math.random() * 40);
       var lg = g.createRadialGradient(bx, by - R * 0.2, R * 0.4, bx, by, Math.max(W, H) * 0.75); lg.addColorStop(0, 'rgba(255,214,140,.30)'); lg.addColorStop(0.5, 'rgba(255,200,120,.08)'); lg.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
       g.fillStyle = '#3a2f26'; g.fillRect(bx - 4 * u, 0, 8 * u, by - R * 1.4); g.fillStyle = '#6a5a4a'; g.beginPath(); g.moveTo(bx - 40 * u, by - R * 1.4); g.lineTo(bx + 40 * u, by - R * 1.4); g.lineTo(bx + 24 * u, by - R * 1.4 - 22 * u); g.lineTo(bx - 24 * u, by - R * 1.4 - 22 * u); g.closePath(); g.fill();
       wallImg = w;
@@ -86,8 +88,8 @@
     function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
     function draw(t) {
       ctx.drawImage(wallImg, 0, 0, W, H); var wx = Math.sin(t * 40) * S.wob * 2.5 * u, wy = Math.cos(t * 33) * S.wob * 1.5 * u; ctx.save(); ctx.translate(wx, wy); ctx.drawImage(boardImg, 0, 0, W, H);
-      S.darts.forEach(function (d) { dart(bx + d.x, by + d.y, d.seat, 1, d.rot, true); }); ctx.restore();
-      S.flights.forEach(function (f) { var e = f.t, x = f.from.x + (f.x - f.from.x) * e, y = f.from.y + (f.y - f.from.y) * e - Math.sin(e * Math.PI) * 60 * u, sc = 2.2 - e * 1.2; ctx.save(); ctx.globalAlpha = 0.95; dart(x, y, S.turn, sc, f.rot * (1 - e), false); ctx.restore(); });
+      S.darts.forEach(function (d) { dart(bx + d.x, by + d.y, d.seat, 0.8, d.rot, true); }); ctx.restore();
+      S.flights.forEach(function (f) { var e = f.t, x = f.from.x + (f.x - f.from.x) * e, y = f.from.y + (f.y - f.from.y) * e - Math.sin(e * Math.PI) * 80 * u, sc = 3.4 - e * 2.6; ctx.save(); ctx.globalAlpha = 0.95; dart(x, y, S.turn, sc, f.rot * (1 - e), false); ctx.restore(); });
       if (aim && S.phase === 'aim' && !S.over) { var col = COL[S.turn], A = amp(), ex = aim.lx !== null ? aim.lx : bx + sweep(), ey = by + sweep();
         ctx.save(); ctx.shadowColor = 'rgb(' + col + ')'; ctx.shadowBlur = 10; ctx.lineWidth = 3; ctx.lineCap = 'round';
         if (aim.stage === 'x') { ctx.strokeStyle = 'rgba(' + col + ',.95)'; ctx.beginPath(); ctx.moveTo(ex, by - A); ctx.lineTo(ex, by + A); ctx.stroke(); ctx.fillStyle = 'rgb(' + col + ')'; ctx.beginPath(); ctx.moveTo(ex - 9 * u, by - A - 12 * u); ctx.lineTo(ex + 9 * u, by - A - 12 * u); ctx.lineTo(ex, by - A - 1); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(ex - 9 * u, by + A + 12 * u); ctx.lineTo(ex + 9 * u, by + A + 12 * u); ctx.lineTo(ex, by + A + 1); ctx.closePath(); ctx.fill(); }
