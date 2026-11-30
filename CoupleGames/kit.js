@@ -8,7 +8,7 @@
   // ---------- saved things ----------
   K.get = function (k, d) { try { var v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   K.set = function (k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} };
-  K.KEYS = ['how.connect4', 'how.memory', 'how.slap', 'how.blackjack', 'how.pong', 'how.darts', 'how.race', 'how.cannon', 'how.tanks', 'how.fight', 'how.jenga', 'names', 'named', 'sound', 'music', 'oasis', 'spin.seen', 'spin.turn', 'spin.hint', 'lasterr'];
+  K.KEYS = ['how.connect4', 'how.memory', 'how.slap', 'how.blackjack', 'how.pong', 'how.darts', 'how.race', 'how.cannon', 'how.tanks', 'how.fight', 'names', 'named', 'sound', 'music', 'oasis', 'spin.seen', 'spin.turn', 'spin.hint', 'lasterr'];
   K.reset = function () { K.KEYS.forEach(function (k) { try { localStorage.removeItem(P + k); } catch (e) {} }); };
 
   K.names = function () {

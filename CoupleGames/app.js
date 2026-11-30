@@ -31,8 +31,7 @@
     { id: 'race', m: 1, room: 'duel', title: 'Car Race', blurb: 'Two lanes, one finish line, oil slicks.', mod: 'CoupleRace' },
     { id: 'cannon', m: 4, room: 'duel', title: 'Cannon Duel', blurb: 'Different shells, shifting wind, wrecked ground.', mod: 'CoupleCannon' },
     { id: 'tanks', m: 3, room: 'duel', title: 'Tanks', blurb: 'Ricochets, walls and a duel in the maze.', mod: 'CoupleTanks' },
-    { id: 'fight', m: 3, room: 'duel', title: 'Street Fight', blurb: 'Punch, kick, block, fireball.', mod: 'CoupleFight' },
-    { id: 'jenga', m: 4, room: 'duel', title: 'Block Tower', blurb: 'Pull a block. Do not be the one it falls on.', mod: 'CoupleJenga' }
+    { id: 'fight', m: 3, room: 'duel', title: 'Street Fight', blurb: 'Punch, kick, block, fireball.', mod: 'CoupleFight' }
   ];
   var app = document.getElementById('app'), oasis = null, homeEl = null, last = K.get('lastgame', '');
 
