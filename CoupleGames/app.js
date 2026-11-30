@@ -24,7 +24,7 @@
     { id: 'tilt', m: 2, room: 'roam', title: 'Tilt Together', blurb: 'Hold the phone between you and steer as one.', mod: 'CoupleTilt' },
     { id: 'connect4', m: 3, room: 'duel', title: 'Connect Four', blurb: 'Drop discs. Four in a row wins.', mod: 'CoupleConnect' },
     { id: 'memory', m: 3, room: 'duel', title: 'Memory Cards', blurb: 'Flip pairs, or beat the clock together.', mod: 'CoupleMemory' },
-    { id: 'slap', m: 2, room: 'duel', title: 'Hand Slap', blurb: 'Quick draw and snap. Fastest hand wins.', mod: 'CoupleSlap' },
+    { id: 'slap', m: 2, room: 'duel', title: 'Hand Slap', blurb: 'Four rules that keep changing. Fastest hand wins.', mod: 'CoupleSlap' },
     { id: 'blackjack', m: 3, room: 'duel', title: 'Blackjack', blurb: 'Two of you against the dealer, chips only.', mod: 'CoupleBlackjack' },
     { id: 'pong', m: 2, room: 'duel', title: 'Ping Pong', blurb: 'A thumb each. First to seven.', mod: 'CouplePong' },
     { id: 'darts', m: 4, room: 'duel', title: 'Darts', blurb: 'Count down to zero, or around the clock.', mod: 'CoupleDarts' },

@@ -1,25 +1,26 @@
 /* Couple Games — Blackjack (Duel room). The two of you against the dealer, with chips only (nothing real, nothing kept). Each starts with 200. Bet, play your own hand on your own half (hit, stand, or double),
-   the dealer draws to seventeen, and you are paid or not. Five hands; whoever has more chips at the end wins and may claim a favour. Blackjack pays three to two. Across (the top half faces the other person
+   the dealer draws to seventeen, and you are paid or not. Five hands; whoever has more chips at the end wins and may claim a favour. Blackjack pays three to two. The dealer turns the hole card and draws slowly. The fifth and final hand pays double, wins and losses both. Across (the top half faces the other person
    and each half shows the dealer's cards the right way up for the person sitting there) or beside. */
 (function (root) {
   'use strict';
   var K = root.CoupleKit, HANDS = 5, START = 200, SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   function total(cards) { var t = 0, aces = 0; cards.forEach(function (c) { var r = c.r; if (r === 'A') { aces++; t += 11; } else if (r === 'J' || r === 'Q' || r === 'K') t += 10; else t += +r; }); while (t > 21 && aces) { t -= 10; aces--; } return t; }
   function isBJ(cards) { return cards.length === 2 && total(cards) === 21; }
-  function cardHTML(c, hidden) { if (hidden) return '<div class="bj-c bk"></div>'; var red = c.s === '♥' || c.s === '♦'; return '<div class="bj-c' + (red ? ' rd' : '') + '"><b>' + c.r + '</b><span>' + c.s + '</span></div>'; }
+  function cardHTML(c, hidden) { if (hidden) { c.h2 = 1; return '<div class="bj-c bk' + (c.hs ? '' : ' new') + '"></div>'; } c.h2 = 0; var red = c.s === '♥' || c.s === '♦', fx = c.shown ? '' : c.hs ? ' flip' : ' new'; return '<div class="bj-c' + (red ? ' rd' : '') + fx + '"><i>' + c.r + c.s + '</i><b>' + c.r + '</b><span>' + c.s + '</span><i class="z">' + c.r + c.s + '</i></div>'; }
+  function stackHTML(b) { var out = [], cs = [[50, '#2f4f9f'], [25, '#2e8b57'], [10, '#c0392b']]; cs.forEach(function (q) { while (b >= q[0] && out.length < 14) { out.push('<i style="--cc:' + q[1] + '"></i>'); b -= q[0]; } }); return '<div class="bj-stk">' + out.join('') + '</div>'; }
 
   K.css('blackjack',
-    '.bj{position:absolute;inset:0;display:flex;background:radial-gradient(circle at 50% 50%,#12402e,#081a12)}.bj.across{flex-direction:column}.bj.beside{flex-direction:row}' +
+    '.bj{position:absolute;inset:0;display:flex;background:radial-gradient(ellipse at 50% 50%,#1b6a4a 0%,#12402e 55%,#06150e 100%)}.bj:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0 2px,transparent 2px 5px)}.bj-mid{position:absolute;z-index:5;pointer-events:none;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(242,200,121,.85);white-space:nowrap}.bj.across .bj-mid{left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;background:linear-gradient(90deg,transparent,rgba(6,21,14,.85) 20%,rgba(6,21,14,.85) 80%,transparent);padding:.18rem 0}.bj.beside .bj-mid{top:0;bottom:0;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;background:linear-gradient(180deg,transparent,rgba(6,21,14,.85) 20%,rgba(6,21,14,.85) 80%,transparent);padding:0 .18rem}.bj.across{flex-direction:column}.bj.beside{flex-direction:row}' +
     '.bj-h{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.55rem;padding:.6rem .8rem;position:relative}.bj.across .bj-h.a{transform:rotate(180deg)}.bj.across .bj-h.a{border-bottom:1px solid rgba(242,200,121,.3)}.bj.beside .bj-h.a{border-right:1px solid rgba(242,200,121,.3)}' +
     '.bj-hd{display:flex;justify-content:space-between;align-items:baseline;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600}.bj-h.a .bj-hd{color:#f4a0ae}.bj-h.b .bj-hd{color:var(--sky)}.bj-hd b{font-family:var(--serif);font-weight:normal;font-size:1.15rem;letter-spacing:0;text-transform:none;color:var(--gold)}' +
     '.bj-row{display:flex;gap:.3rem;align-items:center;min-height:62px;flex-wrap:wrap}.bj-l{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(237,232,220,.55);width:100%;margin-bottom:-.2rem}' +
-    '.bj-c{width:42px;height:60px;border-radius:7px;background:#faf4e6;color:#1b1b24;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--serif);box-shadow:0 2px 6px rgba(0,0,0,.5);animation:bjDeal .3s ease-out;line-height:1}' +
-    '.bj-c b{font-size:1.15rem}.bj-c span{font-size:1.1rem}.bj-c.rd{color:#c2283c}.bj-c.bk{background:repeating-linear-gradient(45deg,#2a3170 0 5px,#232a62 5px 10px);border:2px solid #4a55a8}' +
-    '@keyframes bjDeal{from{opacity:0;transform:translateY(-20px) rotate(-8deg)}to{opacity:1;transform:none}}' +
+    '.bj-c{position:relative;width:44px;height:62px;border-radius:7px;background:linear-gradient(160deg,#fffaee,#ece2c8);color:#1b1b24;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--serif);box-shadow:0 3px 7px rgba(0,0,0,.55);line-height:1}.bj-c.new{animation:bjDeal .38s cubic-bezier(.2,.9,.3,1)}.bj-c.flip{animation:bjFlip .55s ease-out}.bj-c i{position:absolute;top:3px;left:4px;font-style:normal;font-size:.52rem;opacity:.8}.bj-c i.z{top:auto;left:auto;bottom:3px;right:4px;transform:rotate(180deg)}' +
+    '.bj-c b{font-size:1.05rem;margin-top:5px}.bj-c span{font-size:1.1rem}.bj-c.rd{color:#c2283c}.bj-c.bk{background:repeating-linear-gradient(45deg,#2c3678 0 5px,#252d68 5px 10px);border:2px solid #f2c879;box-shadow:0 3px 7px rgba(0,0,0,.55),inset 0 0 0 2px #1c2352}' +
+    '@keyframes bjDeal{from{opacity:0;transform:translateY(-34px) rotate(-12deg) scale(.9)}to{opacity:1;transform:none}}@keyframes bjFlip{0%{transform:rotateY(90deg) scale(1.05)}100%{transform:rotateY(0)}}' +
     '.bj-t{font-family:var(--serif);font-size:1.1rem;color:var(--ink);margin-left:.3rem}' +
     '.bj-ch{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}.bj-ch button,.bj-ac button{min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:.95rem;padding:0 .9rem;flex:1}' +
-    '.bj-ch button.chip{flex:none;width:52px;height:52px;border-radius:50%;border:3px dashed var(--gold);background:#20262e;font-weight:600;color:var(--gold)}.bj-ch button:disabled,.bj-ac button:disabled{opacity:.3}' +
-    '.bj-ac{display:flex;gap:.4rem}.bj-ac button.pri{border:none;background:linear-gradient(180deg,#f6d38e,#e8b85c);color:#241a06;font-weight:600}' +
+    '.bj-ch button.chip{flex:none;width:56px;height:56px;border-radius:50%;border:4px dashed rgba(255,255,255,.85);background:var(--cc);padding:0;color:#fff;font-weight:700;box-shadow:0 3px 6px rgba(0,0,0,.55),inset 0 0 0 3px var(--cc),inset 0 0 0 5px rgba(0,0,0,.25);text-shadow:0 1px 2px rgba(0,0,0,.7)}.bj-ch button.chip:active{transform:translateY(2px) scale(.95)}.bj-bt{display:flex;align-items:center;justify-content:center;gap:.7rem;min-height:46px}.bj-stk{display:flex;flex-direction:column-reverse;width:40px;margin-left:auto}.bj-stk i{display:block;height:14px;margin-top:-8px;border-radius:50%;background:var(--cc);border:2px dashed rgba(255,255,255,.8);box-shadow:0 2px 2px rgba(0,0,0,.55);animation:bjDeal .25s ease-out}.bj-fin{color:var(--gold);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}.bj-ch button:disabled,.bj-ac button:disabled{opacity:.3}' +
+    '.bj-ac{display:flex;gap:.35rem}.bj-ac button{min-width:0;padding:0 .35rem!important;font-size:.9rem!important}.bj-ac button.pri{border:none;background:linear-gradient(180deg,#f6d38e,#e8b85c);color:#241a06;font-weight:600}' +
     '.bj-res{font-family:var(--serif);font-size:1.35rem;text-align:center}.bj-res.w{color:#9BE8B5}.bj-res.l{color:#f4a0ae}.bj-res.p{color:var(--gold)}.bj-bet{font-size:.95rem;color:var(--ink-muted)}' +
     '@keyframes bjRain{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}.bj-rain{position:absolute;top:0;pointer-events:none;z-index:40;animation:bjRain var(--d) linear forwards;font-size:var(--s)}');
 
@@ -32,10 +33,10 @@
       K.picker(host, { title: 'Blackjack', sub: 'The two of you against the dealer. Chips only.', opts: [{ id: 'across', title: 'Across' + (last === 'across' ? '  ·  last time' : ''), sub: 'Phone flat between you. Each half is turned to face you.' }, { id: 'beside', title: 'Side by side' + (last === 'beside' ? '  ·  last time' : ''), sub: 'Phone upright. One half each.' }] }, function (id) { layout = id; K.set('bj.layout', id); start(); }); }
     function start() {
       host.innerHTML = ''; newShoe(); st = { chips: { a: START, b: START }, hand: 0, phase: 'bet', bet: { a: 0, b: 0 }, ready: { a: false, b: false }, cards: { a: [], b: [] }, dealer: [], done: { a: false, b: false }, dbl: { a: false, b: false }, res: {}, over: false };
-      var box = K.el('div', 'bj ' + layout); ui = { box: box, h: {} }; ['a', 'b'].forEach(function (s) { ui.h[s] = K.el('div', 'bj-h ' + s); box.appendChild(ui.h[s]); }); host.appendChild(box); nextHand();
+      var box = K.el('div', 'bj ' + layout); ui = { box: box, h: {} }; ['a', 'b'].forEach(function (s) { ui.h[s] = K.el('div', 'bj-h ' + s); box.appendChild(ui.h[s]); }); box.appendChild(K.el('div', 'bj-mid', 'Blackjack pays 3 to 2 · Dealer stands on 17')); host.appendChild(box); nextHand();
     }
     function nextHand() {
-      if (st.hand >= HANDS || st.chips.a < 10 || st.chips.b < 10) { end(); return; } st.hand++; st.phase = 'bet'; st.bet = { a: 0, b: 0 }; st.ready = { a: false, b: false }; st.cards = { a: [], b: [] }; st.dealer = []; st.done = { a: false, b: false }; st.dbl = { a: false, b: false }; st.res = {}; api.status('Hand ' + st.hand + ' of ' + HANDS); render();
+      if (st.hand >= HANDS || st.chips.a < 10 || st.chips.b < 10) { end(); return; } st.hand++; st.phase = 'bet'; st.bet = { a: 0, b: 0 }; st.ready = { a: false, b: false }; st.cards = { a: [], b: [] }; st.dealer = []; st.done = { a: false, b: false }; st.dbl = { a: false, b: false }; st.res = {}; api.status(st.hand === HANDS ? 'Final hand · pays double' : 'Hand ' + st.hand + ' of ' + HANDS); render();
     }
     function addBet(s, v) { if (st.phase !== 'bet' || st.ready[s]) return; if (st.bet[s] + v > st.chips[s]) { K.blip(180, 0.1, 'square', 0.8); return; } st.bet[s] += v; K.tick(0.9); render(); }
     function ready(s) { if (st.phase !== 'bet' || st.ready[s] || st.bet[s] < 10) return; st.ready[s] = true; K.chime([440, 554.37], 0.08, 'triangle'); render(); if (st.ready.a && st.ready.b) deal(); }
@@ -47,13 +48,13 @@
     function dbl(s) { if (st.phase !== 'play' || st.done[s] || st.cards[s].length !== 2 || st.chips[s] < st.bet[s] * 2) return; st.bet[s] *= 2; st.dbl[s] = true; st.cards[s].push(draw()); st.done[s] = true; K.thump(0.5, 140); render(); if (st.done.a && st.done.b) setTimeout(dealerPlay, 600); }
     function dealerPlay() {
       st.phase = 'dealer'; render(); var go = function () { var anyLive = ['a', 'b'].some(function (s) { return total(st.cards[s]) <= 21 && !(isBJ(st.cards[s]) && !isBJ(st.dealer)); });
-        if (anyLive && total(st.dealer) < 17) { st.dealer.push(draw()); K.tick(1); render(); setTimeout(go, 650); } else settle(); }; setTimeout(go, 650);
+        if (anyLive && total(st.dealer) < 17) { st.dealer.push(draw()); K.tick(1); render(); setTimeout(go, 1000); } else settle(); }; K.thump(0.3, 220); setTimeout(go, 1200);
     }
     function settle() {
       st.phase = 'result'; var dt = total(st.dealer), dbj = isBJ(st.dealer);
       ['a', 'b'].forEach(function (s) { var pt = total(st.cards[s]), pbj = isBJ(st.cards[s]), b = st.bet[s], d = 0, tx;
         if (pt > 21) { d = -b; tx = ['l', 'Bust']; } else if (pbj && !dbj) { d = Math.round(b * 1.5); tx = ['w', 'Blackjack!']; } else if (dbj && !pbj) { d = -b; tx = ['l', 'Dealer blackjack']; } else if (dt > 21) { d = b; tx = ['w', 'Dealer busts']; } else if (pt > dt) { d = b; tx = ['w', 'You win']; } else if (pt < dt) { d = -b; tx = ['l', 'Dealer wins']; } else { d = 0; tx = ['p', 'Push']; }
-        st.chips[s] += d; st.res[s] = { d: d, c: tx[0], t: tx[1] }; });
+        if (st.hand === HANDS) d *= 2; d = Math.max(d, -st.chips[s]); st.chips[s] += d; st.res[s] = { d: d, c: tx[0], t: tx[1] }; });
       var win = ['a', 'b'].some(function (s) { return st.res[s].d > 0; }); K.chime(win ? [523.25, 659.25, 783.99] : [330, 262], 0.12, win ? 'sine' : 'triangle'); render();
     }
     function end() {
@@ -69,21 +70,23 @@
         h.appendChild(K.el('div', 'bj-hd', '<span>' + nm[s].name + '</span><b>' + st.chips[s] + ' chips</b>'));
         if (st.phase !== 'bet') { h.appendChild(K.el('div', 'bj-row', '<div class="bj-l">Dealer ' + (hiddenHole ? '' : '· ' + total(st.dealer)) + '</div>' + st.dealer.map(function (c, i) { return cardHTML(c, hiddenHole && i === 1); }).join(''))); }
         if (st.phase === 'bet') {
-          h.appendChild(K.el('div', 'bj-bet', 'Place your bet'));
-          var ch = K.el('div', 'bj-ch'); [10, 25, 50].forEach(function (v) { ch.appendChild(K.btn('chip', v, function () { addBet(s, v); })); }); h.appendChild(ch);
-          h.appendChild(K.el('div', 'bj-res p', 'Bet: ' + st.bet[s])); var ac = K.el('div', 'bj-ac'); ac.appendChild(K.btn('', 'Clear', function () { if (!st.ready[s]) { st.bet[s] = 0; render(); } })); var rd = K.btn('pri', st.ready[s] ? 'Ready ✓' : 'Deal me in', function () { ready(s); }); rd.disabled = st.ready[s] || st.bet[s] < 10; ac.appendChild(rd); h.appendChild(ac);
+          h.appendChild(K.el('div', 'bj-bet', st.hand === HANDS ? '<span class="bj-fin">Final hand · wins and losses count double</span>' : 'Place your bet'));
+          var ch = K.el('div', 'bj-ch'); [[10, '#c0392b'], [25, '#2e8b57'], [50, '#2f4f9f']].forEach(function (q) { var cb = K.btn('chip', q[0], function () { addBet(s, q[0]); }); cb.style.setProperty('--cc', q[1]); ch.appendChild(cb); }); h.appendChild(ch);
+          h.appendChild(K.el('div', 'bj-bt', '<div class="bj-res p">Bet: ' + st.bet[s] + '</div>' + (st.bet[s] ? stackHTML(st.bet[s]) : ''))); var ac = K.el('div', 'bj-ac'); ac.appendChild(K.btn('', 'Clear', function () { if (!st.ready[s]) { st.bet[s] = 0; render(); } })); var rd = K.btn('pri', st.ready[s] ? 'Ready ✓' : 'Deal me in', function () { ready(s); }); rd.disabled = st.ready[s] || st.bet[s] < 10; ac.appendChild(rd); h.appendChild(ac);
         } else {
-          h.appendChild(K.el('div', 'bj-row', '<div class="bj-l">' + esc(nm[s].name) + ' · bet ' + st.bet[s] + (st.dbl[s] ? ' (doubled)' : '') + '</div>' + st.cards[s].map(function (c) { return cardHTML(c); }).join('') + '<span class="bj-t">' + total(st.cards[s]) + (isBJ(st.cards[s]) ? ' · blackjack' : total(st.cards[s]) > 21 ? ' · bust' : '') + '</span>'));
+          h.appendChild(K.el('div', 'bj-row', '<div class="bj-l">' + esc(nm[s].name) + ' · bet ' + st.bet[s] + (st.dbl[s] ? ' (doubled)' : '') + '</div>' + st.cards[s].map(function (c) { return cardHTML(c); }).join('') + '<span class="bj-t">' + total(st.cards[s]) + (isBJ(st.cards[s]) ? ' · blackjack' : total(st.cards[s]) > 21 ? ' · bust' : '') + '</span>' + stackHTML(st.bet[s])));
           if (st.phase === 'play') { var ac2 = K.el('div', 'bj-ac'); if (st.done[s]) ac2.appendChild(K.el('div', 'bj-res p', 'Waiting for ' + esc(nm[s === 'a' ? 'b' : 'a'].name) + '…')); else { ac2.appendChild(K.btn('pri', 'Hit', function () { hit(s); })); ac2.appendChild(K.btn('', 'Stand', function () { stand(s); })); var db = K.btn('', 'Double', function () { dbl(s); }); db.disabled = st.cards[s].length !== 2 || st.chips[s] < st.bet[s] * 2; ac2.appendChild(db); } h.appendChild(ac2); }
           else if (st.phase === 'dealer') h.appendChild(K.el('div', 'bj-res p', 'Dealer plays…'));
           else if (st.phase === 'result') { var r = st.res[s]; h.appendChild(K.el('div', 'bj-res ' + r.c, r.t + (r.d ? ' · ' + (r.d > 0 ? '+' : '') + r.d : ''))); h.appendChild(K.btn('btn', st.hand >= HANDS ? 'See the result' : 'Next hand', nextHand)); }
         }
       });
+      st.cards.a.concat(st.cards.b, st.dealer).forEach(function (c) { if (c.h2 === 1) c.hs = 1; else if (c.h2 === 0) c.shown = 1; });
     }
     function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
     begin();
     return { stop: function () {}, peek: function () { return { st: function () { return st; }, addBet: addBet, ready: ready, hit: hit, stand: stand, dbl: dbl, next: nextHand, start: function (l) { layout = l; start(); }, total: total, push: function (s, cards) { st.cards[s] = cards; }, setDealer: function (c) { st.dealer = c; } }; } };
   }
 
-  root.CoupleBlackjack = { id: 'blackjack', title: 'Blackjack', blurb: 'Two of you against the dealer, chips only.', music: null, make: make };
+  root.CoupleBlackjack = { id: 'blackjack', title: 'Blackjack', blurb: 'Two of you against the dealer, chips only.', music: null, make: make,
+    how: ['Bet with chips, then play your own half: <b>Hit</b> for another card, <b>Stand</b> to stop, <b>Double</b> to double the bet for exactly one more card.', 'Closest to 21 without going over beats the dealer. Blackjack pays three to two. The dealer draws to 17.', 'Five hands. The last one pays double, win or lose. More chips at the end wins, and the winner can claim a favour.'] };
 })(window);

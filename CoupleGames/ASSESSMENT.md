@@ -24,4 +24,6 @@ Method: each game is scored 1-5 on six lenses that matter for a couple sharing a
 5. **Comebacks.** Add catch-up (tow, power-ups, supply drops) so the trailing player has a live chance.
 6. **Pacing for a restaurant table**: every game stays 1-5 minutes, with an anti-stall rule where two careful players could draw it out (shrinking arena, turn clocks).
 
+**Status 2026-11-30: all three batches built (v8, v9, v10); bot- and script-tested only, nothing played on an iPhone yet.**
+
 Build order: batch 1 Car Race, Tanks, Street Fight; batch 2 Cannon Duel, Ping Pong, Darts; batch 3 Block Tower, Connect Four, Memory Cards, Hand Slap, Blackjack.
