@@ -1,7 +1,7 @@
 /* Couple Games — Darts (Duel room), rebuilt. Two games, both quick, both with three darts a turn:
      Two-oh-one: count down from 201 to exactly zero (any dart may finish; go below zero and the turn is a bust and the score goes back). When you are close, a hint says what to aim at.
      Around the Clock: hit 1, then 2, then 3, up to 10. Any part of the number counts; a double jumps you two, a treble three. Fastest round the clock wins. (New, about two minutes.)
-   Aim: put a thumb down and drag; the crosshair floats above your thumb so you can see it, and it shakes. The shake swells and fades like a breath, and settles when you hold still, so the trick is the timing. Let go to throw.
+   Aim: swing and lock. A line sweeps across the board; tap to lock it where you want it. Then a second line sweeps up and down; tap to lock that. The dart lands where the two lines cross. The sweep is slow at the edges and quick through the middle, so the bull is the hardest place to stop and the timing is everything.
    The board is a real one: 20 numbers, doubles on the outer ring, trebles on the inner, 25 and 50 in the middle. It sits in a pub with a chalkboard for the score, and calls out the big ones. */
 (function (root) {
   'use strict';
@@ -41,9 +41,16 @@
     function fresh() { return { score: { a: START, b: START }, tgt: { a: 1, b: 1 }, legs: { a: 0, b: 0 }, turn: 'a', darts: [], thrown: 0, startScore: START, phase: 'aim', last: '', rest: 0, over: false, flights: [], msgT: 0, totalTurn: 0, wob: 0, turns: 0 }; }
     function status() { api.status(mode === 'atc' ? nm.a.name + ' on ' + S.tgt.a + ' · ' + S.tgt.b + ' on ' + nm.b.name : nm.a.name + ' ' + S.score.a + '  ·  ' + S.score.b + ' ' + nm.b.name); }
 
-    function wobble(t) { var breath = 0.55 + 0.45 * Math.sin(t * 1.7), still = aim ? Math.max(0.45, 1 - aim.still * 0.5) : 1, A = 11 * u * breath * still * (1 + S.thrown * 0.1); return { x: Math.sin(t * 3.1) * A + Math.sin(t * 7.3) * A * 0.35, y: Math.cos(t * 2.3) * A + Math.cos(t * 5.9) * A * 0.35, A: A }; }
-    function aimPos() { var w = wobble(clock); return { x: aim.x + w.x, y: aim.y - 74 * u + w.y }; }
-    function throwDart() { var p = aimPos(), rx = p.x + (Math.random() - 0.5) * 3 * u, ry = p.y + (Math.random() - 0.5) * 3 * u; S.phase = 'fly'; S.flights.push({ x: rx, y: ry, t: 0, from: { x: W / 2 + (S.turn === 'a' ? -50 : 50) * u, y: H - 80 * u }, rot: Math.random() * 0.5 - 0.25 }); K.noise(0.08, 800, 3000, 0.4); }
+    var WX = 2.1, WY = 2.5;
+    function amp() { return R * 1.12; }
+    function fresh2() { return { stage: 'x', ph: Math.random() * TAU, lx: null, ly: null, gap: 0.3 }; }
+    function sweep() { return Math.sin(aim.ph) * amp(); }
+    function lock() {
+      if (!aim || S.phase !== 'aim' || S.over || aim.gap > 0) return;
+      if (aim.stage === 'x') { aim.lx = bx + sweep(); aim.stage = 'y'; aim.ph = Math.random() * TAU; aim.gap = 0.25; K.tick(1.2); return; }
+      aim.ly = by + sweep(); K.tick(1.5); throwDart(aim.lx, aim.ly); aim = null;
+    }
+    function throwDart(x, y) { var rx = x + (Math.random() - 0.5) * 2 * u, ry = y + (Math.random() - 0.5) * 2 * u; S.phase = 'fly'; S.flights.push({ x: rx, y: ry, t: 0, from: { x: W / 2 + (S.turn === 'a' ? -50 : 50) * u, y: H - 80 * u }, rot: Math.random() * 0.5 - 0.25 }); K.noise(0.08, 800, 3000, 0.4); }
     function call(text, col) { announce = { t: text, c: col || '#F2C879', l: 1.8 }; }
     function land(f) {
       var sc = score(f.x - bx, f.y - by, R); S.darts.push({ x: f.x - bx, y: f.y - by, seat: S.turn, rot: f.rot, pts: sc.pts }); S.thrown++; K.thump(0.5, 200); S.wob = 1; S.totalTurn += sc.pts; S.last = sc.label + (sc.pts ? ' = ' + sc.pts : ''); S.msgT = 1.6; K.noise(0.06, 1500, 5000, 0.3);
@@ -65,7 +72,7 @@
     function newMatch() { S = fresh(); ps = []; S.turn = Math.random() < 0.5 ? 'a' : 'b'; status(); }
 
     function step(dt) {
-      clock += dt; if (S.msgT > 0) S.msgT -= dt; S.wob = Math.max(0, S.wob - dt * 3); if (announce) { announce.l -= dt; if (announce.l <= 0) announce = null; } if (aim) { aim.still = Math.min(2, aim.still + dt * (Math.hypot(aim.dx, aim.dy) < 2 ? 1 : -3)); aim.dx = aim.dy = 0; }
+      clock += dt; if (S.msgT > 0) S.msgT -= dt; S.wob = Math.max(0, S.wob - dt * 3); if (announce) { announce.l -= dt; if (announce.l <= 0) announce = null; } if (S.phase === 'aim' && !S.over && !aim) aim = fresh2(); if (aim && S.phase === 'aim') { aim.gap -= dt; aim.ph += dt * (aim.stage === 'x' ? WX : WY); }
       S.flights = S.flights.filter(function (f) { f.t += dt / 0.28; if (f.t >= 1) { land(f); return false; } return true; });
       if (S.phase === 'rest') { S.rest -= dt; if (S.rest <= 0) next(); }
       ps = ps.filter(function (p) { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.g) p.vy += 400 * dt; else { p.vx *= 0.94; p.vy *= 0.94; } return p.l > 0; });
@@ -81,7 +88,11 @@
       ctx.drawImage(wallImg, 0, 0, W, H); var wx = Math.sin(t * 40) * S.wob * 2.5 * u, wy = Math.cos(t * 33) * S.wob * 1.5 * u; ctx.save(); ctx.translate(wx, wy); ctx.drawImage(boardImg, 0, 0, W, H);
       S.darts.forEach(function (d) { dart(bx + d.x, by + d.y, d.seat, 1, d.rot, true); }); ctx.restore();
       S.flights.forEach(function (f) { var e = f.t, x = f.from.x + (f.x - f.from.x) * e, y = f.from.y + (f.y - f.from.y) * e - Math.sin(e * Math.PI) * 60 * u, sc = 2.2 - e * 1.2; ctx.save(); ctx.globalAlpha = 0.95; dart(x, y, S.turn, sc, f.rot * (1 - e), false); ctx.restore(); });
-      if (aim && S.phase === 'aim') { var p = aimPos(), col = COL[S.turn], w0 = wobble(clock); ctx.strokeStyle = 'rgba(' + col + ',.95)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(p.x, p.y, 13 * u, 0, TAU); ctx.moveTo(p.x - 20 * u, p.y); ctx.lineTo(p.x + 20 * u, p.y); ctx.moveTo(p.x, p.y - 20 * u); ctx.lineTo(p.x, p.y + 20 * u); ctx.stroke(); ctx.strokeStyle = 'rgba(' + col + ',.35)'; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.arc(aim.x, aim.y - 74 * u, w0.A * 1.6 + 4, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(aim.x, aim.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.setLineDash([]); }
+      if (aim && S.phase === 'aim' && !S.over) { var col = COL[S.turn], A = amp(), ex = aim.lx !== null ? aim.lx : bx + sweep(), ey = by + sweep();
+        ctx.save(); ctx.shadowColor = 'rgb(' + col + ')'; ctx.shadowBlur = 10; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        if (aim.stage === 'x') { ctx.strokeStyle = 'rgba(' + col + ',.95)'; ctx.beginPath(); ctx.moveTo(ex, by - A); ctx.lineTo(ex, by + A); ctx.stroke(); ctx.fillStyle = 'rgb(' + col + ')'; ctx.beginPath(); ctx.moveTo(ex - 9 * u, by - A - 12 * u); ctx.lineTo(ex + 9 * u, by - A - 12 * u); ctx.lineTo(ex, by - A - 1); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(ex - 9 * u, by + A + 12 * u); ctx.lineTo(ex + 9 * u, by + A + 12 * u); ctx.lineTo(ex, by + A + 1); ctx.closePath(); ctx.fill(); }
+        else { ctx.strokeStyle = 'rgba(242,200,121,.9)'; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(ex, by - A); ctx.lineTo(ex, by + A); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle = 'rgba(' + col + ',.95)'; ctx.beginPath(); ctx.moveTo(bx - A, ey); ctx.lineTo(bx + A, ey); ctx.stroke(); ctx.fillStyle = 'rgb(' + col + ')'; ctx.beginPath(); ctx.moveTo(bx - A - 12 * u, ey - 9 * u); ctx.lineTo(bx - A - 12 * u, ey + 9 * u); ctx.lineTo(bx - A - 1, ey); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(bx + A + 12 * u, ey - 9 * u); ctx.lineTo(bx + A + 12 * u, ey + 9 * u); ctx.lineTo(bx + A + 1, ey); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ex, ey, 9 * u, 0, TAU); ctx.stroke(); }
+        ctx.restore(); }
       ps.forEach(function (q) { ctx.fillStyle = 'rgba(' + (q.g ? '255,220,140' : '255,240,180') + ',' + Math.max(0, q.l / q.m) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, TAU); ctx.fill(); });
       // the chalkboard: whoever is up has the lit frame
       ['a', 'b'].forEach(function (s, i) { var x = i ? W - 12 - 156 : 12, on = S.turn === s && !S.over, col = COL[s]; ctx.fillStyle = '#6a4a2a'; rrect(x - 3, 51, 162, 72, 10); ctx.fill(); ctx.fillStyle = '#1c2b25'; rrect(x, 54, 156, 66, 8); ctx.fill(); if (on) { ctx.strokeStyle = 'rgba(' + col + ',.95)'; ctx.lineWidth = 2.5; rrect(x - 3, 51, 162, 72, 10); ctx.stroke(); }
@@ -90,7 +101,7 @@
       ctx.textAlign = 'center'; for (var k = 0; k < 3; k++) { ctx.fillStyle = k < S.thrown ? 'rgb(' + COL[S.turn] + ')' : 'rgba(255,255,255,.15)'; ctx.beginPath(); ctx.arc(W / 2 - 14 + k * 14, 70, 4.5, 0, TAU); ctx.fill(); }
       if (mode === 'x01' && !S.over && S.phase === 'aim') { var hn = hint(S.score[S.turn]); if (hn) { ctx.fillStyle = 'rgba(155,232,181,.95)'; ctx.font = 'italic 600 ' + 13 * u + 'px Georgia,serif'; ctx.fillText(hn, W / 2, H - 14); } }
       if (S.msgT > 0 && S.last && !announce) { ctx.globalAlpha = Math.min(1, S.msgT * 1.5); ctx.fillStyle = '#F2C879'; ctx.font = '700 ' + 22 * u + 'px Georgia,serif'; ctx.fillText(S.last, W / 2, by + R * 1.38); ctx.globalAlpha = 1; }
-      else if (S.phase === 'aim' && !aim && !announce) { ctx.fillStyle = 'rgba(237,232,220,.85)'; ctx.font = 'italic ' + 16 * u + 'px Georgia,serif'; ctx.fillText(nm[S.turn].name + ': drag to aim, let go to throw', W / 2, by + R * 1.38); }
+      else if (S.phase === 'aim' && aim && !announce && S.thrown === 0 && S.turns < 2) { ctx.fillStyle = 'rgba(237,232,220,.9)'; ctx.font = 'italic ' + 16 * u + 'px Georgia,serif'; ctx.fillText(nm[S.turn].name + ': tap to lock ' + (aim.stage === 'x' ? 'across' : 'up and down'), W / 2, by + R * 1.38); }
       if (announce) { var a = announce, sc = 1 + Math.max(0, a.l - 1.5) * 0.4; ctx.save(); ctx.translate(W / 2, by + R * 1.36); ctx.scale(sc, sc); ctx.globalAlpha = Math.min(1, a.l * 2); ctx.fillStyle = 'rgba(14,17,32,.7)'; var tw = ctx.measureText(a.t).width; ctx.font = '700 ' + 24 * u + 'px Georgia,serif'; tw = ctx.measureText(a.t).width; rrect(-tw / 2 - 14, -22 * u, tw + 28, 38 * u, 10); ctx.fill(); ctx.fillStyle = a.c; ctx.textBaseline = 'middle'; ctx.fillText(a.t, 0, -3 * u); ctx.restore(); ctx.textBaseline = 'alphabetic'; }
       ctx.textBaseline = 'alphabetic';
     }
@@ -99,16 +110,14 @@
       K.picker(host, { title: 'Darts', sub: 'Three darts a turn. Two quick ways to play.', opts: [{ id: 'x01', title: 'Two-oh-one' + (last === 'x01' ? '  ·  last time' : ''), sub: 'Count down from 201 to exactly zero. Hints when you are close.' }, { id: 'atc', title: 'Around the Clock' + (last === 'atc' ? '  ·  last time' : ''), sub: 'Hit 1, then 2, up to 10. Doubles and trebles jump you ahead. About two minutes.' }] }, function (id) { mode = id; K.set('dt.mode', id); startGame(); }); }
     function startGame() {
       host.innerHTML = ''; c = K.canvas(host); ctx = c.ctx; lay(); S = fresh(); S.turn = Math.random() < 0.5 ? 'a' : 'b'; ps = []; announce = null; status(); c.cv.style.touchAction = 'none';
-      c.cv.addEventListener('pointerdown', function (e) { if (S.phase !== 'aim' || S.over) return; e.preventDefault(); try { c.cv.setPointerCapture(e.pointerId); } catch (x) {} var r = c.cv.getBoundingClientRect(); aim = { id: e.pointerId, x: e.clientX - r.left, y: e.clientY - r.top, still: 0, dx: 0, dy: 0 }; });
-      c.cv.addEventListener('pointermove', function (e) { if (!aim || e.pointerId !== aim.id) return; var r = c.cv.getBoundingClientRect(), nx = e.clientX - r.left, ny = e.clientY - r.top; aim.dx += nx - aim.x; aim.dy += ny - aim.y; aim.x = nx; aim.y = ny; aim.still = Math.max(0, aim.still - 0.2); });
-      c.cv.addEventListener('pointerup', function (e) { if (!aim || e.pointerId !== aim.id) return; if (S.phase === 'aim') throwDart(); aim = null; }); c.cv.addEventListener('pointercancel', function () { aim = null; });
+      c.cv.addEventListener('pointerdown', function (e) { e.preventDefault(); lock(); }); aim = null;
       stop = K.loop(function (dt, t) { step(dt); draw(t); });
     }
     menu();
     return { stop: function () { if (stop) stop(); }, resize: function () { if (c && S) lay(); },
-      peek: function () { return { S: function () { return S; }, step: step, score: function (dx, dy) { return score(dx, dy, R); }, R: function () { return R; }, bx: function () { return bx; }, by: function () { return by; }, throwAt: function (x, y) { aim = { x: x, y: y + 74 * u, still: 2, dx: 0, dy: 0 }; var w = wobble(clock); aim.x -= w.x; aim.y -= w.y; throwDart(); aim = null; }, start: function (m) { mode = m; startGame(); }, hint: hint }; } };
+      peek: function () { return { S: function () { return S; }, step: step, score: function (dx, dy) { return score(dx, dy, R); }, R: function () { return R; }, bx: function () { return bx; }, by: function () { return by; }, throwAt: function (x, y) { aim = null; throwDart(x, y); }, lock: lock, aim: function () { return aim; }, sweepPos: function () { return aim ? sweep() : null; }, start: function (m) { mode = m; startGame(); }, hint: hint }; } };
   }
 
   root.CoupleDarts = { id: 'darts', title: 'Darts', blurb: 'Two-oh-one down to zero, or around the clock.', music: null, make: make, score: score, ORDER: ORDER, hint: hint,
-    how: ['<b>Press and drag</b> to aim: the crosshair floats above your thumb and shakes like a held breath. It calms when you hold still. <b>Let go to throw.</b>', '<b>Two-oh-one:</b> count down to exactly zero, three darts a turn. Go below zero and you bust. A hint appears when you are close.', '<b>Around the Clock:</b> hit 1, then 2, up to 10. A double jumps two, a treble three.'] };
+    how: ['<b>Swing and lock.</b> A line sweeps across the board: <b>tap</b> to lock it. A second line sweeps up and down: <b>tap</b> again. The dart lands where they cross. The middle is fast, so the bull is hard to stop on.', '<b>Two-oh-one:</b> count down to exactly zero, three darts a turn. Go below zero and you bust. A hint appears when you are close.', '<b>Around the Clock:</b> hit 1, then 2, up to 10. A double jumps two, a treble three.'] };
 })(window);
