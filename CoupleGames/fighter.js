@@ -157,6 +157,24 @@
       if (S.msgT > 0) { ctx.fillStyle = '#F2C879'; ctx.font = '700 ' + 70 * u + 'px Georgia,serif'; ctx.textAlign = 'center'; ctx.globalAlpha = Math.min(1, S.msgT); ctx.fillText(S.msg, W / 2, H * 0.42); ctx.globalAlpha = 1; }
       if (S.flash > 0) { ctx.fillStyle = 'rgba(255,240,210,' + S.flash * 0.5 + ')'; ctx.fillRect(0, 0, W, H); }
       var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.4, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.4)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+      ctx.restore(); legend('a', t); legend('b', t);
+    }
+    // ----- the moves, always on screen: one card at the foot of each half, in screen pixels (not the zoomed scene) -----
+    function legend(seat, t) {
+      if (!S) return; var F = S[seat], sw = c.W, sh = c.H, hw = sw / 2, k = Math.max(0.82, Math.min(1.2, sw / 393)), pw = hw - 12, ph = 132 * k, px = seat === 'a' ? 6 : hw + 6, py = sh - ph - 6, col = COL[seat];
+      var tw = F.face > 0 ? '\u2192' : '\u2190', aw = F.face > 0 ? '\u2190' : '\u2192', ready = F.meter >= 100;
+      var M = [['Drag \u2194', 'Walk'], ['Tap', 'Punch'], ['Flick toward ' + tw, 'Kick'], ['Flick away ' + aw, 'Hop back'], ['Flick up \u2191', 'Jump'], ['Hold still', 'Block'], ['Tap twice', 'Fireball'], [ready ? 'Flick down \u2193' : 'Flick \u2193, full bar', 'SUPER']];
+      ctx.save(); ctx.fillStyle = 'rgba(10,11,28,.78)'; ctx.strokeStyle = 'rgba(' + col + ',.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px + 10, py); ctx.arcTo(px + pw, py, px + pw, py + ph, 10); ctx.arcTo(px + pw, py + ph, px, py + ph, 10); ctx.arcTo(px, py + ph, px, py, 10); ctx.arcTo(px, py, px + pw, py, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgb(' + col + ')'; ctx.font = '700 ' + 9.5 * k + 'px -apple-system,sans-serif'; ctx.fillText((nm[seat].name + ' \u00b7 your thumb, your half').toUpperCase(), px + 9, py + 14 * k);
+      var cw = (pw - 18) / 2, rh = 26 * k, y0 = py + 20 * k;
+      M.forEach(function (m, i) {
+        var cx = px + 9 + (i % 2) * cw, cy = y0 + Math.floor(i / 2) * rh, sup = i === 7, glow = sup && ready ? 0.65 + 0.35 * Math.sin(t * 9) : 0;
+        ctx.fillStyle = sup ? 'rgba(242,200,121,' + (ready ? 0.12 + 0.2 * glow : 0.06) + ')' : 'rgba(255,255,255,.05)'; ctx.beginPath(); ctx.rect(cx - 2, cy, cw - 3, rh - 3); ctx.fill();
+        if (sup) { ctx.strokeStyle = 'rgba(242,200,121,' + (ready ? 0.9 : 0.3) + ')'; ctx.lineWidth = 1; ctx.strokeRect(cx - 1.5, cy + 0.5, cw - 4, rh - 4); }
+        var sz = 9 * k; ctx.font = sz + 'px -apple-system,sans-serif'; while (sz > 6.5 && ctx.measureText(m[0]).width > cw - 10) { sz -= 0.5; ctx.font = sz + 'px -apple-system,sans-serif'; }
+        ctx.fillStyle = 'rgba(237,232,220,.7)'; ctx.fillText(m[0], cx + 3, cy + 9.5 * k);
+        ctx.font = '700 ' + 12 * k + 'px Georgia,serif'; ctx.fillStyle = sup ? (ready ? '#F2C879' : 'rgba(242,200,121,.6)') : '#F4F1E8'; ctx.fillText(m[1], cx + 3, cy + 21 * k);
+      });
       ctx.restore();
     }
     function frame(dt, t) { acc += dt; var n = 0; while (acc >= 1 / 60 && n < 4) { step(1 / 60); acc -= 1 / 60; n++; } if (acc > 0.1) acc = 0; draw(t); }
@@ -196,5 +214,5 @@
   }
 
   root.CoupleFight = { id: 'fight', title: 'Street Fight', blurb: 'Punch, kick, block, fireball.', music: 'play', make: make,
-    how: ['Pick a fighter each. Then use your thumb on <b>your half</b>: <b>drag</b> to walk, <b>tap</b> to punch, <b>flick toward them</b> to kick, <b>flick up</b> to jump, <b>hold</b> to block, <b>double-tap</b> for a fireball.', 'Hits and blocks fill your purple <b>super meter</b>. When it glows gold, <b>flick down</b> for your SUPER. Chain hits for a combo.', 'Forty seconds a round. First to two rounds wins.'] };
+    how: ['Pick a fighter each. Then use your thumb on <b>your half</b> (the moves are listed at the foot of your half the whole fight): <b>drag</b> to walk, <b>tap</b> to punch, <b>flick toward them</b> to kick, <b>flick away</b> to hop back, <b>flick up</b> to jump, <b>hold still</b> to block, <b>tap twice</b> for a fireball.', 'Hits and blocks fill your purple <b>super meter</b>. When it glows gold, <b>flick down</b> for your SUPER. Chain hits for a combo.', 'Forty seconds a round. First to two rounds wins.'] };
 })(window);

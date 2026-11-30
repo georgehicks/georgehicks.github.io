@@ -16,9 +16,9 @@
   }
 
   function make(host, api) {
-    var nm = api.names, c = null, ctx = null, W = 0, H = 0, u = 1, S = null, stop = null, acc = 0, lw = 0, lx = {}, top = 8, hz = 0, bottom = 0, ph = 0.7; top = 8;
+    var nm = api.names, c = null, ctx = null, W = 0, H = 0, u = 1, S = null, stop = null, acc = 0, lw = 0, lx = {}, top = 8, hz = 0, bottom = 0, pnl = 0, ph = 0.7; top = 8;
 
-    function lay() { c.size(); W = c.W; H = c.H; u = W / 393; lw = (W - 28 * u) / 2; lx.a = 10 * u; lx.b = 18 * u + lw; hz = top + (H - top) * 0.36; bottom = H - 4; }
+    function lay() { c.size(); W = c.W; H = c.H; u = W / 393; lw = (W - 28 * u) / 2; lx.a = 10 * u; lx.b = 18 * u + lw; hz = top + (H - top) * 0.36; pnl = 104 * u; bottom = H - pnl; }
     function fresh() {
       var items = course(K.ri(1, 1e6)), lane = function () { return { x: 0.5, tx: 0.5, d: 0, v: 0, slow: 0, boost: 0, slick: 0, hit: 0, finished: 0, items: items.map(function (i) { return { y: i.y, x: i.x, k: i.k, done: 0 }; }), extra: [], tilt: 0, ps: [], bounce: 0, msg: '', msgT: 0, flash: 0, cam: 0, sx: 0 }; };
       ph = Math.random() * 6; return { a: lane(), b: lane(), t: 0, phase: 'count', cd: 3.4, over: false, win: null, shake: 0 };
@@ -27,7 +27,7 @@
       var L = S[s], O = S[other], base = 215 + (L.d / LEN) * 110, behind = Math.max(0, O.d - L.d), tow = Math.min(0.07, behind / 4500);
       var target = base * (1 + tow) * (L.boost > 0 ? 1.7 : 1) * (L.slow > 0 ? 0.48 : 1); L.v += (target - L.v) * Math.min(1, dt * 3.5); L.d += L.v * u * dt; L.boost = Math.max(0, L.boost - dt); L.slow = Math.max(0, L.slow - dt); L.hit = Math.max(0, L.hit - dt); L.slick = Math.max(0, L.slick - dt); L.flash = Math.max(0, L.flash - dt * 3); L.bounce += dt * L.v * 0.05;
       var follow = L.slick > 0 ? 1.6 : 11, ox = L.x; L.x += (L.tx - L.x) * Math.min(1, dt * follow); if (L.slick > 0) L.x += Math.sin(S.t * 14) * 0.004; L.x = Math.max(0.1, Math.min(0.9, L.x)); L.tilt += (((L.x - ox) / Math.max(dt, 1e-3)) * 0.35 - L.tilt) * Math.min(1, dt * 10);
-      L.cam += curve(L.d, ph) * L.v * dt * 0.00035; // the mountains drift as the road bends
+      L.wh = (L.wh || 0) + (((L.tx - 0.5) / 0.4) * 1.75 - (L.wh || 0)) * Math.min(1, dt * 16); L.cam += curve(L.d, ph) * L.v * dt * 0.00035; // the mountains drift as the road bends
       L.items.concat(L.extra).forEach(function (it) { if (it.done) return; var dy = it.y - L.d; if (Math.abs(dy) < 20) { var dx = Math.abs(it.x - L.x), rad = it.k === 'rock' ? 0.13 : it.k === 'cone' ? 0.09 : it.k === 'oil' ? 0.1 : it.k === 'boost' ? 0.16 : 0.12;
         if (dx < rad + 0.04) { it.done = 1; if (it.k === 'cone') { L.slow = 1.6; L.hit = 0.5; L.v *= 0.5; puff(L, 10); L.flash = 0.6; K.thump(0.5, 160); } else if (it.k === 'rock') { L.slow = 2.8; L.hit = 0.7; L.v *= 0.28; puff(L, 18); S.shake = 0.6; L.flash = 1; K.thump(0.9, 100); }
           else if (it.k === 'boost') { L.boost = 1.6; K.chime([784, 1175], 0.05, 'square'); L.msg = 'BOOST!'; L.msgT = 0.9; }
@@ -97,6 +97,15 @@
       var gap = Oth.d - L.d; ctx.font = '700 ' + 13 * u + 'px -apple-system,sans-serif'; ctx.fillStyle = gap > 3 ? '#E9788A' : gap < -3 ? '#9BE8B5' : '#EDE8DC'; ctx.fillText(gap > 3 ? Math.round(gap) + ' m behind' : gap < -3 ? Math.round(-gap) + ' m ahead' : 'level', X, top + 50);
       if (L.msgT > 0) { ctx.globalAlpha = Math.min(1, L.msgT * 2); ctx.fillStyle = '#F2C879'; ctx.font = '700 ' + 22 * u + 'px Georgia,serif'; ctx.fillText(L.msg, X, hz + 40); ctx.globalAlpha = 1; }
       if (L.finished) { ctx.fillStyle = 'rgba(8,10,24,.55)'; ctx.fillRect(x0, top, lw, H - top); ctx.fillStyle = S.win === s ? '#F2C879' : '#EDE8DC'; ctx.font = '700 ' + 32 * u + 'px Georgia,serif'; ctx.fillText(S.win === s ? 'Winner!' : 'Finished', X, H * 0.45); }
+      // the steering: a wheel that turns as the thumb slides along the rail under it
+      var py = H - pnl, pg = ctx.createLinearGradient(0, py, 0, H); pg.addColorStop(0, '#171b36'); pg.addColorStop(1, '#090b1a'); ctx.fillStyle = pg; ctx.fillRect(x0, py, lw, pnl); ctx.fillStyle = 'rgba(' + col + ',.6)'; ctx.fillRect(x0, py, lw, 2);
+      wheel(X, py + 40 * u, 31 * u, L.wh || 0, col);
+      var rx0 = x0 + lw * 0.06, rw = lw * 0.88, ry = H - 19 * u, kx = rx0 + rw * Math.max(0.1, Math.min(0.9, L.tx));
+      ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = 9 * u; ctx.beginPath(); ctx.moveTo(rx0 + rw * 0.1, ry); ctx.lineTo(rx0 + rw * 0.9, ry); ctx.stroke();
+      ctx.strokeStyle = 'rgba(' + col + ',.45)'; ctx.lineWidth = 4 * u; ctx.beginPath(); ctx.moveTo(rx0 + rw * 0.5, ry); ctx.lineTo(kx, ry); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(rx0 + rw * 0.5 - 1, ry - 8 * u, 2, 16 * u);
+      ctx.fillStyle = 'rgba(237,232,220,.55)'; ctx.font = '700 ' + 15 * u + 'px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u2039', rx0 + rw * 0.03, ry); ctx.fillText('\u203a', rx0 + rw * 0.97, ry); ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = 'rgb(' + col + ')'; ctx.beginPath(); ctx.arc(kx, ry, 13 * u, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(kx - 3 * u, ry - 3.5 * u, 3.5 * u, 0, TAU); ctx.fill();
       ctx.restore();
     }
     function car(x, y, sc, col, tilt, hit, ghost, L) {
@@ -110,11 +119,18 @@
       var tl = ctx.createRadialGradient(0, 0, 1, 0, 0, 12 * sc); ctx.fillStyle = '#ff3a4a'; ctx.fillRect(-w * 0.46, -h * 0.34, w * 0.2, h * 0.14); ctx.fillRect(w * 0.26, -h * 0.34, w * 0.2, h * 0.14); if (!ghost) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,60,70,.35)'; ctx.beginPath(); ctx.arc(-w * 0.36, -h * 0.27, 9 * sc, 0, TAU); ctx.arc(w * 0.36, -h * 0.27, 9 * sc, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
       ctx.fillStyle = '#EDE8DC'; ctx.fillRect(-w * 0.14, -h * 0.2, w * 0.28, h * 0.12); ctx.restore();
     }
+    function wheel(cx, cy, r, a, col) {
+      ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(2, 4, r, 0, TAU); ctx.fill(); ctx.rotate(a); ctx.lineCap = 'round';
+      ctx.strokeStyle = '#262b46'; ctx.lineWidth = r * 0.24; ctx.beginPath(); ctx.arc(0, 0, r * 0.86, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = r * 0.05; ctx.beginPath(); ctx.arc(0, 0, r * 0.97, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, r * 0.74, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgb(' + col + ')'; ctx.lineWidth = r * 0.24; ctx.beginPath(); ctx.arc(0, 0, r * 0.86, -Math.PI / 2 - 0.3, -Math.PI / 2 + 0.3); ctx.stroke();
+      ctx.strokeStyle = '#323859'; ctx.lineWidth = r * 0.17; ctx.beginPath(); ctx.moveTo(-r * 0.78, 0); ctx.lineTo(r * 0.78, 0); ctx.moveTo(0, 0); ctx.lineTo(0, r * 0.78); ctx.stroke();
+      ctx.fillStyle = '#434a73'; ctx.beginPath(); ctx.arc(0, 0, r * 0.25, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(' + col + ')'; ctx.beginPath(); ctx.arc(0, 0, r * 0.11, 0, TAU); ctx.fill(); ctx.restore();
+    }
     function draw(t) {
       ctx.fillStyle = '#080A18'; ctx.fillRect(0, 0, W, H); laneDraw('a', t); laneDraw('b', t);
       var gx = W / 2, tp = top + 70, bt = H - 30; ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(gx - 2, tp, 4, bt - tp); ['a', 'b'].forEach(function (s) { var y = bt - (bt - tp) * Math.min(1, S[s].d / LEN); ctx.fillStyle = s === 'a' ? '#E9788A' : '#8FD3FF'; ctx.beginPath(); ctx.arc(gx + (s === 'a' ? -6 : 6), y, 6, 0, TAU); ctx.fill(); }); ctx.fillStyle = '#F2C879'; ctx.fillRect(gx - 9, tp - 2, 18, 4);
       if (S.phase === 'count') { ctx.fillStyle = 'rgba(8,10,24,.5)'; ctx.fillRect(0, top, W, H); var n = Math.ceil(S.cd); ctx.fillStyle = '#F2C879'; ctx.font = '700 ' + 110 * u + 'px Georgia,serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(S.cd > 3 ? '' : n || 'GO', W / 2, H * 0.42); ctx.textBaseline = 'alphabetic';
-        for (var i = 0; i < 3; i++) { ctx.fillStyle = S.cd <= 3 - i ? (S.cd <= 0.5 ? '#9BE8B5' : '#E9788A') : 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(W / 2 + (i - 1) * 30, H * 0.56, 10, 0, TAU); ctx.fill(); } ctx.font = 'italic ' + 15 * u + 'px Georgia,serif'; ctx.fillStyle = '#EDE8DC'; ctx.fillText('Slide your thumb left and right in your own lane', W / 2, H * 0.64); }
+        for (var i = 0; i < 3; i++) { ctx.fillStyle = S.cd <= 3 - i ? (S.cd <= 0.5 ? '#9BE8B5' : '#E9788A') : 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(W / 2 + (i - 1) * 30, H * 0.56, 10, 0, TAU); ctx.fill(); } ctx.font = 'italic ' + 15 * u + 'px Georgia,serif'; ctx.fillStyle = '#EDE8DC'; ctx.fillText('Slide your thumb along your rail. The wheel turns with you', W / 2, H * 0.64); }
     }
     function frame(dt, t) { acc += dt; var n = 0; while (acc >= 1 / 60 && n < 4) { step(1 / 60); acc -= 1 / 60; n++; } if (acc > 0.1) acc = 0; draw(t); }
     function go() {
