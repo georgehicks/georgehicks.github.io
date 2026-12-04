@@ -36,7 +36,7 @@
 
     function later(fn, ms) { var id = setTimeout(function () { tos = tos.filter(function (x) { return x !== id; }); fn(); }, ms); tos.push(id); return id; }
     function clear() { if (tm) clearInterval(tm); tm = null; tos.forEach(clearTimeout); tos = []; }
-    function begin() { if (api.faceSeat) api.faceSeat(null); host.innerHTML = ''; clear(); var last = K.get('mc.mode', null);
+    function begin() { host.innerHTML = ''; clear(); var last = K.get('mc.mode', null);
       K.picker(host, { title: 'Memory Cards', sub: 'Flip pairs. Two ways to play.', opts: [{ id: 'turns', title: 'Take turns' + (last === 'turns' ? '  ·  last time' : ''), sub: 'Eight seconds a try, streaks score more, one Sparkle each. Most points wins.' }, { id: 'together', title: 'Together' + (last === 'together' ? '  ·  last time' : ''), sub: 'One team, one clock. Clear the whole table.' }] }, function (id) { mode = id; K.set('mc.mode', id); sizes(); }); }
     function sizes() { host.innerHTML = ''; K.picker(host, { title: 'How big a table?', opts: Object.keys(SZ).map(function (k) { return { id: k, title: SZ[k].l, sub: SZ[k].d + (mode === 'together' ? ' ' + SZ[k].t + ' seconds.' : '') }; }) }, function (k) { size = k; start(); }); }
     function start() {
@@ -60,7 +60,6 @@
     function pass() { st.streak = 0; st.turn = st.turn === 'a' ? 'b' : 'a'; st.tleft = TURN; K.blip(240, 0.1, 'triangle', 0.8); banner(nm[st.turn].name + '’s turn'); paint(); }
     function banner(t) { var b = K.el('div', 'mc-ban', t); ui.box.appendChild(b); later(function () { b.remove(); }, 1150); }
     function paint() {
-      if (api.faceSeat) api.faceSeat(mode === 'turns' && !st.over ? st.turn : null);
       if (mode === 'turns') { ['a', 'b'].forEach(function (s) { ui.p[s].classList.toggle('on', st.turn === s && !st.over); ui.p[s].querySelector('b').textContent = st.score[s]; ui.p[s].querySelector('.mc-sp').classList.toggle('used', !st.spark[s]); }); ui.tb.className = 'mc-tm ' + st.turn; api.status(st.over ? '' : nm[st.turn].name + '’s turn'); }
       else { var f = host.querySelector('#mcf'); if (f) f.textContent = st.flips + ' flips'; ui.p.t.querySelector('.mc-sp').classList.toggle('used', !st.spark.t); api.status(Object.keys(st.done).length / 2 + ' of ' + SZ[size].n + ' pairs'); }
     }

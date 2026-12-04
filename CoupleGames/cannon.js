@@ -21,7 +21,11 @@
   function make(host, api) {
     var nm = api.names, c = null, ctx = null, W = 0, H = 0, u = 1, field = null, weather = null, mask = null, terr = null, S = null, stop = null, acc = 0, drag = { a: null, b: null }, fieldId = 'hills', sky = null, hold = { a: 0, b: 0 }, holdId = { a: null, b: null };
 
-    function lay() { c.size(); W = c.W | 0; H = c.H | 0; u = W / 393; }
+    function lay() { c.size(); W = c.W | 0; H = c.H | 0; u = Math.max(0.75, Math.min(1.2, H / 340)); c.cv.style.width = '100%'; c.cv.style.height = '100%'; }
+    // the shell icons: a row of five in each player's own bottom corner
+    function tray(sd) { var bw = Math.min((W / 2 - 16) / 5, 58 * u); return { x: sd === 'a' ? 8 : W - 8 - bw * 5, bw: bw, y: H - 52 * u, h: 46 * u }; }
+    // a touch in the game's own pixels, whichever way the game is turned
+    function at(e) { var q = api.local(e, c.cv); return { x: q.x * W / c.cv.clientWidth, y: q.y * H / c.cv.clientHeight }; }
     // ----- the ground: a mask (1 = solid) plus a picture of it, both carved by the same circles -----
     function solidAt(x, y) { x |= 0; y |= 0; return x >= 0 && x < W && y >= 0 && y < H && mask[y * W + x] === 1; }
     function carve(cx, cy, r) {
@@ -33,14 +37,14 @@
     function buildGround(kind) {
       mask = new Uint8Array(W * H); terr = document.createElement('canvas'); terr.width = W; terr.height = H; var g = terr.getContext('2d'), top = new Float32Array(W), x, y;
       var ph = Math.random() * 6, ph2 = Math.random() * 6;
-      if (kind === 'hills') for (x = 0; x < W; x++) top[x] = H * 0.64 + Math.sin(x / W * 5 + ph) * H * 0.07 + Math.sin(x / W * 11 + ph2) * H * 0.025;
+      if (kind === 'hills') for (x = 0; x < W; x++) top[x] = H * 0.59 + Math.sin(x / W * 6 + ph) * H * 0.085 + Math.sin(x / W * 15 + ph2) * H * 0.03;
       else if (kind === 'canyon') for (x = 0; x < W; x++) { var t = Math.abs(x - W / 2) / (W / 2); top[x] = H * 0.52 + Math.pow(1 - Math.min(1, t * 1.15), 2) * H * 0.34 + Math.sin(x / W * 14 + ph) * H * 0.012; }
       else for (x = 0; x < W; x++) top[x] = H * 0.7;
       if (kind === 'islands') {
-        var blobs = [[W * 0.16, H * 0.6, W * 0.17], [W * 0.5, H * 0.5, W * 0.15], [W * 0.84, H * 0.6, W * 0.17]];
+        var bw = Math.min(W * 0.17, H * 0.34), blobs = [[W * 0.14, H * 0.6, bw], [W * 0.5, H * 0.52, bw * 0.9], [W * 0.86, H * 0.6, bw]];
         for (y = 0; y < H; y++) for (x = 0; x < W; x++) { for (var i = 0; i < 3; i++) { var b = blobs[i], dx = (x - b[0]) / b[2], dy = (y - b[1]) / (b[2] * 0.62); if (dy > -0.35 && dx * dx + (dy < 0 ? dy * dy * 4 : dy * dy * 1.1) < 1 + Math.sin(x * 0.2 + i) * 0.04) { mask[y * W + x] = 1; break; } } }
       } else for (x = 0; x < W; x++) for (y = Math.max(0, top[x] | 0); y < H; y++) mask[y * W + x] = 1;
-      var spots = { a: W * 0.12, b: W * 0.88 }; if (kind === 'islands') { spots.a = W * 0.16; spots.b = W * 0.84; }
+      var spots = { a: W * 0.12, b: W * 0.88 }; if (kind === 'islands') { spots.a = W * 0.14; spots.b = W * 0.86; }
       ['a', 'b'].forEach(function (s) { var cx = spots[s] | 0, gy = H; for (var yy = 0; yy < H; yy++) if (mask[yy * W + cx]) { gy = yy; break; } for (var xx = cx - 24; xx <= cx + 24; xx++) { if (xx < 0 || xx >= W) continue; for (var y2 = 0; y2 < H; y2++) mask[y2 * W + xx] = y2 >= gy ? 1 : 0; } });
       var img = g.createImageData(W, H), px = img.data;
       for (y = 0; y < H; y++) for (x = 0; x < W; x++) { if (!mask[y * W + x]) continue; var up = y > 0 ? mask[(y - 1) * W + x] : 0, depth = 0; if (up) { var k = 0; while (k < 12 && y - k > 0 && mask[(y - k - 1) * W + x]) k++; depth = k; }
@@ -65,7 +69,7 @@
       var mk = function (x) { var C = { x: x, hp: 100, hpMax: 100, ang: 0, ammo: [1e9, 3, 3, 3, 3], sel: 0, y: 0, recoil: 0, fuel: 1, last: null, lastAng: null, lastPow: null, reload: 0, rmax: 1 }; C.y = groundY(x); return C; };
       var trees = []; for (var i = 0; i < 9; i++) trees.push({ x: W * (0.1 + 0.8 * Math.random()), s: 0.8 + Math.random() * 0.6, k: Math.random() < 0.3 ? 'bush' : 'pine', alive: 1 });
       var clouds = []; for (var q = 0; q < 5; q++) clouds.push({ x: Math.random() * W, y: H * (0.08 + Math.random() * 0.25), s: 0.7 + Math.random() * 1.1, v: 4 + Math.random() * 8 });
-      return { a: mk(kind === 'islands' ? W * 0.16 : W * 0.12), b: mk(kind === 'islands' ? W * 0.84 : W * 0.88), wind: newWind(), windT: 0, windN: 4, crateT: 9, clock: 0, lastOwner: null, sd: false, stT: 0, shots: [], ps: [], fx: [], phase: 'play', t: 0, msg: '', msgT: 0, over: false, round: 0, shake: 0, streaks: [], pops: [], crates: [], trees: trees, clouds: clouds, flash: 0 };
+      return { a: mk(kind === 'islands' ? W * 0.14 : W * 0.12), b: mk(kind === 'islands' ? W * 0.86 : W * 0.88), wind: newWind(), windT: 0, windN: 4, crateT: 9, clock: 0, lastOwner: null, sd: false, stT: 0, shots: [], ps: [], fx: [], phase: 'play', t: 0, msg: '', msgT: 0, over: false, round: 0, shake: 0, streaks: [], pops: [], crates: [], trees: trees, clouds: clouds, flash: 0 };
     }
     function status() { api.status(S.over ? '' : 'wind ' + (Math.abs(S.wind) < 0.5 ? 'still' : (S.wind > 0 ? '→ ' : '← ') + Math.abs(S.wind).toFixed(0)) + (S.sd ? '  ·  sudden death' : '')); }
     function pop(x, y, t, col) { S.pops.push({ x: x, y: y, t: t, c: col || '#F2C879', l: 1.3 }); }
@@ -187,11 +191,11 @@
         else { ctx.strokeStyle = 'rgba(255,235,200,' + 0.7 * (1 - p) + ')'; ctx.lineWidth = 3 * (1 - p) + 1; ctx.beginPath(); ctx.arc(f.x, f.y, f.R * p, 0, TAU); ctx.stroke(); } });
       S.ps.forEach(function (p) { var a = Math.max(0, p.l / p.m); ctx.fillStyle = 'rgba(' + p.c + ',' + a + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); });
       S.pops.forEach(function (p) { ctx.globalAlpha = Math.min(1, p.l * 1.5); ctx.fillStyle = p.c; ctx.font = '700 ' + 17 * u + 'px Georgia,serif'; ctx.textAlign = 'center'; ctx.fillText(p.t, p.x, p.y); ctx.globalAlpha = 1; });
-      var wx = W / 2, wy = 66; ctx.fillStyle = 'rgba(14,17,32,.8)'; ctx.fillRect(wx - 78, wy - 16, 156, 32); ctx.strokeStyle = 'rgba(242,200,121,.4)'; ctx.strokeRect(wx - 78, wy - 16, 156, 32); ctx.fillStyle = '#EDE8DC'; ctx.font = '600 12px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('WIND ' + (Math.abs(S.wind) < 0.5 ? 'still' : Math.abs(S.wind).toFixed(0)), wx, wy);
+      var wx = W / 2, wy = 24; ctx.fillStyle = 'rgba(14,17,32,.8)'; ctx.fillRect(wx - 78, wy - 16, 156, 32); ctx.strokeStyle = 'rgba(242,200,121,.4)'; ctx.strokeRect(wx - 78, wy - 16, 156, 32); ctx.fillStyle = '#EDE8DC'; ctx.font = '600 12px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('WIND ' + (Math.abs(S.wind) < 0.5 ? 'still' : Math.abs(S.wind).toFixed(0)), wx, wy);
       if (Math.abs(S.wind) >= 0.5) { ctx.strokeStyle = '#F2C879'; ctx.lineWidth = 3; var L = Math.min(60, Math.abs(S.wind) * 4) * Math.sign(S.wind); ctx.beginPath(); ctx.moveTo(wx - L / 2, wy + 11); ctx.lineTo(wx + L / 2, wy + 11); ctx.lineTo(wx + L / 2 - 6 * Math.sign(S.wind), wy + 7); ctx.moveTo(wx + L / 2, wy + 11); ctx.lineTo(wx + L / 2 - 6 * Math.sign(S.wind), wy + 15); ctx.stroke(); }
-      if (!S.over) { ctx.textBaseline = 'alphabetic'; ['a', 'b'].forEach(function (sd) { var C = S[sd], x0 = sd === 'a' ? 8 : W / 2 + 8, bw = (W / 2 - 16) / 5, by = H - 62 * u;
-          AMMO.forEach(function (am, i) { var on = C.sel === i, empty = !am.inf && C.ammo[i] <= 0, x = x0 + i * bw; ctx.fillStyle = on ? 'rgba(' + COL[sd] + ',.3)' : 'rgba(14,17,32,.88)'; rr(x + 1.5, by, bw - 3, 50 * u, 9); ctx.fill(); ctx.strokeStyle = on ? 'rgb(' + COL[sd] + ')' : 'rgba(255,255,255,.18)'; ctx.lineWidth = on ? 2.4 : 1; ctx.stroke(); ctx.globalAlpha = empty ? 0.35 : 1; icon(i, x + bw / 2, by + 20 * u, 11 * u, on); ctx.fillStyle = '#F2C879'; ctx.font = '600 ' + 12 * u + 'px Georgia,serif'; ctx.textAlign = 'center'; ctx.fillText(am.inf ? '∞' : C.ammo[i], x + bw / 2, by + 44 * u); ctx.globalAlpha = 1; });
-          ctx.fillStyle = 'rgba(237,232,220,.8)'; ctx.font = '600 ' + 11 * u + 'px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(AMMO[C.sel].n, x0 + (W / 2 - 16) / 2, by - 6 * u); }); }
+      if (!S.over) { ctx.textBaseline = 'alphabetic'; ['a', 'b'].forEach(function (sd) { var C = S[sd], T = tray(sd), x0 = T.x, bw = T.bw, by = T.y;
+          AMMO.forEach(function (am, i) { var on = C.sel === i, empty = !am.inf && C.ammo[i] <= 0, x = x0 + i * bw; ctx.fillStyle = on ? 'rgba(' + COL[sd] + ',.3)' : 'rgba(14,17,32,.88)'; rr(x + 1.5, by, bw - 3, T.h, 9); ctx.fill(); ctx.strokeStyle = on ? 'rgb(' + COL[sd] + ')' : 'rgba(255,255,255,.18)'; ctx.lineWidth = on ? 2.4 : 1; ctx.stroke(); ctx.globalAlpha = empty ? 0.35 : 1; icon(i, x + bw / 2, by + 18 * u, 10 * u, on); ctx.fillStyle = '#F2C879'; ctx.font = '600 ' + 12 * u + 'px Georgia,serif'; ctx.textAlign = 'center'; ctx.fillText(am.inf ? '∞' : C.ammo[i], x + bw / 2, by + 40 * u); ctx.globalAlpha = 1; });
+          ctx.fillStyle = 'rgba(237,232,220,.8)'; ctx.font = '600 ' + 11 * u + 'px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(AMMO[C.sel].n, x0 + bw * 2.5, by - 5 * u); }); }
       if (S.clock < 8 && !S.over) { ctx.font = 'italic ' + 14 * u + 'px Georgia,serif'; ctx.textAlign = 'center'; ['a', 'b'].forEach(function (sd) { ctx.fillStyle = 'rgba(' + COL[sd] + ',' + Math.min(1, (8 - S.clock)) * 0.95 + ')'; var cx = sd === 'a' ? W * 0.25 : W * 0.75; ctx.fillText(nm[sd].name + ': pull back anywhere', cx, H * 0.3); ctx.fillText('on your side to fire', cx, H * 0.3 + 18 * u); }); }
       if (S.flash > 0) { ctx.fillStyle = 'rgba(255,230,190,' + S.flash * 0.4 + ')'; ctx.fillRect(0, 0, W, H); }
       var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.4, W / 2, H / 2, Math.max(W, H) * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.35)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
@@ -203,13 +207,13 @@
     // ----- touch: choose a shell, shuffle with the arrows, or pull back anywhere to aim -----
     function seatOf(x) { return x < W / 2 ? 'a' : 'b'; }
     function onDown(e) {
-      if (S.phase !== 'play' || S.over) return; e.preventDefault(); try { c.cv.setPointerCapture(e.pointerId); } catch (x) {} var r = c.cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, sd = seatOf(x), C = S[sd];
+      if (S.phase !== 'play' || S.over) return; e.preventDefault(); try { c.cv.setPointerCapture(e.pointerId); } catch (x) {} var q0 = at(e), x = q0.x, y = q0.y, sd = seatOf(x), C = S[sd];
       if (drag[sd] || holdId[sd] !== null) return;
-      var x0 = sd === 'a' ? 8 : W / 2 + 8, bw = (W / 2 - 16) / 5, by = H - 62 * u; if (y > by - 6 && y < by + 54 * u) { var i = Math.floor((x - x0) / bw); if (i >= 0 && i < 5 && (AMMO[i].inf || C.ammo[i] > 0)) { C.sel = i; K.tick(1); } return; }
+      var T = tray(sd); if (y > T.y - 6 && x >= T.x && x < T.x + T.bw * 5) { var i = Math.floor((x - T.x) / T.bw); if (i >= 0 && i < 5 && (AMMO[i].inf || C.ammo[i] > 0)) { C.sel = i; K.tick(1); } return; }
       for (var d = -1; d <= 1; d += 2) { if (Math.hypot(x - (C.x + d * 34 * u), y - (C.y + 20 * u)) < 20 * u) { hold[sd] = d; holdId[sd] = e.pointerId; return; } }
       drag[sd] = { id: e.pointerId, seat: sd, x0: x, y0: y, ang: C.ang || (sd === 'a' ? -0.7 : -Math.PI + 0.7), power: 0 };
     }
-    function onMove(e) { ['a', 'b'].forEach(function (sd) { var dg = drag[sd]; if (!dg || e.pointerId !== dg.id) return; var r = c.cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, dx = dg.x0 - x, dy = dg.y0 - y, d = Math.hypot(dx, dy); if (d > 6) { dg.ang = Math.atan2(dy, dx); dg.power = Math.min(1, d / (130 * u)); } }); }
+    function onMove(e) { ['a', 'b'].forEach(function (sd) { var dg = drag[sd]; if (!dg || e.pointerId !== dg.id) return; var q1 = at(e), x = q1.x, y = q1.y, dx = dg.x0 - x, dy = dg.y0 - y, d = Math.hypot(dx, dy); if (d > 6) { dg.ang = Math.atan2(dy, dx); dg.power = Math.min(1, d / (130 * u)); } }); }
     function onUp(e) { ['a', 'b'].forEach(function (sd) { if (e.pointerId === holdId[sd]) { hold[sd] = 0; holdId[sd] = null; } var dg = drag[sd]; if (!dg || e.pointerId !== dg.id) return; drag[sd] = null; if (dg.power > 0.1) fire(sd, dg.power, dg.ang); }); }
     function clearInput() { drag = { a: null, b: null }; hold = { a: 0, b: 0 }; holdId = { a: null, b: null }; }
     function again() { clearInput(); S = fresh(); initWeather(); status(); }
@@ -218,7 +222,7 @@
     function begin() { host.innerHTML = ''; fieldPick(); }
     function pickField() { if (stop) { stop(); stop = null; } host.innerHTML = ''; fieldPick(); }
     function fieldPick() { var last = K.get('cn.field', 'hills');
-      K.picker(host, { title: 'Cannon Duel', sub: 'Where will you fight?', opts: Object.keys(FIELDS).map(function (k) { return { id: k, title: FIELDS[k] + (last === k ? '  ·  last time' : ''), sub: k === 'hills' ? 'Open ground. Good for learning the wind.' : k === 'canyon' ? 'Shoot across a drop. Cliffs and a deep gap.' : k === 'islands' ? 'Three floating islands. Blow the ground away and they fall.' : 'A new place every game.' }; }) }, function (id) { fieldId = id; K.set('cn.field', id); weatherPick(); }); }
+      K.picker(host, { title: 'Cannon Duel', sub: 'Turn the phone sideways. Where will you fight?', opts: Object.keys(FIELDS).map(function (k) { return { id: k, title: FIELDS[k] + (last === k ? '  ·  last time' : ''), sub: k === 'hills' ? 'Open ground. Good for learning the wind.' : k === 'canyon' ? 'Shoot across a drop. Cliffs and a deep gap.' : k === 'islands' ? 'Three floating islands. Blow the ground away and they fall.' : 'A new place every game.' }; }) }, function (id) { fieldId = id; K.set('cn.field', id); weatherPick(); }); }
     function weatherPick() { host.innerHTML = ''; var last = K.get('cn.weather', 'breezy'); K.picker(host, { title: 'What’s the weather?', opts: Object.keys(WEATHER).map(function (k) { return { id: k, title: WEATHER[k].t + (last === k ? '  ·  last time' : ''), sub: WEATHER[k].s }; }) }, function (id) { weather = WEATHER[id]; K.set('cn.weather', id); go(); }); }
     function go() { if (stop) stop(); host.innerHTML = ''; c = K.canvas(host); ctx = c.ctx; lay(); drawSky(); clearInput(); S = fresh(); initWeather(); status(); c.cv.style.touchAction = 'none'; c.cv.addEventListener('pointerdown', onDown); c.cv.addEventListener('pointermove', onMove); c.cv.addEventListener('pointerup', onUp); c.cv.addEventListener('pointercancel', function (e) { clearInput(); }); stop = K.loop(frame); }
     begin();
@@ -226,6 +230,6 @@
       peek: function () { return { S: function () { return S; }, step: step, fire: fire, go: function (f, w) { fieldId = f; weather = WEATHER[w]; go(); }, solid: solidAt, W: function () { return W; }, H: function () { return H; }, carve: carve, groundY: groundY, field: function () { return field; } }; } };
   }
 
-  root.CoupleCannon = { id: 'cannon', title: 'Cannon Duel', blurb: 'Both fire at once. Different shells, shifting wind.', music: 'play', make: make,
-    how: ['<b>No turns.</b> Rose has the left half of the screen, Sky the right. Pull back anywhere in your half like a slingshot (further is more power) and let go to fire. A dotted arc shows the first part of the shot.', 'Each shell reloads in its own time: the bar on your cannon turns green when you are loaded. Heavy shells take longest. Pick a shell with the icons at the bottom of your half.', 'A <b>marker shows where your last shot landed</b>, with the angle and power you used. The <b>arrows</b> shuffle your cannon along the ground. The wind keeps drifting. Burst a shell near a <b>parachuting crate</b> for ammo and a repair. After ninety seconds, damage doubles.'] };
+  root.CoupleCannon = { id: 'cannon', title: 'Cannon Duel', blurb: 'Both fire at once. Different shells, shifting wind.', music: 'play', landscape: true, make: make,
+    how: ['<b>Turn the phone sideways</b> and sit side by side. <b>No turns.</b> Rose has the left half of the screen, Sky the right. Pull back anywhere in your half like a slingshot (further is more power) and let go to fire. A dotted arc shows the first part of the shot.', 'Each shell reloads in its own time: the bar on your cannon turns green when you are loaded. Heavy shells take longest. Pick a shell with the icons at the bottom of your half.', 'A <b>marker shows where your last shot landed</b>, with the angle and power you used. The <b>arrows</b> shuffle your cannon along the ground. The wind keeps drifting. Burst a shell near a <b>parachuting crate</b> for ammo and a repair. After ninety seconds, damage doubles.'] };
 })(window);

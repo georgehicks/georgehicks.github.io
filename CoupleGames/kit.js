@@ -59,7 +59,7 @@
     var cv = document.createElement('canvas'); host.appendChild(cv);
     var o = { cv: cv, ctx: cv.getContext('2d'), W: 0, H: 0, d: 1 };
     o.size = function () {
-      var r = host.getBoundingClientRect(), d = Math.min(2, root.devicePixelRatio || 1);
+      var b = host.getBoundingClientRect(), r = { width: host.clientWidth || b.width, height: host.clientHeight || b.height }, d = Math.min(2, root.devicePixelRatio || 1); // layout size: a turned (rotated) game keeps its own width and height
       o.d = d; o.W = Math.max(200, r.width); o.H = Math.max(200, r.height);
       cv.width = Math.round(o.W * d); cv.height = Math.round(o.H * d); cv.style.width = o.W + 'px'; cv.style.height = o.H + 'px';
       o.ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -133,16 +133,20 @@
     var ov = K.el('div', 'overlay'), bar = K.el('div', 'gbar'), host = K.el('div', 'ghost-host'), nm = K.names(), inst = null, closed = false, ro = null;
     var mid = K.el('div', 'gmid'), seats = K.el('div', 'seats', '<span class="dot a"></span>' + nm.a.name + ' <span class="dot b" style="margin-left:.4em"></span>' + nm.b.name);
     function close() {
-      if (closed) return; closed = true; try { if (ro) ro.disconnect(); if (inst && inst.stop) inst.stop(); } catch (e) {}
+      if (closed) return; closed = true; if (onTurn) root.removeEventListener('resize', onTurn); try { if (ro) ro.disconnect(); if (inst && inst.stop) inst.stop(); } catch (e) {}
       if (root.CoupleMusic) { try { root.CoupleMusic.fadeOut(1.5); } catch (e) {} }
       ov.remove(); if (onClose) onClose();
     }
     bar.appendChild(K.btn('', '‹ Home', close)); bar.appendChild(mid); bar.appendChild(seats);
     ov.appendChild(bar); ov.appendChild(host); document.body.appendChild(ov);
+    // def.landscape: the whole game (header, menus, cards) is laid out sideways. While the screen is still portrait (a locked phone, or not turned yet) it is turned
+    // a quarter here, so turning the phone sideways always shows it the right way up; once the screen itself is wide, nothing is rotated.
+    var onTurn = null;
+    if (def.landscape) { ov.classList.add('land'); onTurn = function () { var w = root.innerWidth, h = root.innerHeight, rot = h > w; ov.classList.toggle('rot', rot); ov.style.cssText = rot ? 'inset:auto;left:' + w + 'px;top:0;width:' + h + 'px;height:' + w + 'px;transform-origin:0 0;transform:rotate(90deg)' : ''; }; onTurn(); root.addEventListener('resize', onTurn); }
     var flagIt = null, fb = K.btn('', '⚐', function () { if (!flagIt) return; var on = K.flags.toggle(flagIt); paintFlag(); K.toast(on ? 'Flagged for refinement' : 'Flag removed'); K.tick(on ? 1.3 : 0.8); });
     fb.setAttribute('aria-label', 'Flag this question for refinement'); fb.style.cssText = 'min-width:40px;padding:0;display:none';
     function paintFlag() { fb.style.display = flagIt ? '' : 'none'; if (flagIt) { var on = K.flags.has(flagIt); fb.classList.toggle('flagged', on); fb.textContent = on ? '⚑' : '⚐'; } }
-    var api = { host: host, names: nm, close: close, status: function (t) { mid.textContent = t || ''; }, bump: K.bump, flipped: false, flipUntil: 0, busy: function () { return performance.now() < api.flipUntil; }, faceSeat: function (seat) { var on = seat === 'a' && K.get('flip', true) !== false; if (on === api.flipped) return; api.flipped = on; api.flipUntil = performance.now() + 700; host.classList.toggle('flip', on); }, flagItem: function (it) { flagIt = it && it.t ? it : null; paintFlag(); } };
+    var api = { host: host, names: nm, close: close, local: function (e, el) { var r = el.getBoundingClientRect(), rot = ov.classList.contains('rot'), x = rot ? e.clientY - r.top : e.clientX - r.left, y = rot ? r.right - e.clientX : e.clientY - r.top; return { x: x * el.clientWidth / (rot ? r.height : r.width), y: y * el.clientHeight / (rot ? r.width : r.height) }; }, status: function (t) { mid.textContent = t || ''; }, bump: K.bump, flipped: false, flipUntil: 0, busy: function () { return performance.now() < api.flipUntil; }, faceSeat: function (seat) { var on = seat === 'a' && K.get('flip', true) !== false; if (on === api.flipped) return; api.flipped = on; api.flipUntil = performance.now() + 700; host.classList.toggle('flip', on); }, flagItem: function (it) { flagIt = it && it.t ? it : null; paintFlag(); } };
     var mode = K.get('music', 'action'), want = mode === 'always' ? (def.music || 'calm') : mode === 'action' && def.music === 'play' ? 'play' : null;
     if (want && root.CoupleMusic) { try { root.CoupleMusic.start(want); } catch (e) {} }
     inst = def.make(host, api) || {};

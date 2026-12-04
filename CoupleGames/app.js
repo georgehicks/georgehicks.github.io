@@ -91,9 +91,9 @@
     var r1 = K.el('div', 'row', '<b>Ticks and bells</b>'); r1.appendChild(seg(K.soundOn() ? 'on' : 'off', [['on', 'On'], ['off', 'Off']], function (v) { K.set('sound', v === 'on'); })); sc.appendChild(r1);
     var r2 = K.el('div', 'row', '<b>Music</b>'); r2.appendChild(seg(K.get('music', 'action'), [['off', 'Off'], ['action', 'Action games'], ['always', 'Always']], function (v) { K.set('music', v); })); sc.appendChild(r2);
     sc.appendChild(K.el('div', 'small', '<p>Conversation games stay quiet unless you choose Always. On an iPhone the ringer switch must be on for sound.</p>'));
-    sc.appendChild(K.el('div', 'label', 'Turn-taking games'));
+    sc.appendChild(K.el('div', 'label', 'Darts'));
     var r3 = K.el('div', 'row', '<b>Turn the screen</b>'); r3.appendChild(seg(K.get('flip', true) !== false ? 'on' : 'off', [['on', 'On'], ['off', 'Off']], function (v) { K.set('flip', v === 'on'); })); sc.appendChild(r3);
-    sc.appendChild(K.el('div', 'small', '<p>In Darts, Connect Four, Memory Cards (taking turns) and the Spinner, the screen turns to face whoever is up, so you never have to pick the phone up and spin it. ' + 'Rose faces the far side of the table, Sky the near side.</p>'));
+    sc.appendChild(K.el('div', 'small', '<p>In Darts the screen turns to face whoever is throwing, so you never have to spin the phone. Rose faces the far side of the table, Sky the near side.</p>'));
     sc.appendChild(K.el('div', 'label', 'Question content'));
     var fbox = K.el('div', 'flagbox'); sc.appendChild(fbox);
     function paintFlags() {
