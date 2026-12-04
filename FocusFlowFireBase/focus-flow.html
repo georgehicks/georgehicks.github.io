@@ -3218,7 +3218,7 @@ if ('serviceWorker' in navigator) {
     // keys — it used to upload (and write back) every key on the origin, so a stale copy of another
     // app's data (AbidingSteps, Treasure, I Am Here, With, …) could overwrite that app's current data
     // on a device. Other apps' namespaces are skipped in both directions.
-    const FOREIGN_APP_KEY = /^(abidingsteps:|treasure:|iamhere\.|with\.|notice-|span-state|flash-state|vox-state|charisma-state|abide-|focusApp)|^(targets|timeLog|currentTarget)$/;
+    const FOREIGN_APP_KEY = /^(abidingsteps?:|treasure:|iamhere\.|with\.|notice-|span-state|flash-state|vox-state|charisma-state|abide-|focusApp)|^(targets|timeLog|currentTarget)$/;
     function allLocalData() {
       const out = {};
       for (let i = 0; i < localStorage.length; i++) {

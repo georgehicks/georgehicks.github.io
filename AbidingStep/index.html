@@ -706,8 +706,20 @@
     <div class="srow"><span id="verTxt">Version …</span></div>
     <button class="btn full" id="reloadBtn" type="button">Reload app (get the latest)</button>
     <p class="hint">An installed app has no browser reload button, so this does it: it checks for a new version, then reloads. Your timer, note and history stay as they are. The app also checks by itself and shows a bar at the top when an update is ready.</p>
+    <h3>Sync between devices</h3>
+    <p class="hint">Optional. Sign in with Google on each device and your radar, plate, steps, timer history (the last six months), note, focus and settings stay the same everywhere. A running timer stays on the device that started it. Signed out or offline, everything keeps working on this device.</p>
+    <div class="srow"><span id="syncStatus">Saved on this device · not signed in</span></div>
+    <div id="syncChoose" hidden style="margin-bottom:8px;">
+      <p class="hint">This device and your cloud copy have different settings. Which settings should every device use? (Your radar, history and note are combined either way.)</p>
+      <button class="btn full" id="syncUseCloud" type="button" style="margin-bottom:8px;">Use the cloud's settings</button>
+      <button class="btn full" id="syncUseLocal" type="button" style="margin-bottom:8px;">Keep this device's settings</button>
+    </div>
+    <button class="btn full" id="syncIn" type="button" disabled style="margin-bottom:8px;">Sign in with Google</button>
+    <button class="btn full" id="syncNow" type="button" hidden style="margin-bottom:8px;">Sync now</button>
+    <button class="btn full" id="syncOut" type="button" hidden style="margin-bottom:8px;">Sign out</button>
+    <div class="status" id="syncUid" hidden style="cursor:pointer;"></div>
     <h3>Your data</h3>
-    <p class="hint">Your note and your timer history are saved only on this device, in this app. They survive refreshes and restarts. Export a backup now and then.</p>
+    <p class="hint">Your note and your timer history are saved on this device, in this app (and in your cloud copy when you are signed in). They survive refreshes and restarts. Export a backup now and then.</p>
     <button class="btn full" id="expBtn" type="button" style="margin-bottom:8px;">Export backup (.json)</button>
     <label class="btn full" style="display:flex; align-items:center; justify-content:center;">Import backup (merges, never overwrites)<input type="file" id="impFile" accept="application/json,.json" style="display:none;"></label>
     <div class="status" id="dataStatus"></div>
@@ -742,8 +754,12 @@
     },
     set(k, v) {
       try { localStorage.setItem(STORE_PREFIX + k, JSON.stringify(v)); } catch (e) { this.mem[k] = v; }
+      if (SYNC_KEYS.includes(k) && this.onSync) this.onSync(k);   // cloud sync (below) batches a push
     },
+    onSync: null,
   };
+  // what cloud sync carries between devices; everything else (the running timer, the calendar cache, list order, hints) stays on each device
+  const SYNC_KEYS = ['dests', 'sessions', 'settings', 'note', 'focus'];
 
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, '0');
@@ -1375,11 +1391,12 @@
   let dests = store.get('dests', []).filter(d => d.state === 'open' || d.on === dkey(new Date()));
   const STEP_MAX = 5;   // a short list of small steps, taken in order and gone when done: no backlog
   const stepsOf = d => d.steps || [];
-  dests.forEach(d => {
+  function fillDest(d) {
     if (!d.steps) { d.steps = d.step ? [d.step] : []; delete d.step; }   // the single first step becomes a list
     if (d.star === undefined) d.star = d.state === 'open';   // what was open before the radar is on the plate
     if (d.note === undefined) d.note = ''; if (d.start === undefined) d.start = ''; if (d.target === undefined) d.target = '';
-  });
+  }
+  dests.forEach(fillDest);
   let radarSort = store.get('radarSort', 'target');
   const nextStepText = d => { const l = stepsOf(d); return l.length ? l[0] + (l.length > 1 ? ' (+' + (l.length - 1) + ' more)' : '') : ''; };
   let destCur = store.get('destCur', '');
@@ -2755,6 +2772,265 @@ Immanuel
     e.target.value = '';
   });
 
+  // ===== cloud sync (optional) — AbidingSteps' engine, adapted. localStorage stays the source of truth: signed out,
+  // offline, Firebase failing to load or the rules refusing all just mean "saved on this device only".
+  // The cloud copy is users/{uid}/apps/abidingstep = { data: { <key>: <the JSON string localStorage holds> }, updatedAt }.
+  // Every push and pull merges three copies — BASE (the cloud state this device last synced), LOCAL and REMOTE — so
+  // each side's changes survive: destinations and timers merge by id and field by field, the note line by line, settings
+  // key by key; a true conflict on one field goes to the device doing the merge. MiniMe's plugin writes data.dests in
+  // this same doc; to the devices it is just another device. =====
+  const FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyCE28NOfXara7ARw9RIUvVHdWJoebxU-i8',
+    authDomain: 'focusflowgeorge.firebaseapp.com',
+    projectId: 'focusflowgeorge',
+    storageBucket: 'focusflowgeorge.firebasestorage.app',
+    messagingSenderId: '735380295401',
+    appId: '1:735380295401:web:08bd07e9ce19a74c8b2a78'
+  };
+  const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/10.12.0/';
+  const SYNC_SESSION_DAYS = 180;   // timers older than this stay on the device, so the cloud doc stays well under Firestore's 1 MB
+  const jparse = (t, d) => { try { return t == null ? d : JSON.parse(t); } catch (e) { return d; } };
+  const sameJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const sameMap = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every(k => a[k] === b[k]); };
+  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  function lcsPairs(a, b) {
+    const n = a.length, m = b.length; if (n * m > 4e6) return [];
+    const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    const pairs = []; let i = 0, j = 0;
+    while (i < n && j < m) { if (a[i] === b[j]) { pairs.push([i, j]); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++; }
+    return pairs;
+  }
+  // text: start from the remote lines and replay what LOCAL did relative to the base, hunk by hunk
+  function mergeText(b, l, r) {
+    if (l === r) return l; if (l === b) return r; if (r === b) return l;
+    const bl = b.split('\n'), ll = l.split('\n'), rl = r.split('\n');
+    const pairs = lcsPairs(bl, ll), out = rl.slice(), hunks = [];
+    let bi = 0, li = 0;
+    pairs.concat([[bl.length, ll.length]]).forEach(([pb, pl]) => {
+      if (pb > bi || pl > li) hunks.push({ removed: bl.slice(bi, pb).filter(x => x.trim() !== ''), added: ll.slice(li, pl).filter(x => x.trim() !== ''), prev: li > 0 ? ll[li - 1] : null });
+      bi = pb + 1; li = pl + 1;
+    });
+    hunks.forEach(h => {
+      let at;
+      const where = h.removed.map(x => out.indexOf(x)).filter(k => k >= 0);
+      if (where.length) at = Math.min(...where);
+      else if (h.prev != null) { const k = out.lastIndexOf(h.prev); at = k >= 0 ? k + 1 : out.length; }
+      else at = 0;
+      h.removed.forEach(x => { const k = out.indexOf(x); if (k >= 0) { out.splice(k, 1); if (k < at) at--; } });
+      h.added.forEach(x => { if (!out.includes(x)) { out.splice(at, 0, x); at++; } });
+    });
+    return out.join('\n');
+  }
+  function merge3(b, l, r) {   // plain JSON, object keys merged one by one
+    if (sameJ(l, r)) return l; if (sameJ(l, b)) return r; if (sameJ(r, b)) return l;
+    if (isObj(l) && isObj(r)) {
+      const bb = isObj(b) ? b : {}, out = {};
+      new Set([...Object.keys(l), ...Object.keys(r)]).forEach(k => { const v = merge3(bb[k], l[k], r[k]); if (v !== undefined) out[k] = v; });
+      return out;
+    }
+    return l;
+  }
+  function mergeById(ba, la, ra) {   // arrays of {id, …}: add / remove / reorder / edit
+    const idx = a => new Map(a.map(x => [x.id, x])), B = idx(ba), L = idx(la), R = idx(ra);
+    const oB = ba.map(x => x.id), oL = la.map(x => x.id), oR = ra.map(x => x.id);
+    const order = sameJ(oL, oB) ? oR : (sameJ(oR, oB) ? oL : oR);
+    const ids = [...order]; oL.concat(oR).forEach(id => { if (!ids.includes(id)) ids.push(id); });
+    const out = [];
+    ids.forEach(id => {
+      const b = B.get(id), l = L.get(id), r = R.get(id); let v = null;
+      if (l && r) v = merge3(b, l, r);
+      else if (l) v = (b && sameJ(l, b)) ? null : l;   // gone from the cloud: drop it only if we hadn't touched it
+      else if (r) v = (b && sameJ(r, b)) ? null : r;   // we removed it: drop it only if the cloud copy is untouched
+      if (v) out.push(v);
+    });
+    return out;
+  }
+  function mergeData(base, local, remote) {   // maps of key → JSON string
+    base = base || {}; const out = {};
+    SYNC_KEYS.forEach(k => {
+      const l = local[k], r = remote[k], b = base[k];
+      if (l === undefined && r === undefined) return;
+      if (l === undefined) { if (!(b !== undefined && r === b)) out[k] = r; return; }
+      if (r === undefined) { if (!(b !== undefined && l === b)) out[k] = l; return; }
+      if (l === r || r === b) { out[k] = l; return; }
+      if (l === b) { out[k] = r; return; }
+      try {
+        if (k === 'dests') out[k] = JSON.stringify(mergeById(jparse(b, []), jparse(l, []), jparse(r, [])));
+        else if (k === 'sessions') out[k] = JSON.stringify(mergeById(jparse(b, []), jparse(l, []), jparse(r, [])).sort((x, y) => x.start - y.start));
+        else if (k === 'note') out[k] = JSON.stringify(mergeText(String(jparse(b, '') || ''), String(jparse(l, '') || ''), String(jparse(r, '') || '')));
+        else out[k] = JSON.stringify(merge3(jparse(b, undefined), jparse(l, undefined), jparse(r, undefined)));
+      } catch (e) { out[k] = l; }
+    });
+    return out;
+  }
+  const syncCutoff = () => Date.now() - SYNC_SESSION_DAYS * 864e5;
+  const syncKey = doc => ((doc && doc.rev) || '') + '@' + ((doc && doc.updatedAt) || 0);
+
+  const cloudSync = {
+    db: null, docRef: null, unsubscribe: null, pushing: null, pushAgain: false, pushTimer: null, pendingSince: 0, paused: false, held: null, choose: null,
+    status(msg) { $('syncStatus').textContent = msg; },
+    errorText(e) {
+      if (e && e.code === 'permission-denied') return 'Cloud sync blocked by the Firestore rules — still saving on this device.';
+      return 'Sync error: ' + ((e && e.message) || e) + ' — still saving on this device.';
+    },
+    allData() {   // what this device would put in the cloud
+      const out = {}, cut = syncCutoff();
+      SYNC_KEYS.forEach(k => {
+        const raw = localStorage.getItem(STORE_PREFIX + k); if (raw == null) return;
+        out[k] = k === 'sessions' ? JSON.stringify(jparse(raw, []).filter(s => s && s.start >= cut)) : raw;
+      });
+      return out;
+    },
+    applyData(map) {   // write what differs into this device's storage (never through store.set, so it doesn't echo); true if anything changed
+      let changed = false; const cut = syncCutoff();
+      SYNC_KEYS.forEach(k => {
+        let v = map[k]; if (typeof v !== 'string') return;
+        if (k === 'sessions') {   // the cloud holds the recent window; older timers here are kept as they are
+          const win = jparse(v, []).filter(s => s && s.start >= cut), ids = new Set(win.map(s => s.id));
+          v = JSON.stringify(store.get('sessions', []).filter(s => s && s.start < cut && !ids.has(s.id)).concat(win).sort((a, b) => a.start - b.start));
+        }
+        try { if (localStorage.getItem(STORE_PREFIX + k) !== v) { localStorage.setItem(STORE_PREFIX + k, v); changed = true; } } catch (e) {}
+      });
+      return changed;
+    },
+    dirtyAt() { return Number(store.get('__sync_dirtyAt', 0)) || 0; },
+    getBase() { return store.get('__sync_base', null); },
+    // which cloud write the base is: rev@updatedAt. A device push sets a fresh random rev; MiniMe's plugin changes updatedAt only.
+    // (updatedAt alone isn't enough: two devices can push in the same millisecond.)
+    baseKey() { return store.get('__sync_baseKey', ''); },
+    setBase(map, key) { store.set('__sync_base', map || {}); store.set('__sync_baseKey', key || ''); },
+    markSynced(msg) { store.set('__sync_last', Date.now()); this.status(msg || 'Synced ✓ ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })); },
+    // a change lands in localStorage at once; the cloud write waits for 5 s of quiet (never more than a minute of steady editing)
+    queuePush() {
+      store.set('__sync_dirtyAt', Date.now());
+      if (!this.docRef || this.paused) return;
+      const now = Date.now(); if (!this.pendingSince) this.pendingSince = now;
+      clearTimeout(this.pushTimer);
+      this.pushTimer = setTimeout(() => this.pushNow(), Math.min(5000, Math.max(0, this.pendingSince + 60000 - now)));
+    },
+    // push = read the cloud copy, merge ours into it and write the merge, in one transaction (a push from another device
+    // in between just re-runs it); then adopt the merge here too, so this device picks up what the others changed
+    pushNow() {
+      clearTimeout(this.pushTimer); this.pushTimer = null; this.pendingSince = 0;
+      if (!this.docRef || this.paused || !this.db) return Promise.resolve();
+      if (this.pushing) { this.pushAgain = true; return this.pushing; }
+      const local = this.allData(), stamp = Date.now(), rev = Math.random().toString(36).slice(2, 10); let merged = null;
+      this.status('Syncing…');
+      this.pushing = this.db.runTransaction(async tx => {
+        const snap = await tx.get(this.docRef);
+        const remote = snap.exists ? ((snap.data() || {}).data || {}) : null;
+        merged = remote ? mergeData(this.getBase(), local, remote) : local;
+        tx.set(this.docRef, { data: merged, updatedAt: stamp, rev });
+      }).then(() => {
+        this.setBase(merged, rev + '@' + stamp);
+        const cur = this.allData();
+        const fin = sameMap(cur, local) ? merged : mergeData(local, cur, merged);   // edits made while it was in flight
+        const changed = this.applyData(fin);
+        if (!sameMap(fin, merged)) this.queuePush(); else if (this.dirtyAt() <= stamp) store.set('__sync_dirtyAt', 0);
+        if (changed) refreshFromStore();
+        this.markSynced();
+      }).catch(e => this.status(this.errorText(e))).finally(() => {
+        this.pushing = null; if (this.pushAgain) { this.pushAgain = false; this.queuePush(); }
+      });
+      return this.pushing;
+    },
+    // another device (or MiniMe) wrote: merge its change into ours. Held while you are writing in a text box (the note),
+    // so the text never jumps under you; it lands when you leave the box. The editors find their item by id, so they need no hold.
+    mergeIn(remote) {
+      const ae = document.activeElement;
+      if (ae && ae.tagName === 'TEXTAREA') { this.held = remote; return; }
+      this.held = null;
+      const rdata = (remote && remote.data) || {}, key = syncKey(remote);
+      if (key === this.baseKey()) return;   // our own push coming back
+      const base = this.getBase(), local = this.allData();
+      const merged = base ? mergeData(base, local, rdata) : mergeData({}, rdata, local);
+      const changed = this.applyData(merged);
+      this.setBase(rdata, key);
+      if (!sameMap(merged, rdata)) this.queuePush(); else store.set('__sync_dirtyAt', 0);
+      if (changed) refreshFromStore();
+      this.markSynced();
+    },
+    // the first sign-in on this device: radar, timers and note are combined; only differing settings need a choice
+    firstJoin(remote, uid, prefer) {
+      const rdata = remote.data || {}, local = this.allData();
+      const merged = prefer === 'local' ? mergeData({}, local, rdata) : mergeData({}, rdata, local);
+      store.set('__sync_uid', uid); this.paused = false; $('syncChoose').hidden = true;
+      const changed = this.applyData(merged);
+      this.setBase(rdata, syncKey(remote));
+      if (changed) refreshFromStore();
+      if (!sameMap(merged, rdata)) this.pushNow(); else this.markSynced();
+    },
+    reconcile(remote, uid) {
+      if (store.get('__sync_uid', null) === uid && this.getBase()) { this.mergeIn(remote); return; }
+      store.set('__sync_base', null);
+      if (!remote || !remote.data) { store.set('__sync_uid', uid); this.pushNow(); return; }   // empty cloud: this device seeds it
+      const ls = localStorage.getItem(STORE_PREFIX + 'settings'), rs = remote.data.settings;
+      if (!ls || !rs || sameJ(jparse(ls, {}), jparse(rs, {}))) { this.firstJoin(remote, uid, 'cloud'); return; }
+      this.paused = true; this.choose = { remote, uid }; $('syncChoose').hidden = false;
+      this.status('Sync paused — choose which settings to keep');
+    },
+    loadScript(src) { return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); }); },
+    async init() {
+      store.onSync = () => this.queuePush();
+      $('syncUseCloud').addEventListener('click', () => { if (this.choose) this.firstJoin(this.choose.remote, this.choose.uid, 'cloud'); this.choose = null; });
+      $('syncUseLocal').addEventListener('click', () => { if (this.choose) this.firstJoin(this.choose.remote, this.choose.uid, 'local'); this.choose = null; });
+      document.addEventListener('focusout', () => setTimeout(() => { if (this.held && this.docRef && !this.paused) this.mergeIn(this.held); }, 400));
+      window.addEventListener('online', () => { if (this.docRef && this.dirtyAt()) this.queuePush(); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && this.pushTimer) this.pushNow(); });
+      if (!navigator.onLine && !store.get('__sync_uid', null)) { this.status('Saved on this device · not signed in'); }
+      try {
+        await this.loadScript(FIREBASE_SDK + 'firebase-app-compat.js');
+        await Promise.all([this.loadScript(FIREBASE_SDK + 'firebase-auth-compat.js'), this.loadScript(FIREBASE_SDK + 'firebase-firestore-compat.js')]);
+        firebase.initializeApp(FIREBASE_CONFIG);
+      } catch (e) { this.status('Saved on this device · cloud sync unavailable right now (offline?) — reopen the app to try again'); $('syncIn').hidden = true; return; }
+      const auth = firebase.auth(), db = firebase.firestore(); this.db = db;
+      firebase.firestore.setLogLevel('error');
+      try { db.settings({ cache: firebase.firestore.persistentLocalCache({ tabManager: firebase.firestore.persistentMultipleTabManager() }) }); }
+      catch (e) { try { db.enablePersistence({ synchronizeTabs: true }); } catch (_) {} }
+      $('syncIn').disabled = false;
+      $('syncIn').addEventListener('click', () => {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).catch(e => {   // popups are often blocked in installed apps: fall back to a redirect
+          if (['auth/popup-blocked', 'auth/cancelled-popup-request', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) auth.signInWithRedirect(provider);
+          else this.status('Sign-in error: ' + e.message);
+        });
+      });
+      $('syncOut').addEventListener('click', () => auth.signOut());
+      $('syncNow').addEventListener('click', () => this.pushNow());
+      auth.onAuthStateChanged(user => {
+        $('syncIn').hidden = !!user; $('syncOut').hidden = $('syncNow').hidden = !user; $('syncChoose').hidden = true;
+        if (this.unsubscribe) { this.unsubscribe(); this.unsubscribe = null; }
+        clearTimeout(this.pushTimer); this.pushTimer = null; this.choose = null; this.paused = false;
+        const u = $('syncUid'); u.hidden = !user;
+        if (user) { u.textContent = 'For MiniMe setup — your ID: ' + user.uid + ' (tap to copy)'; u.onclick = () => { try { navigator.clipboard.writeText(user.uid); u.textContent = 'Copied ✓ ' + user.uid; } catch (e) {} }; }
+        if (!user) { this.docRef = null; this.status('Saved on this device · not signed in'); return; }
+        this.status('Signed in as ' + (user.email || user.uid) + ' · connecting…');
+        this.docRef = db.collection('users').doc(user.uid).collection('apps').doc('abidingstep');
+        let first = true;
+        this.unsubscribe = this.docRef.onSnapshot(snap => {
+          if (snap.metadata.hasPendingWrites) return;   // the echo of our own write
+          const remote = snap.exists ? snap.data() : null;
+          if (first) { first = false; this.reconcile(remote, user.uid); return; }
+          if (this.paused || !remote) return;
+          this.mergeIn(remote);
+        }, e => { this.docRef = null; this.status(this.errorText(e)); });
+      });
+    },
+  };
+  // after a merge: reload what the app holds in memory and redraw
+  function refreshFromStore() {
+    const s = store.get('settings', {}); Object.keys(s).forEach(k => { settings[k] = s[k]; });
+    sessions = store.get('sessions', []); dayMapCache = null;
+    note = store.get('note', '') || ''; focus = store.get('focus', '');
+    dests = store.get('dests', []).filter(d => d.state === 'open' || d.on === dkey(new Date())); dests.forEach(fillDest);
+    try { loadRts(); } catch (e) {}
+    applyLook(); renderHeader(); renderCounts(); renderNotesBar(); if (!run) renderNext(); renderMain();
+    if ($('sheetDest').classList.contains('show')) renderDestList();
+    if ($('sheetNote').classList.contains('show') && document.activeElement !== $('noteArea')) $('noteArea').value = note;
+    if ($('sheetSet').classList.contains('show')) renderSetIndex();
+  }
+
   // ===== clock loop =====
   let lastMin = -1;
   function tick() {
@@ -2780,6 +3056,7 @@ Immanuel
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   if (run && !run.paused) acquireWake();
   if (((settings.icsUrls || '').trim()) && Date.now() - (cal.pulledAt || 0) > 3 * 3600000 && navigator.onLine) pullCalendar(true);
+  cloudSync.init();   // loads Firebase after the app is up, never blocking it
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;   // false on the very first install — nothing to update then
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) $('updBar').classList.add('show'); });
