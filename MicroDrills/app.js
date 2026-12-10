@@ -84,6 +84,9 @@
   const starred = id => settings.star.includes(id);
   const inToday = s => starred(s.id) || !settings.off.includes(s.topic);
 
+  const refreshButton = '<button class="icon" data-refresh aria-label="Reload app">↻</button>';
+  const headerTools = `<div class="tools">${refreshButton}<button class="icon" id="gear" aria-label="Settings">⚙︎</button></div>`;
+
   function ring(id, color) {
     const p = progress[id], st = status(id);
     const frac = st.kind === 'rest' ? Math.min(1, st.left / Math.max(1, p.interval)) : 0;
@@ -135,7 +138,7 @@
     }
     return `<header><div><h1>Micro<span>Drills</span></h1>
         <div class="sub">${freshCount(SETS)} of ${SETS.length} sets fresh · ${due.length} due</div></div>
-        <button class="icon" id="gear" aria-label="Settings">⚙︎</button></header>
+        ${headerTools}</header>
       <div class="gap"></div>${hero}
       ${section('Due now', due.slice(1))}
       ${section('Next up', fresh.slice(due.length ? 0 : 1, due.length ? 4 : 5), '#4ade80')}
@@ -177,10 +180,10 @@
   function catalogView() {
     const t = ui.topic && topicOf(ui.topic);
     const head = t
-      ? `<header style="--ac:${t.color}"><button class="icon" data-topic="" aria-label="All topics">‹</button><div class="grow"><h1>${esc(t.name)}</h1><div class="sub">${esc(t.blurb)}</div></div></header>
+      ? `<header style="--ac:${t.color}"><button class="icon" data-topic="" aria-label="All topics">‹</button><div class="grow"><h1>${esc(t.name)}</h1><div class="sub">${esc(t.blurb)}</div></div>${refreshButton}</header>
          <button class="switch${settings.off.includes(t.id) ? '' : ' on'}" style="--ac:${t.color}" data-include="${t.id}"><span>Suggest these in Today</span><i></i></button>`
       : `<header><div><h1>Catalog</h1><div class="sub">${TOPICS.length} topics · ${SETS.length} sets · ${SETS.reduce((n, s) => n + s.cards.length, 0)} cards</div></div>
-         <button class="icon" id="gear" aria-label="Settings">⚙︎</button></header>
+         ${headerTools}</header>
          <input id="search" type="search" placeholder="Search: keys, XSS, caching…" autocomplete="off" autocorrect="off" autocapitalize="off" enterkeyhint="search" value="${esc(ui.q)}">`;
     return `${head}<nav class="chips">${FILTERS.map(([id, name]) => `<button class="chip${ui.filter === id ? ' on' : ''}" data-filter="${id}">${name}</button>`).join('')}</nav>
       <div id="results">${results()}</div>`;
@@ -368,10 +371,11 @@
   });
   document.addEventListener('keydown', e => { if (e.target.id === 'search' && e.key === 'Enter') e.target.blur(); });
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-set],[data-open],[data-good],[data-restart],[data-quiz],[data-sheet],[data-topic],[data-tab],[data-filter],[data-include],[data-star],[data-jump],[data-max],[data-reset],[data-next],[data-back],[data-step],[data-answer],[data-skip],[data-days],[data-close],#gear,#scrim');
+    const t = e.target.closest('[data-set],[data-open],[data-good],[data-restart],[data-quiz],[data-sheet],[data-topic],[data-tab],[data-filter],[data-include],[data-star],[data-jump],[data-max],[data-reset],[data-next],[data-back],[data-step],[data-answer],[data-skip],[data-days],[data-close],[data-refresh],#gear,#scrim');
     if (!t) return;
     const d = t.dataset;
-    if (t.id === 'gear') settingsSheet();
+    if (d.refresh != null) reloadApp(t);
+    else if (t.id === 'gear') settingsSheet();
     else if (t.id === 'scrim') closeSheet();
     else if (d.set) setSheet(d.set);
     else if (d.open) start(d.open);
@@ -423,5 +427,23 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !run) home(); });
 
   home();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  // An installed app has no browser reload button: look for a new version (4 s at most), then reload.
+  async function reloadApp(btn) {
+    btn.disabled = true;
+    btn.classList.add('busy');
+    const check = async () => { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); };
+    try { await Promise.race([check(), new Promise(done => setTimeout(done, 4000))]); } catch (e) {}
+    location.reload();
+  }
+
+  if ('serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller; // false on the very first install: nothing to announce
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) $('#updBar').classList.add('show'); });
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      const check = () => reg.update().catch(() => {});
+      check();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    }).catch(() => {});
+  }
 })();

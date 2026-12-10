@@ -1,5 +1,5 @@
 // The version lives only here; Settings reads it back from the cache name.
-const CACHE = 'microdrills-v2';
+const CACHE = 'microdrills-v3';
 const ASSETS = ['./', './index.html', './draw.js', './app.js', './decks/index.js', './decks/ai.js', './decks/ux.js', './decks/patterns.js', './decks/dev.js', './decks/interview.js', './decks/react.js', './decks/js.js', './decks/web.js', './decks/systems.js', './decks/containers.js', './manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
