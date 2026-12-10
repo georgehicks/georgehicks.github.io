@@ -13,7 +13,7 @@ const D = (() => {
   function raw(x, y, str, o) {
     const size = o.size || 13, lines = String(str).split('\n'), lh = size * 1.25;
     const y0 = y - (lines.length - 1) * lh / 2;
-    return `<text font-size="${size}" font-weight="${o.w || 500}" fill="${col(o.c || 'ink')}" text-anchor="${o.a || 'middle'}"${o.mono ? ' class="mono"' : ''}>`
+    return `<text font-size="${size}" font-weight="${o.w || 500}" fill="${col(o.c || 'ink')}" text-anchor="${o.a || 'middle'}"${o.mono ? ' class="mono" xml:space="preserve"' : ''}>`
       + lines.map((l, i) => `<tspan x="${n(x)}" y="${n(y0 + i * lh + size * 0.35)}">${esc(l)}</tspan>`).join('') + '</text>';
   }
   const text = (x, y, str, o = {}) => wrap(raw(x, y, str, o), o);
@@ -75,5 +75,12 @@ const D = (() => {
 
   const group = (o, ...parts) => wrap(parts.join(''), o);
 
-  return { C, text, box, circle, arrow, line, path, flow, mark, group };
+  // a block of code: left-aligned monospace lines in a quiet panel
+  function code(x, y, w, h, str, o = {}) {
+    const out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${C.bg}" stroke="${col(o.c || 'line')}" stroke-width="1.5"/>`
+      + raw(x + 12, y + h / 2, str, { a: 'start', mono: true, size: o.size || 11.5, c: o.tc || 'ink' });
+    return wrap(out, o);
+  }
+
+  return { C, text, box, circle, arrow, line, path, flow, mark, group, code };
 })();

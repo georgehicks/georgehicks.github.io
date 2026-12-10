@@ -1,6 +1,6 @@
 SETS.push({
-  id: 'ai-mcp', topic: 'ai', title: 'MCP: one plug for AI tools',
-  blurb: 'What the Model Context Protocol is, who talks to whom, and where the trust boundary sits.',
+  id: 'ai-mcp', topic: 'ai', title: 'MCP: Model Context Protocol',
+  blurb: 'One plug for AI tools: who talks to whom, and where the trust boundary sits.',
   cards: [
     {
       t: 'The integration problem', h: 250,
@@ -145,14 +145,14 @@ SETS.push({
 });
 
 SETS.push({
-  id: 'ai-rag', topic: 'ai', title: 'RAG: give a model your knowledge',
-  blurb: 'Embeddings, chunking and retrieval, and how to tell which half failed.',
+  id: 'ai-rag', topic: 'ai', title: 'RAG: Retrieval-Augmented Generation',
+  blurb: 'Give a model your own knowledge: embeddings, chunking, retrieval, and telling which half failed.',
   cards: [
     {
       t: 'Closed book vs open book', h: 250,
       steps: [
         'A model knows what was in its training data. Your company wiki was not.',
-        'Retrieval-augmented generation (RAG) first finds the passages that matter…',
+        'RAG, Retrieval-Augmented Generation, first retrieves the passages that matter…',
         '…and puts them in the prompt, so the model answers from text in front of it.',
       ],
       draw() {

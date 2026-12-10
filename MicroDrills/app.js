@@ -9,7 +9,7 @@
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast('Could not save on this device'); } };
 
   let progress = load(K.progress, {});
-  const settings = Object.assign({ max: 60, topic: 'all' }, load(K.settings, {}));
+  const settings = Object.assign({ max: 60, off: [], star: [] }, load(K.settings, {}));
   const topicOf = id => TOPICS.find(t => t.id === id);
   const setOf = id => SETS.find(s => s.id === id);
 
@@ -71,7 +71,19 @@
     toast(`Good. Resting ${settings.max} days`, undo);
   }
 
-  /* ---------- home ---------- */
+  /* ---------- acronyms ---------- */
+  function decode(str) {
+    const found = [...new Set(String(str).match(/\b[A-Z][A-Z0-9]+\b/g) || [])].filter(w => GLOSS[w] && !GLOSS_SKIP.includes(w));
+    return found.length ? `<p class="decode">${found.map(w => `<span><b>${w}</b> ${esc(GLOSS[w])}</span>`).join('')}</p>` : '';
+  }
+  const cardWords = c => [c.t, ...c.steps, c.key, c.say, c.trap, c.draw().replace(/<[^>]+>/g, ' ')].join(' ');
+
+  /* ---------- home: Today and Catalog ---------- */
+  const ui = { tab: 'today', topic: null, filter: 'all', q: '' };
+  const FILTERS = [['all', 'All'], ['due', 'Due'], ['new', 'New'], ['rest', 'Resting'], ['star', '★ Starred']];
+  const starred = id => settings.star.includes(id);
+  const inToday = s => starred(s.id) || !settings.off.includes(s.topic);
+
   function ring(id, color) {
     const p = progress[id], st = status(id);
     const frac = st.kind === 'rest' ? Math.min(1, st.left / Math.max(1, p.interval)) : 0;
@@ -83,16 +95,30 @@
       + '</svg>';
   }
 
-  function queue(list) {
-    const due = list.filter(s => status(s.id).kind === 'due').sort((a, b) => progress[a.id].due - progress[b.id].due);
-    return [...due, ...list.filter(s => status(s.id).kind === 'new')];
+  function row(s, note) {
+    const t = topicOf(s.topic), st = status(s.id), p = progress[s.id];
+    return `<button class="setrow" style="--ac:${t.color}" data-set="${s.id}">${ring(s.id, t.color)}<span class="txt"><b>${starred(s.id) ? '<i class="star">★</i> ' : ''}${esc(s.title)}</b>
+      <small>${esc(note || `${t.name} · ${s.cards.length} cards`)}${p && p.score != null && !note ? ` · last check ${Math.round(p.score * s.quiz.length)}/${s.quiz.length}` : ''}</small></span>
+      <span class="pill ${st.kind}">${st.label}</span></button>`;
   }
 
-  function home() {
-    $('#player').classList.remove('on');
-    const shown = settings.topic === 'all' ? SETS : SETS.filter(s => s.topic === settings.topic);
-    const q = queue(shown), next = q[0];
-    const resting = SETS.filter(s => status(s.id).kind === 'rest').length;
+  // new sets, one topic at a time in turn, so a long topic never crowds out the rest
+  function interleave(list) {
+    const by = TOPICS.map(t => list.filter(s => s.topic === t.id)), out = [];
+    for (let i = 0; out.length < list.length; i++) by.forEach(g => { if (g[i]) out.push(g[i]); });
+    return out;
+  }
+  const dueSets = () => SETS.filter(s => inToday(s) && status(s.id).kind === 'due').sort((a, b) => progress[a.id].due - progress[b.id].due);
+  function freshSets() {
+    const fresh = SETS.filter(s => inToday(s) && status(s.id).kind === 'new');
+    return [...fresh.filter(s => starred(s.id)), ...interleave(fresh.filter(s => !starred(s.id)))];
+  }
+  const freshCount = list => list.filter(s => status(s.id).kind === 'rest').length;
+  const section = (title, list, color) => list.length
+    ? `<section class="group" style="--ac:${color || '#a78bfa'}"><h3><i></i>${esc(title)}<span>${list.length}</span></h3>${list.map(s => row(s)).join('')}</section>` : '';
+
+  function todayView() {
+    const due = dueSets(), fresh = freshSets(), next = due[0] || fresh[0];
     const resume = load(K.resume, null);
     let hero;
     if (next) {
@@ -104,24 +130,68 @@
         <div class="row"><button class="btn primary" data-open="${next.id}">${mid ? 'Resume' : 'Open'}</button>
         <button class="btn" data-good="${next.id}">✓ Good</button></div></section>`;
     } else {
-      const soon = shown.slice().sort((a, b) => progress[a.id].due - progress[b.id].due)[0];
-      hero = `<section class="hero calm"><div class="kicker">All rested</div><h2>Nothing due. Nice.</h2>
-        <p>Next back: <b>${esc(soon.title)}</b>, ${status(soon.id).label.toLowerCase()}. Open any set below if you want more.</p></section>`;
+      hero = `<section class="hero calm"><div class="kicker">All rested</div><h2>Nothing waiting. Nice.</h2>
+        <p>Pick anything from the catalog if you want more.</p></section>`;
     }
-    const groups = TOPICS.filter(t => settings.topic === 'all' || t.id === settings.topic).map(t => {
-      const sets = SETS.filter(s => s.topic === t.id);
-      return `<section class="group" style="--ac:${t.color}"><h3><i></i>${esc(t.name)}<span>${sets.filter(s => status(s.id).kind === 'rest').length}/${sets.length} fresh</span></h3>
-        ${sets.map(s => { const st = status(s.id), p = progress[s.id];
-          return `<button class="setrow" data-set="${s.id}">${ring(s.id, t.color)}<span class="txt"><b>${esc(s.title)}</b>
-            <small>${s.cards.length} cards${p && p.score != null ? ` · last check ${Math.round(p.score * s.quiz.length)}/${s.quiz.length}` : ''}</small></span>
-            <span class="pill ${st.kind}">${st.label}</span></button>`; }).join('')}</section>`;
-    }).join('');
-    $('#home').innerHTML = `<header><div><h1>Micro<span>Drills</span></h1>
-        <div class="sub">${resting} of ${SETS.length} sets fresh · ${queue(SETS).length} waiting</div></div>
+    return `<header><div><h1>Micro<span>Drills</span></h1>
+        <div class="sub">${freshCount(SETS)} of ${SETS.length} sets fresh · ${due.length} due</div></div>
         <button class="icon" id="gear" aria-label="Settings">⚙︎</button></header>
-      <nav class="chips">${[{ id: 'all', name: 'All', color: '#eceefa' }, ...TOPICS].map(t =>
-        `<button class="chip${settings.topic === t.id ? ' on' : ''}" style="--ac:${t.color}" data-topic="${t.id}">${esc(t.name)}</button>`).join('')}</nav>
-      ${hero}${groups}`;
+      <div class="gap"></div>${hero}
+      ${section('Due now', due.slice(1))}
+      ${section('Next up', fresh.slice(due.length ? 0 : 1, due.length ? 4 : 5), '#4ade80')}
+      <button class="btn wide" data-tab="catalog">Browse all ${SETS.length} sets</button>`;
+  }
+
+  // everything a search can match in one set, and the first card that matches
+  function matches(s, q) {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const spelled = str => str + ' ' + (str.match(/\b[A-Z][A-Z0-9]+\b/g) || []).map(w => GLOSS[w] || '').join(' ');
+    const has = str => { const h = spelled(str).toLowerCase(); return words.every(w => h.includes(w)); };
+    if (has(`${s.title} ${s.blurb} ${topicOf(s.topic).name}`)) return '';
+    const card = s.cards.find(c => has([c.t, c.key, c.say, c.trap, ...c.steps].join(' ')));
+    return card ? `Card: ${card.t}` : null;
+  }
+
+  function results() {
+    const q = ui.q.trim();
+    const topic = ui.topic && topicOf(ui.topic);
+    if (!q && ui.filter === 'all' && !topic) {
+      return `<div class="tiles">${TOPICS.map(t => {
+        const sets = SETS.filter(s => s.topic === t.id), n = freshCount(sets);
+        return `<button class="tile${settings.off.includes(t.id) ? ' muted' : ''}" style="--ac:${t.color}" data-topic="${t.id}">
+          <b>${esc(t.name)}</b><small>${esc(t.blurb)}</small>
+          <span class="meter"><i style="width:${n / Math.max(1, sets.length) * 100}%"></i></span>
+          <em>${n}/${sets.length} fresh${settings.off.includes(t.id) ? ' · not in Today' : ''}</em></button>`;
+      }).join('')}</div>`;
+    }
+    const keep = s => (!topic || s.topic === topic.id)
+      && (ui.filter === 'all' || (ui.filter === 'star' ? starred(s.id) : status(s.id).kind === ui.filter));
+    const hits = SETS.filter(keep).map(s => ({ s, note: q ? matches(s, q) : '' })).filter(h => h.note !== null);
+    if (!hits.length) return '<p class="none">Nothing matches. Try another word or filter.</p>';
+    return TOPICS.map(t => {
+      const mine = hits.filter(h => h.s.topic === t.id);
+      return mine.length ? `<section class="group" style="--ac:${t.color}">${topic ? '' : `<h3><i></i>${esc(t.name)}<span>${mine.length}</span></h3>`}${mine.map(h => row(h.s, h.note)).join('')}</section>` : '';
+    }).join('');
+  }
+
+  function catalogView() {
+    const t = ui.topic && topicOf(ui.topic);
+    const head = t
+      ? `<header style="--ac:${t.color}"><button class="icon" data-topic="" aria-label="All topics">‹</button><div class="grow"><h1>${esc(t.name)}</h1><div class="sub">${esc(t.blurb)}</div></div></header>
+         <button class="switch${settings.off.includes(t.id) ? '' : ' on'}" style="--ac:${t.color}" data-include="${t.id}"><span>Suggest these in Today</span><i></i></button>`
+      : `<header><div><h1>Catalog</h1><div class="sub">${TOPICS.length} topics · ${SETS.length} sets · ${SETS.reduce((n, s) => n + s.cards.length, 0)} cards</div></div>
+         <button class="icon" id="gear" aria-label="Settings">⚙︎</button></header>
+         <input id="search" type="search" placeholder="Search: keys, XSS, caching…" autocomplete="off" autocorrect="off" autocapitalize="off" enterkeyhint="search" value="${esc(ui.q)}">`;
+    return `${head}<nav class="chips">${FILTERS.map(([id, name]) => `<button class="chip${ui.filter === id ? ' on' : ''}" data-filter="${id}">${name}</button>`).join('')}</nav>
+      <div id="results">${results()}</div>`;
+  }
+
+  function home() {
+    $('#player').classList.remove('on');
+    $('#home').innerHTML = ui.tab === 'today' ? todayView() : catalogView();
+    $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
+    const n = dueSets().length;
+    $('#tabs .count').textContent = n || '';
   }
 
   function setSheet(id) {
@@ -129,13 +199,12 @@
     const resume = load(K.resume, null);
     const at = resume && resume.set === id ? resume.card : 0;
     const when = p ? (st.kind === 'rest' ? `Resting. Back ${st.label.toLowerCase()}.` : 'Due now.') : 'Not started yet.';
-    const last = p && p.history.length ? p.history[p.history.length - 1] : null;
-    openSheet(`<div class="kicker">${esc(t.name)}</div><h2>${esc(s.title)}</h2><p class="blurb">${esc(s.blurb)}</p>
-      <ol class="toc">${s.cards.map(c => `<li>${esc(c.t)}</li>`).join('')}</ol>
-      <p class="when">${when}${last ? ` Reviewed ${p.history.length}×.` : ''}</p>
+    openSheet(`<div class="kicker">${esc(t.name)}</div><h2>${esc(s.title)}</h2>${decode(`${s.title} ${s.blurb}`)}<p class="blurb">${esc(s.blurb)}</p>
+      <ol class="toc">${s.cards.map((c, i) => `<li><button data-jump="${id}" data-card="${i}">${esc(c.t)}</button></li>`).join('')}</ol>
+      <p class="when">${when}${p && p.history.length ? ` Reviewed ${p.history.length}×.` : ''}</p>
       <button class="btn primary wide" data-open="${id}">${at ? `Resume at card ${at + 1}` : 'Open'}</button>
       <button class="btn wide" data-good="${id}">✓ Good · rest ${settings.max} days</button>
-      <div class="links">${at ? `<button data-restart="${id}">Start over</button>` : ''}<button data-quiz="${id}">Quiz me first</button><button data-sheet="${id}">Cheat sheet</button></div>`, t.color);
+      <div class="links">${at ? `<button data-restart="${id}">Start over</button>` : ''}<button data-quiz="${id}">Quiz me first</button><button data-sheet="${id}">Cheat sheet</button><button data-star="${id}">${starred(id) ? '★ Starred' : '☆ Star'}</button></div>`, t.color);
   }
 
   function settingsSheet() {
@@ -151,17 +220,17 @@
 
   function cheat(id) {
     const s = setOf(id), t = topicOf(s.topic);
-    openSheet(`<div class="kicker">Cheat sheet</div><h2>${esc(s.title)}</h2>
+    openSheet(`<div class="kicker">Cheat sheet</div><h2>${esc(s.title)}</h2>${decode(s.cards.map(cardWords).join(' '))}
       ${s.cards.map(c => `<div class="cheat"><b>${esc(c.t)}</b><p>${esc(c.key)}</p><p class="say">“${esc(c.say)}”</p></div>`).join('')}`, t.color);
   }
 
   /* ---------- player ---------- */
   let run = null; // { set, mode:'cards'|'quiz'|'done', card, step, q, right, answered, order, quizOnly, days }
 
-  function start(id, quizOnly, fromStart) {
+  function start(id, quizOnly, fromStart, at) {
     closeSheet();
     const s = setOf(id), r = load(K.resume, null);
-    const card = !quizOnly && !fromStart && r && r.set === id ? Math.min(r.card, s.cards.length - 1) : 0;
+    const card = at != null ? at : !quizOnly && !fromStart && r && r.set === id ? Math.min(r.card, s.cards.length - 1) : 0;
     run = { set: s, mode: 'cards', card, step: 1, q: 0, right: 0, quizOnly };
     const p = $('#player');
     p.style.setProperty('--ac', topicOf(s.topic).color);
@@ -186,7 +255,7 @@
   function showCard() {
     const s = run.set, c = s.cards[run.card];
     run.mode = 'cards';
-    $('#stage').innerHTML = `<div class="enter"><div class="kicker">Card ${run.card + 1} of ${s.cards.length} · ${esc(s.title)}</div><h2>${esc(c.t)}</h2>
+    $('#stage').innerHTML = `<div class="enter"><div class="kicker">Card ${run.card + 1} of ${s.cards.length} · ${esc(s.title)}</div><h2>${esc(c.t)}</h2>${decode(cardWords(c))}
       <div class="art" data-next><svg viewBox="0 0 360 ${c.h || 270}" role="img" aria-label="${esc(c.steps.join(' '))}">${c.draw()}</svg></div>
       <div class="dots">${c.steps.map((_, i) => `<button data-step="${i + 1}" aria-label="Step ${i + 1}"></button>`).join('')}</div>
       <p class="caption" aria-live="polite"></p>
@@ -291,8 +360,15 @@
   }
 
   /* ---------- events ---------- */
+  const toggle = (list, v) => { const i = list.indexOf(v); if (i < 0) list.push(v); else list.splice(i, 1); };
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'search') return;
+    ui.q = e.target.value;
+    $('#results').innerHTML = results();
+  });
+  document.addEventListener('keydown', e => { if (e.target.id === 'search' && e.key === 'Enter') e.target.blur(); });
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-set],[data-open],[data-good],[data-restart],[data-quiz],[data-sheet],[data-topic],[data-max],[data-reset],[data-next],[data-back],[data-step],[data-answer],[data-skip],[data-days],[data-close],#gear,#scrim');
+    const t = e.target.closest('[data-set],[data-open],[data-good],[data-restart],[data-quiz],[data-sheet],[data-topic],[data-tab],[data-filter],[data-include],[data-star],[data-jump],[data-max],[data-reset],[data-next],[data-back],[data-step],[data-answer],[data-skip],[data-days],[data-close],#gear,#scrim');
     if (!t) return;
     const d = t.dataset;
     if (t.id === 'gear') settingsSheet();
@@ -303,7 +379,12 @@
     else if (d.restart) start(d.restart, false, true);
     else if (d.quiz) start(d.quiz, true);
     else if (d.sheet) cheat(d.sheet);
-    else if (d.topic) { settings.topic = d.topic; save(K.settings, settings); home(); }
+    else if (d.tab) { if (d.tab === 'catalog' && ui.tab === 'catalog') { ui.topic = null; ui.q = ''; ui.filter = 'all'; } ui.tab = d.tab; home(); scrollTo(0, 0); }
+    else if (d.topic != null) { ui.topic = d.topic || null; ui.q = ''; ui.filter = 'all'; home(); scrollTo(0, 0); }
+    else if (d.filter) { ui.filter = d.filter; $$('[data-filter]').forEach(b => b.classList.toggle('on', b === t)); $('#results').innerHTML = results(); }
+    else if (d.include) { toggle(settings.off, d.include); save(K.settings, settings); home(); }
+    else if (d.star) { toggle(settings.star, d.star); save(K.settings, settings); home(); setSheet(d.star); }
+    else if (d.jump) start(d.jump, false, false, +d.card);
     else if (d.max) { settings.max = +d.max; save(K.settings, settings); settingsSheet(); home(); }
     else if (d.reset != null) {
       if (!t.dataset.armed) { t.dataset.armed = '1'; t.textContent = 'Tap again to erase everything'; return; }
