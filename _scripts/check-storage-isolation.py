@@ -36,6 +36,7 @@ NAMESPACES = {
     "Abide": ["abide-"],
     "BloomScroll": ["manna."],
     "CoupleGames": ["couple."],
+    "MicroDrills": ["microdrills."],
 }
 FIREBASE_ALLOWED = {"AbidingSteps", "FocusFlowFireBase"}
 SKIP_DIRS = {".git", "node_modules", "reference", "_scripts", "illustrations", "studies"}
